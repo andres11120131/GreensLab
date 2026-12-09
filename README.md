@@ -28,6 +28,7 @@ It covers:
 - Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
+- A customer proposal PDF: your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
 A **Piping** workspace sizes ammonia lines to ASME B31.5: dry and wet (recirculated) suction, pumped liquid, hot-gas discharge, high-pressure liquid and condenser drains. It sizes by saturation-temperature loss, pressure drop or velocity, checks wall thickness, and exports a line list PDF.
