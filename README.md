@@ -2,9 +2,9 @@
 
 NH₃ vessel design for industrial refrigeration, named for George Green, the Nottingham miller-mathematician.
 
-Green's Lab sizes **recirculators (low-pressure receivers)** and **high-pressure receivers**, vertical or horizontal. It covers:
+Green's Lab sizes four vessel types. **Recirculators (low-pressure receivers)**, **high-pressure receivers** and **thermosiphon receivers** can be vertical or horizontal; **two-stage intercoolers** (open flash or with a subcooling coil) are vertical. It covers:
 
-- Process mass balance from saturated ammonia properties (CoolProp table, −60 to 120 °F)
+- Process mass balance from saturated ammonia properties (CoolProp table, −60 to 120 °F), including the two-stage intercooler heat balance
 - Diameter by vapor velocity (Souders-Brown) or, for receivers, by pump-down volume
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
@@ -55,4 +55,4 @@ android/                  Android shell (Capacitor 6)
 
 - Release signing: add an Android keystore and a Windows code-signing certificate as GitHub secrets.
 - Optional sync between PC and phone (Supabase).
-- More vessel types (intercooler, thermosiphon receiver).
+- More vessel types (oil pot, transfer vessel, controlled-pressure receiver).
