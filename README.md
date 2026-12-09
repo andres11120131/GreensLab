@@ -16,14 +16,14 @@ Green's Lab sizes seven ammonia vessel types:
 
 It covers:
 
-- Process mass balance from saturated ammonia properties (CoolProp table, −60 to 120 °F), including the two-stage intercooler heat balance
+- Process mass balance from saturated ammonia properties (CoolProp table, −60 to 120 °F) and superheated-vapor properties for the intercooler (CoolProp table, −30 to 60 °F intermediate, up to 400 °F)
 - Diameter by vapor velocity (Souders-Brown) or, for receivers, by pump-down volume
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
 - ASME VIII-1 shell and 2:1 head thickness, MAWP and hydrotest pressure
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
-- A report you can copy as Markdown
+- A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
 Everything runs offline, and designs are stored on the device.
 
@@ -67,5 +67,4 @@ android/                  Android shell (Capacitor 6)
 
 - Release signing: add an Android keystore and a Windows code-signing certificate as GitHub secrets.
 - Optional sync between PC and phone (Supabase).
-- Superheated-vapor properties (replace the constant-cp estimate in the intercooler).
-- Printable PDF datasheet per vessel.
+- Nozzle reinforcement (UG-37) and support design.
