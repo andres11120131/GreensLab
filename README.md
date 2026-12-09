@@ -30,6 +30,8 @@ It covers:
 - Budget quote, saved designs and side-by-side comparison
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
+A **Piping** workspace sizes ammonia lines to ASME B31.5: dry and wet (recirculated) suction, pumped liquid, hot-gas discharge, high-pressure liquid and condenser drains. It sizes by saturation-temperature loss, pressure drop or velocity, checks wall thickness, and exports a line list PDF.
+
 Everything runs offline, and designs are stored on the device.
 
 > Preliminary sizing only. It is not for fabrication without review by a qualified engineer.
