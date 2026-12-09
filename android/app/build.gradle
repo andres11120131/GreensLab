@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Release signing comes from CI environment variables; without them release builds are unsigned.
+def relKs = System.getenv("ANDROID_KEYSTORE_PATH")
+def buildNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+
 android {
     namespace "com.carlosocampo.greenslab"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,7 +11,7 @@ android {
         applicationId "com.carlosocampo.greenslab"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionCode buildNumber
         versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,12 +20,10 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    signingConfigs {
-        release {
-            // Filled from environment variables in CI; release builds stay unsigned without them.
-            def ks = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (ks) {
-                storeFile file(ks)
+    if (relKs) {
+        signingConfigs {
+            release {
+                storeFile file(relKs)
                 storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("ANDROID_KEY_ALIAS")
                 keyPassword System.getenv("ANDROID_KEY_PASSWORD")
@@ -30,7 +32,7 @@ android {
     }
     buildTypes {
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) { signingConfig signingConfigs.release }
+            if (relKs) { signingConfig signingConfigs.release }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
