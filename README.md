@@ -21,6 +21,8 @@ It covers:
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
 - ASME VIII-1 shell and 2:1 head thickness, MAWP and hydrotest pressure
+- Fire-case relief sizing (ASHRAE 15 / IIAR 2 C = 0.5·D·L, UG-131 area, API 526 orifice)
+- Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
@@ -67,4 +69,5 @@ android/                  Android shell (Capacitor 6)
 
 - Release signing: add an Android keystore and a Windows code-signing certificate as GitHub secrets.
 - Optional sync between PC and phone (Supabase).
-- Nozzle reinforcement (UG-37) and support design.
+- Nozzle reinforcement (UG-37) and local stresses at attachments (WRC 107).
+- Release signing for the Windows installer and Android app.
