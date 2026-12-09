@@ -1,0 +1,415 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import '@fontsource/inter/400.css';import '@fontsource/inter/500.css';import '@fontsource/inter/600.css';
+import '@fontsource/barlow-semi-condensed/500.css';import '@fontsource/barlow-semi-condensed/600.css';import '@fontsource/barlow-semi-condensed/700.css';
+
+{
+const NH3=[[-60,5.535,43.89,0.02231,49.65,660.28],[-55,6.522,43.685,0.02601,54.91,662.26],[-50,7.65,43.479,0.03019,60.19,664.21],[-45,8.934,43.271,0.03489,65.47,666.13],[-40,10.39,43.062,0.04018,70.77,668.02],[-35,12.033,42.851,0.04609,76.09,669.88],[-30,13.882,42.64,0.05268,81.41,671.7],[-25,15.955,42.426,0.06,86.75,673.49],[-20,18.271,42.211,0.06811,92.1,675.24],[-15,20.851,41.995,0.07707,97.47,676.96],[-10,23.716,41.777,0.08695,102.85,678.64],[-5,26.888,41.557,0.09781,108.24,680.28],[0,30.389,41.335,0.10971,113.65,681.88],[5,34.245,41.111,0.12274,119.07,683.44],[10,38.478,40.886,0.13696,124.5,684.95],[15,43.115,40.658,0.15245,129.96,686.43],[20,48.181,40.429,0.1693,135.42,687.85],[25,53.704,40.197,0.18758,140.91,689.23],[30,59.712,39.963,0.20738,146.41,690.56],[35,66.233,39.727,0.2288,151.93,691.84],[40,73.295,39.488,0.25194,157.47,693.07],[45,80.93,39.247,0.27689,163.02,694.24],[50,89.168,39.004,0.30376,168.6,695.36],[55,98.039,38.758,0.33266,174.2,696.42],[60,107.577,38.509,0.3637,179.83,697.42],[65,117.813,38.258,0.39701,185.47,698.36],[70,128.78,38.003,0.43272,191.14,699.23],[75,140.513,37.746,0.47096,196.84,700.04],[80,153.046,37.485,0.51188,202.57,700.77],[85,166.415,37.221,0.55562,208.32,701.44],[90,180.654,36.953,0.60235,214.11,702.03],[95,195.8,36.682,0.65225,219.93,702.54],[100,211.89,36.407,0.70549,225.78,702.97],[105,228.961,36.128,0.76227,231.67,703.32],[110,247.051,35.845,0.8228,237.6,703.58],[115,266.199,35.557,0.88732,243.57,703.75],[120,286.444,35.265,0.95605,249.58,703.82]];
+// NPS, OD, ID, schedule (Sch 80 ≤ 1½", Sch 40 ≥ 2")
+const PIPE=[[1,1.315,0.957,'80'],[1.25,1.66,1.278,'80'],[1.5,1.9,1.5,'80'],[2,2.375,2.067,'40'],[2.5,2.875,2.469,'40'],[3,3.5,3.068,'40'],[4,4.5,4.026,'40'],[5,5.563,5.047,'40'],[6,6.625,6.065,'40'],[8,8.625,7.981,'40'],[10,10.75,10.02,'40'],[12,12.75,11.938,'40'],[14,14,13.124,'40'],[16,16,15,'40'],[18,18,16.876,'40'],[20,20,18.812,'40'],[24,24,22.624,'40']];
+const PLATE=[0.1875,0.25,0.3125,0.375,0.4375,0.5,0.5625,0.625,0.6875,0.75,0.875,1,1.125,1.25,1.375,1.5,1.75,2];
+const STD_ID=[24,30,36,42,48,54,60,66,72,84,96,108,120];
+const DEF={typ:'lpr',Tc:95,chg:6000,fill:80,op:30,vDrain:1.67,vLiq:4,ori:'v',LD:3,Q:200,Te:-20,n:4,Tf:95,K:0.10,Dsel:'auto',th:2,Vev:60,fs:30,hLL:12,pd:48,npshr:6,loss:1,vWet:40,vDry:66,vPump:3,vFeed:5,P:250,Tmax:120,mdmt:-50,S:20000,E:0.85,CA:0.0625,cPl:1.00,cHd:2.50,cNz:220,cSup:3.00,rate:95,hEng:24,cEng:140,cStamp:2500,cPaint:6,ins:'yes',cIns:45,cFr:0.15,pCont:10,pMar:20};
+const PRESETS=[{Q:200,Te:-20,n:4,Tf:95},{Q:150,Te:-40,n:4,Tf:20},{Q:300,Te:-45,n:5,Tf:20,Vev:120},{Q:120,Te:20,n:3,Tf:95,Vev:40},{Q:400,Te:-30,n:4,Tf:95,Vev:150,ori:'h',LD:3},{typ:'rec',ori:'h',Q:300,Te:-20,Tc:95,chg:8000,P:300,mdmt:-20,Tmax:150}];
+const RECDEF={typ:'rec',ori:'h',P:300,mdmt:-20,Tmax:150};
+const STEPS=[['process','Process'],['vessel','Vessel & levels'],['nozzles','Nozzles'],['mech','Mechanical'],['quote','Quote'],['report','Report']];
+const FIELDS={
+ process:[['Q','Refrigeration load','TR',1,'Total evaporator load served by this vessel'],['Te','Saturated suction temperature','°F',1,'Vessel operating temperature'],['n','Recirculation rate','× evap',0.5,'Pumped liquid ÷ liquid evaporated'],['Tf','Make-up liquid temperature','°F',1,'High-pressure liquid (95 °F) or from intercooler']],
+ vessel:[['ori','Orientation','',0,''],['LD','Length ÷ ID (horizontal)','–',0.5,'Shell T/T length over diameter'],['K','Separation factor K','ft/s',0.01,'Souders-Brown, vertical gravity separator'],['Dsel','Vessel inside diameter','in',0,''],['th','Pump operating band','min',0.5,'Minutes of pumped flow between NLL and LALL'],['Vev','Evaporator internal volume','ft³',5,'Liquid that can return on load swings / defrost'],['fs','Surge fraction','%',5,'Share of evaporator volume to absorb'],['hLL','Low-low level (LALL)','in',1,'Above bottom tangent, pump protection'],['pd','Pump centreline below vessel bottom','in',1,'BTL if vertical'],['npshr','Pump NPSH required','ft',0.5,''],['loss','Suction line losses','ft',0.5,'']],
+ nozzles:[['vWet','Wet return vapor velocity limit','ft/s',1,'Based on vapor from evaporators'],['vDry','Dry suction velocity limit','ft/s',1,'To compressors'],['vPump','Pump suction velocity limit','ft/s',0.5,'Keep low for NPSH'],['vFeed','Make-up liquid velocity limit','ft/s',0.5,'']],
+ quote:[['cPl','Plate, SA-516-70','$/lb',0.05,'Includes 15 % drop/scrap'],['cHd','Formed 2:1 heads','$/lb',0.1,'Purchased, formed and trimmed'],['cNz','Nozzle installed','$/in NPS',10,'Pipe, Class 300 flange, reinforcement, welding'],['cSup','Supports, fabricated','$/lb',0.1,'Legs or saddles, about 8 % of dry weight'],['rate','Shop labor rate','$/h',5,''],['hEng','Engineering & drawings','h',2,''],['cEng','Engineering rate','$/h',5,''],['cStamp','Hydrotest, U-stamp, NB registration','$',100,''],['cPaint','Prime & paint','$/ft²',0.5,''],['ins','Cold insulation','',0,'Polyiso + aluminum jacket'],['cIns','Insulation installed','$/ft²',1,''],['cFr','Freight','$/lb',0.01,''],['pCont','Contingency','%',1,''],['pMar','Overhead & margin','%',1,'']],
+ mech:[['P','Design pressure','psig',5,''],['Tmax','Design temperature (max)','°F',5,''],['mdmt','MDMT','°F',5,'Minimum design metal temperature'],['S','Allowable stress S','psi',100,'SA-516-70, ASME II-D'],['E','Joint efficiency E','–',0,'UW-12'],['CA','Corrosion allowance','in',0.0625,'']]};
+const RFIELDS={process:[['Q','Refrigeration load','TR',1,'Plant load served by this receiver'],['Te','Saturated suction temperature','°F',1,'Sets the refrigerant mass flow'],['Tc','Condensing temperature','°F',1,'Receiver operating temperature']],
+ vessel:[['ori','Orientation','',0,''],['LD','Length ÷ ID','–',0.5,'Shell T/T length over diameter'],['Dsel','Vessel inside diameter','in',0,''],['chg','Charge to store at pump-down','lb',100,'Ammonia the receiver must hold'],['fill','Fill limit at pump-down','% vol',1,'Common practice 80–90 %; check the owner spec'],['op','Normal operating level','% vol',1,'']],
+ nozzles:[['vDrain','Condenser drain velocity limit','ft/s',0.1,'Gravity drain, about 100 fpm'],['vLiq','Liquid outlet velocity limit','ft/s',0.5,'']]};
+const FF=()=>S.typ==='rec'?{...FIELDS,...RFIELDS}:FIELDS;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=(x,d=0)=>isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const frac=x=>{let n=Math.round(x*16),d=16;while(n%2===0&&d>1){n/=2;d/=2}return (d===1?n:(n>d?Math.floor(n/d)+' '+(n%d)+'/'+d:n+'/'+d))+'"'};
+const nps=n=>(n===1.25?'1¼':n===1.5?'1½':n===2.5?'2½':n)+'"';
+let S={...DEF},step='process',view='el',name='Recirculator R-101',R=null;
+try{const o=JSON.parse(localStorage.getItem('greenmill.v1')||'{}');if(o.S)S={...DEF,...o.S};if(o.step)step=o.step;if(o.name)name=o.name}catch(e){}
+let LIB=[];try{LIB=JSON.parse(localStorage.getItem('greenmill.designs')||'[]')}catch(e){}
+const saveLib=()=>{try{localStorage.setItem('greenmill.designs',JSON.stringify(LIB))}catch(e){toast('This browser blocked saving.')}};
+const save=()=>{try{localStorage.setItem('greenmill.v1',JSON.stringify({S,step,name}))}catch(e){}};
+
+function sat(F){const a=NH3;if(F<=a[0][0])return row(a[0],a[0],0);if(F>=a[a.length-1][0])return row(a[a.length-1],a[a.length-1],0);
+ const i=Math.floor((F-a[0][0])/5),r0=a[i],r1=a[i+1];return row(r0,r1,(F-r0[0])/5)}
+function row(a,b,t){const L=k=>a[k]+(b[k]-a[k])*t;return{P:L(1),rl:L(2),rv:L(3),hl:L(4),hv:L(5)}}
+function pickPipe(cfs,v,min=1){const need=cfs/v*144;for(const p of PIPE){if(p[0]<min)continue;if(Math.PI*p[2]*p[2]/4>=need)return{p,ok:true}}return{p:PIPE[PIPE.length-1],ok:false}}
+const plate=t=>PLATE.find(p=>p>=t-1e-9)||PLATE[PLATE.length-1];
+
+function mechCalc(D,TT){
+ const P=S.P,SE=S.S*S.E,Rc=D/2+S.CA,Dc=D+2*S.CA,tS=P*Rc/(SE-0.6*P),tH=P*Dc/(2*SE-0.2*P);
+ const tSn=plate(Math.max(tS+S.CA,0.25)),tHreq=tH+S.CA,tHn=plate(Math.max(tHreq,0.25)/0.9),tHf=tHn*0.9;
+ const mS=SE*(tSn-S.CA)/(Rc+0.6*(tSn-S.CA)),mH=2*SE*(tHf-S.CA)/(Dc+0.2*(tHf-S.CA)),mawp=Math.min(mS,mH),gov=mS<=mH?'Shell':'Heads';
+ const st=0.2836,wS=Math.PI*(D+tSn)*tSn*TT*st,wH=2*(1.084*(D+tHn)**2*tHn*st+Math.PI*(D+tHn)*tHn*2*st),dry=(wS+wH)*1.10;
+ return{tS,tH,tSn,tHreq,tHn,tHf,mS,mH,mawp,gov,wS,wH,dry}}
+function calcREC(){const W=[],add=(st,sev,t)=>W.push({st,sev,t}),s=sat(S.Te),c=sat(S.Tc),Qb=S.Q*12000,HO=S.ori==='h';
+ const mTot=Qb/(s.hv-c.hl),qL=mTot/c.rl/3600,gpm=qL*60*7.4805,Vreq=S.chg/(c.rl*S.fill/100);
+ const seg=(h,Rr)=>{h=Math.max(0,Math.min(2*Rr,h));return Rr*Rr*Math.acos((Rr-h)/Rr)-(Rr-h)*Math.sqrt(Math.max(0,2*Rr*h-h*h))};
+ const geo=d=>{const Lt=Math.ceil(S.LD*d/6)*6,A=Math.PI*(d/12)**2/4,vhh=Math.PI*(d/12)**3/24,vol=A*Lt/12+2*vhh;let V,lo,hi;
+  if(HO){const Rr=d/2,Af=Math.PI*Rr*Rr;V=h=>seg(h,Rr)/Af*vol;lo=0;hi=d}else{const hd=d/4;V=h=>h<0?vhh*Math.max(0,(h+hd)/hd):h>Lt?vhh+A*Lt/12+vhh*Math.min(1,(h-Lt)/hd):vhh+A*h/12;lo=-hd;hi=Lt+hd}
+  const inv=v=>{let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;if(V(m)<v)a=m;else b=m}return(a+b)/2};return{d,Lt,A,vhh,vol,V,inv}};
+ let g;if(S.Dsel==='auto'){for(const d of STD_ID){g=geo(d);if(g.vol>=Vreq)break}}else g=geo(+S.Dsel);
+ const D=g.d,TT=g.Lt,vol=g.vol,L={LALL:g.inv(vol*.10),NLL:g.inv(vol*S.op/100),LAH:g.inv(vol*S.fill/100),LAHH:g.inv(vol*Math.min(S.fill+5,95)/100)};
+ const charge=c.rl*g.V(L.NLL),chargeH=c.rl*g.V(L.LAH),pdPct=S.chg/c.rl/vol*100;
+ const mk=(t,sv,q,v,mn,on)=>{const r=pickPipe(q,v,mn),id=r.p[2];return{t,sv,q,v,mn,on,el:null,p:r.p,ok:r.ok,vel:q/(Math.PI*id*id/4/144)}};
+ const nz=[mk('N1','Condenser drain inlet',qL,S.vDrain,1.5,HO?'Top of shell, inlet end':'Top head'),mk('N2','Liquid outlet (king valve)',qL,S.vLiq,1,HO?'Bottom of shell, outlet end':'Bottom head'),
+  {t:'N3',sv:'Equalizer to condenser (rule of thumb)',p:PIPE[S.Q<=500?3:5],on:HO?'Top of shell':'Top head',fixed:1},{t:'N4',sv:'Relief valve (size by others)',p:PIPE[2],on:HO?'Top of shell':'Top head',fixed:1},{t:'N5',sv:'Purger connection',p:PIPE[0],on:HO?'Top of shell':'Top head',fixed:1},
+  {t:'N6',sv:'Level column, top',p:PIPE[3],on:HO?'Outlet head':'Shell',el:HO?Math.min(L.LAHH+4,D-4):Math.min(L.LAHH+6,TT),fixed:1},{t:'N7',sv:'Level column, bottom',p:PIPE[3],on:HO?'Outlet head':'Shell',el:HO?3:6,fixed:1},{t:'N8',sv:'Oil drain',p:PIPE[0],on:HO?'Bottom of shell':'Bottom head',fixed:1}];
+ const m=mechCalc(D,TT),op=m.dry+charge,hyd=m.dry+vol*62.4;
+ if(S.Tc<20||S.Tc>120)add('process','r','Condensing temperature outside the property table (20 to 120 °F).');
+ if(vol<Vreq)add('vessel','r',`Volume ${fm(vol,1)} ft³ is below the ${fm(Vreq,1)} ft³ needed to hold ${fm(S.chg)} lb at ${S.fill} % full. Increase ID or L/D.`);
+ if(S.fill>90)add('vessel','a',`Fill limit ${S.fill} % leaves little room for thermal expansion of the liquid.`);
+ if(S.op>=S.fill)add('vessel','r','Normal operating level must be below the pump-down fill limit.');
+ const LD=TT/D;if(LD<1.5||LD>6)add('vessel','a',`L/D of ${fm(LD,1)} is outside the usual 1.5–6 range.`);
+ nz.filter(z=>!z.fixed&&!z.ok).forEach(z=>add('nozzles','r',`${z.t} needs more than NPS 24 at the velocity limit.`));
+ if(S.P<250)add('mech','a','Design pressure below 250 psig, the commonly used IIAR 2 minimum for high-side vessels — verify the current edition.');
+ if(S.P<(c.P-14.7)*1.1)add('mech','r',`Design pressure is within 10 % of the receiver's operating pressure (${fm(c.P-14.7)} psig at ${S.Tc} °F).`);
+ if(S.mdmt<-20)add('mech','a',`MDMT ${S.mdmt} °F: check UCS-66 impact-test exemption for SA-516-70 at ${frac(m.tHn)}.`);
+ add('mech','i','Relief valve, purger and supports are not sized here.');
+ const streams=[[1,'Hot gas from compressors to condenser','Vapor',mTot,NaN,c.P],[2,'Condensate drain to receiver','Liquid',mTot,S.Tc,c.P],[3,'Liquid to system','Liquid',mTot,S.Tc,c.P],[4,'Equalizer to condenser','Vapor',NaN,S.Tc,c.P]];
+ const o={typ:'rec',ori:HO?'h':'v',HZ:null,s,f:c,c,hfg:s.hv-s.hl,mTot,qL,gpm,Vreq,pdPct,D,TT,A:g.A,vh:g.vhh,vol,L,charge,chargeH,ratio:pdPct/100,vAct:NaN,vAllow:NaN,vAl:NaN,zIn:null,nz,...m,op,hyd,npsha:NaN,W,streams};
+ o.q=qcalc(o);if(o.q.pwht)add('quote','i','Thickness above 1.5": post-weld heat treatment included (UCS-56).');if(S.mdmt<-20)add('quote','i','Impact testing and normalized plate premium included for the low MDMT.');return o}
+function calc(){return S.typ==='rec'?calcREC():calcLPR()}
+function calcLPR(){
+ const W=[],s=sat(S.Te),f=sat(S.Tf),Qb=S.Q*12000,hfg=s.hv-s.hl;
+ const mEv=Qb/hfg,mTot=Qb/(s.hv-f.hl),mFlash=mTot-mEv,mPump=S.n*mEv,mRet=(S.n-1)*mEv,x=1/S.n;
+ const vAl=S.K*Math.sqrt((s.rl-s.rv)/s.rv),qV=mTot/s.rv/3600,aReq=qV/vAl,dReq=Math.sqrt(4*aReq/Math.PI)*12;
+ const qP=mPump/s.rl/60,gpm=qP*7.4805,vBand=qP*S.th,vSurge=S.Vev*S.fs/100,HO=S.ori==='h';
+ let D,A,vAct,ratio,hBand,hSurge,L,zIn,dis,TT,vh,vol,charge,chargeH,HZ=null,vAllow=vAl;
+ if(!HO){D=S.Dsel==='auto'?(STD_ID.find(d=>d>=dReq)||STD_ID[STD_ID.length-1]):+S.Dsel;
+  A=Math.PI*(D/12)**2/4;vAct=qV/A;ratio=vAct/vAl;hBand=vBand/A*12;hSurge=vSurge/A*12;
+  L={LALL:S.hLL,NLL:S.hLL+hBand,LAH:S.hLL+hBand+hSurge};L.LAHH=L.LAH+6;
+  zIn=L.LAHH+18;dis=Math.max(36,D);TT=Math.ceil((zIn+dis)/6)*6;
+  vh=Math.PI*(D/12)**3/24;vol=A*TT/12+2*vh;const volAt=h=>vh+A*Math.min(h,TT)/12;
+  charge=s.rl*volAt(L.NLL);chargeH=s.rl*volAt(L.LAH)}
+ else{const vHal=S.K*1.25*Math.sqrt((s.rl-s.rv)/s.rv);vAllow=vHal;
+  const seg=(h,Rr)=>{h=Math.max(0,Math.min(2*Rr,h));return Rr*Rr*Math.acos((Rr-h)/Rr)-(Rr-h)*Math.sqrt(Math.max(0,2*Rr*h-h*h))};
+  const size=d=>{const Rr=d/2,Lt=Math.ceil(S.LD*d/6)*6,vhh=Math.PI*(d/12)**3/24,Af=Math.PI*Rr*Rr,V=h=>seg(h,Rr)/144*Lt/12+2*vhh*seg(h,Rr)/Af;
+   const inv=v=>{let a=0,b=d;for(let i=0;i<50;i++){const m=(a+b)/2;if(V(m)<v)a=m;else b=m}return(a+b)/2};
+   const Lv={LALL:S.hLL};Lv.NLL=inv(V(Lv.LALL)+vBand);Lv.LAH=inv(V(Lv.NLL)+vSurge);Lv.LAHH=Lv.LAH+4;
+   const hv=d-Lv.LAHH,need=Math.max(12,0.25*d),fit=hv>=need;
+   const Av=Math.max(Af-seg(Lv.LAHH,Rr),1)/144,vv=qV/Av,Leff=Math.max(Lt-24,12)/12,tset=(Math.max(hv,1)/12)/vAl,tres=Leff/vv;
+   return{d,Lt,vhh,V,Lv,hv,need,fit,Av,vv,Leff,tset,tres,sc:Math.max(vv/vHal,tset/tres)}};
+  let z;if(S.Dsel==='auto'){for(const d of STD_ID){z=size(d);if(z.fit&&z.sc<=1)break}}else z=size(+S.Dsel);
+  D=z.d;A=Math.PI*(D/12)**2/4;vAct=z.vv;ratio=z.sc;L=z.Lv;hBand=L.NLL-L.LALL;hSurge=L.LAH-L.NLL;TT=z.Lt;zIn=D;dis=z.hv;vh=z.vhh;vol=A*TT/12+2*vh;charge=s.rl*z.V(L.NLL);chargeH=s.rl*z.V(L.LAH);HZ=z}
+ // nozzles
+ const q1=mEv/s.rv/3600+mRet/s.rl/3600,q1v=mEv/s.rv/3600,q4=mTot/f.rl/3600,qPs=qP/60;
+ const nz=[['N1','Wet suction return (two-phase)',q1v,S.vWet,2,HO?'Top of shell, inlet end':'Shell',HO?null:zIn],['N2','Dry suction to compressors',qV,S.vDry,2,HO?'Top of shell, outlet end':'Top head',null],['N3','Pump suction (liquid)',qPs,S.vPump,2,HO?'Bottom of shell':'Bottom head',null],['N4','Make-up liquid feed',q4,S.vFeed,1,HO?'Top of shell':'Top head',null]].map(([t,sv,q,v,mn,on,el])=>{const r=pickPipe(q,v,mn);const id=r.p[2];return{t,sv,q,v,mn,on,el,p:r.p,ok:r.ok,vel:q/(Math.PI*id*id/4/144)}});
+ nz.push({t:'N5',sv:'Relief valve (size by others)',p:PIPE[3],on:HO?'Top of shell':'Top head',fixed:1},{t:'N6',sv:'Level column, top',p:PIPE[3],on:HO?'Outlet head':'Shell',el:HO?Math.min(L.LAHH+4,D-4):L.LAHH+10,fixed:1},{t:'N7',sv:'Level column, bottom',p:PIPE[3],on:HO?'Outlet head':'Shell',el:HO?3:6,fixed:1},{t:'N8',sv:'Oil drain',p:PIPE[0],on:HO?'Bottom of shell':'Bottom head',fixed:1});
+ // mechanical (ASME VIII-1 UG-27, UG-32(d))
+ const P=S.P,SE=S.S*S.E,Rc=D/2+S.CA,Dc=D+2*S.CA;
+ const tS=P*Rc/(SE-0.6*P),tH=P*Dc/(2*SE-0.2*P);
+ const tSn=plate(Math.max(tS+S.CA,0.25)),tHreq=tH+S.CA,tHn=plate(Math.max(tHreq,0.25)/0.9),tHf=tHn*0.9;
+ const mS=SE*(tSn-S.CA)/(Rc+0.6*(tSn-S.CA)),mH=2*SE*(tHf-S.CA)/(Dc+0.2*(tHf-S.CA)),mawp=Math.min(mS,mH),gov=mS<=mH?'Shell':'Heads';
+ const st=0.2836,wS=Math.PI*(D+tSn)*tSn*TT*st,wH=2*(1.084*(D+tHn)**2*tHn*st+Math.PI*(D+tHn)*tHn*2*st),dry=(wS+wH)*1.10;
+ const op=dry+charge,hyd=dry+vol*62.4;
+ const npsha=(S.hLL+S.pd)/12-S.loss;
+ // checks
+ const add=(st,sev,t)=>W.push({st,sev,t});
+ if(S.Te<-60||S.Te>60)add('process','r','Suction temperature outside the property table (−60 to 60 °F).');
+ if(S.n<1)add('process','r','Recirculation rate must be at least 1.');
+ if(!HO){if(ratio>1)add('vessel','r',`Vapor velocity ${fm(vAct,2)} ft/s exceeds allowable ${fm(vAl,2)} ft/s — liquid carryover risk. Increase diameter.`);
+ else if(ratio<0.45)add('vessel','a',`Vessel is oversized for separation (${fm(ratio*100)} % of allowable velocity).`);
+ const LD=TT/D;if(LD>5)add('vessel','a',`Tall, slender vessel (T/T ÷ ID = ${fm(LD,1)}). Consider a larger diameter or a horizontal vessel.`);
+ if(LD<1.5)add('vessel','a',`Short vessel (T/T ÷ ID = ${fm(LD,1)}). Check disengagement and level control span.`)}
+ else{if(!HZ.fit)add('vessel','r',`Only ${fm(HZ.hv,1)}" of vapor space above LAHH (need ≥ ${fm(HZ.need,1)}"). Increase ID or L/D.`);
+ if(HZ.vv>vAllow)add('vessel','r',`Horizontal vapor velocity ${fm(HZ.vv,2)} ft/s exceeds allowable ${fm(vAllow,2)} ft/s.`);
+ if(HZ.tres<HZ.tset)add('vessel','r',`Droplet settling time ${fm(HZ.tset,1)} s exceeds vapor residence time ${fm(HZ.tres,1)} s. Lengthen the vessel or increase ID.`);
+ if(HZ.fit&&ratio<0.45)add('vessel','a',`Vessel is oversized for separation (${fm(ratio*100)} % of the governing limit).`);
+ if(S.LD<2||S.LD>6)add('vessel','a',`L/D of ${fm(S.LD,1)} is outside the usual 2–6 range for horizontal vessels.`)}
+ if(npsha<S.npshr)add('vessel','r',`NPSH available ${fm(npsha,1)} ft is below required ${fm(S.npshr,1)} ft. Lower the pump or raise LALL.`);
+ else if(npsha<S.npshr+2)add('vessel','a',`NPSH margin only ${fm(npsha-S.npshr,1)} ft (aim for ≥ 2 ft with saturated ammonia).`);
+ nz.filter(z=>!z.fixed&&!z.ok).forEach(z=>add('nozzles','r',`${z.t} needs more than NPS 24 at the velocity limit.`));
+ if(P<150)add('mech','a','Design pressure below 150 psig, the commonly used IIAR 2 minimum for low-side vessels — verify the current edition.');
+ if(S.mdmt<-20)add('mech','a',`MDMT ${S.mdmt} °F: check UCS-66 impact-test exemption for SA-516-70 at ${frac(tHn)}; normalized plate (SA-516-70N) is typical.`);
+ if(tHn>=2)add('mech','r','Head thickness at the plate list limit (2").');
+ add('mech','i','Relief valve and supports are not sized here.');
+ const streams=[[1,'Make-up liquid from HP side','Liquid',mTot,S.Tf,f.P],[2,'Vapor to compressors','Vapor',mTot,S.Te,s.P],[3,'Pumped liquid to evaporators','Liquid',mPump,S.Te,s.P],[4,'Wet return from evaporators',`Two-phase, x = ${fm(x,2)}`,mPump,S.Te,s.P]];
+ const o={typ:'lpr',ori:HO?'h':'v',HZ,vAllow,s,f,hfg,mEv,mTot,mFlash,mPump,mRet,x,vAl,qV,dReq,D,A,vAct,ratio,qP,gpm,vBand,hBand,vSurge,hSurge,L,zIn,dis,TT,vh,vol,charge,chargeH,nz,tS,tH,tSn,tHn,tHf,tHreq,mS,mH,mawp,gov,wS,wH,dry,op,hyd,npsha,W,streams};o.q=qcalc(o);if(o.q.pwht)add('quote','i','Thickness above 1.5": post-weld heat treatment included (UCS-56).');if(S.mdmt<-20)add('quote','i','Impact testing and normalized plate premium included for the low MDMT.');return o}
+
+function qcalc(o){const tm=(o.tSn+o.tHn)/2,lt=S.mdmt<-20?1.08:1,nps_=o.nz.reduce((a,z)=>a+z.p[0],0);
+ const plate=o.wS*1.15*S.cPl*lt,heads=o.wH*S.cHd*lt,noz=o.nz.reduce((a,z)=>a+Math.max(300,S.cNz*z.p[0]),0),sup=o.dry*0.08*S.cSup;
+ const courses=Math.max(1,Math.ceil(o.TT/96)),weldIn=o.TT+Math.PI*o.D*(courses+1);
+ const hW=weldIn*0.08*(tm/0.375)**1.5,hF=30+0.02*(o.wS+o.wH),hN=o.nz.reduce((a,z)=>a+3+0.5*z.p[0],0),hM=10+(o.ori==='h'?16:12)+8,hrs=hW+hF+hN+hM;
+ const nde=S.E===1?4000+0.5*weldIn:S.E===0.85?1500:0,imp=S.mdmt<-20?1800:0,pwht=Math.max(o.tSn,o.tHn)>1.5?(o.wS+o.wH)*0.6:0;
+ const area=Math.PI*(o.D/12)*(o.TT/12)+2*1.084*(o.D/12)**2,paint=area*S.cPaint,ins=S.ins==='yes'?area*S.cIns:0,eng=S.hEng*S.cEng,fr=o.dry*S.cFr;
+ const lines=[['Shell plate',plate,`${fm(o.wS)} lb × 1.15${lt>1?' · normalized':''}`],['Formed heads',heads,`${fm(o.wH)} lb`],['Nozzles',noz,`${o.nz.length} nozzles · ${fm(nps_,1)}" NPS total`],['Supports',sup,o.ori==='h'?'2 saddles':'legs/skirt'],['Shop labor',hrs*S.rate,`${fm(hrs)} h · ${fm(weldIn)} in of seams`],['NDE',nde,S.E===1?'Full RT':S.E===0.85?'Spot RT':'None'],['Impact testing',imp,imp?'Charpy, MDMT '+S.mdmt+' °F':'Not required'],['PWHT',pwht,pwht?'UCS-56':'Not required'],['Hydro, stamp, NB',S.cStamp,'ASME U'],['Prime & paint',paint,`${fm(area)} ft²`],['Cold insulation',ins,S.ins==='yes'?`${fm(area)} ft²`:'Excluded'],['Engineering',eng,`${S.hEng} h`],['Freight',fr,`${fm(o.dry)} lb`]];
+ const sub=lines.reduce((a,l)=>a+l[1],0),cont=sub*S.pCont/100,mar=(sub+cont)*S.pMar/100,total=sub+cont+mar;
+ return{lines,hrs,weldIn,area,sub,cont,mar,total,lo:total*0.75,hi:total*1.35,perlb:total/o.dry,pwht}}
+const usd=x=>'$'+fm(x);
+function field([k,lab,u,stp,hint]){
+ let ctl;
+ if(k==='Dsel')ctl=`<select id="i_${k}"><option value="auto">Auto</option>${STD_ID.map(d=>`<option value="${d}" ${+S.Dsel===d?'selected':''}>${d}</option>`).join('')}</select>`;
+ else if(k==='ori')ctl=`<select id="i_ori"><option value="v" ${S.ori==='v'?'selected':''}>Vertical</option><option value="h" ${S.ori==='h'?'selected':''}>Horizontal</option></select>`;
+ else if(k==='ins')ctl=`<select id="i_ins"><option value="yes" ${S.ins==='yes'?'selected':''}>Included</option><option value="no" ${S.ins==='no'?'selected':''}>Excluded</option></select>`;
+ else if(k==='E')ctl=`<select id="i_${k}">${[1,0.85,0.7].map(e=>`<option value="${e}" ${S.E===e?'selected':''}>${e.toFixed(2)}</option>`).join('')}</select>`;
+ else ctl=`<input id="i_${k}" type="number" inputmode="decimal" step="${stp}" value="${S[k]}">`;
+ return `<div class="f"><label for="i_${k}">${lab}${hint?`<small>${hint}</small>`:''}</label>${ctl}<span class="u">${u}</span></div>`}
+
+function rail(){const W=R.W;$('#rail').innerHTML=STEPS.map(([id,nm])=>{const w=W.filter(x=>x.st===id&&x.sev!=='i'),r=w.some(x=>x.sev==='r');const b=id==='report'?(W.filter(x=>x.sev!=='i').length?`<span class="badge">${W.filter(x=>x.sev!=='i').length}</span>`:''):(w.length?`<span class="badge ${r?'r':''}">${w.length}</span>`:`<span class="badge ok">✓</span>`);return `<button data-s="${id}" aria-current="${id===step}">${nm}${b}</button>`}).join('')}
+
+function chkList(list){return list.length?`<ul class="chk">${list.map(w=>`<li class="${w.sev}">${esc(w.t)}</li>`).join('')}</ul>`:'<p class="lede" style="margin:0">No checks open in this step.</p>'}
+
+function results(){const r=R,s=r.s;
+ if(step==='process'&&r.typ==='rec')return `<div class="card"><h3>Ammonia at ${fm(S.Tc)} °F (saturated)</h3><dl class="kv"><dt>Pressure</dt><dd>${fm(r.c.P,1)} psia · ${fm(r.c.P-14.696,1)} psig</dd><dt>Liquid density</dt><dd>${fm(r.c.rl,2)} lb/ft³</dd></dl></div><div class="card"><h3>Flow through the receiver</h3><dl class="kv"><dt>Refrigerant circulated</dt><dd>${fm(r.mTot)} lb/h</dd><dt>Liquid flow</dt><dd>${fm(r.gpm,1)} gpm</dd></dl></div>`;
+ if(step==='process')return `<div class="card"><h3>Ammonia at ${fm(S.Te)} °F (saturated)</h3><dl class="kv"><dt>Pressure</dt><dd>${fm(s.P,1)} psia · ${fm(s.P-14.696,1)} psig</dd><dt>Liquid density</dt><dd>${fm(s.rl,2)} lb/ft³</dd><dt>Vapor density</dt><dd>${fm(s.rv,4)} lb/ft³</dd><dt>Latent heat</dt><dd>${fm(r.hfg,1)} BTU/lb</dd></dl></div>
+ <div class="card"><h3>Mass balance</h3><dl class="kv"><dt>Liquid evaporated in coils</dt><dd>${fm(r.mEv)} lb/h</dd><dt>Flash gas from make-up</dt><dd>${fm(r.mFlash)} lb/h</dd><dt>Vapor to compressors</dt><dd>${fm(r.mTot)} lb/h</dd><dt>Pumped liquid</dt><dd>${fm(r.mPump)} lb/h · ${fm(r.gpm,1)} gpm</dd><dt>Liquid returning</dt><dd>${fm(r.mRet)} lb/h</dd></dl></div>`;
+ if(step==='vessel'&&r.typ==='rec')return `<div class="card"><h3>Volume for pump-down</h3><dl class="kv"><dt>Charge to store</dt><dd>${fm(S.chg)} lb</dd><dt>Liquid volume at ${S.Tc} °F</dt><dd>${fm(S.chg/r.c.rl,1)} ft³</dd><dt>Required vessel volume</dt><dd>${fm(r.Vreq,1)} ft³ at ${S.fill} %</dd><dt>Selected vessel volume</dt><dd>${fm(r.vol,1)} ft³ · ${fm(r.vol*7.4805)} gal</dd><dt>Fill at pump-down</dt><dd>${fm(r.pdPct)} %</dd><dt>Selected size</dt><dd>${r.D}" ID × ${r.TT}" T/T</dd></dl></div><div class="card"><h3>Levels by volume</h3><dl class="kv"><dt>LAHH (${Math.min(S.fill+5,95)} %)</dt><dd>${fm(r.L.LAHH,1)} in</dd><dt>LAH pump-down (${S.fill} %)</dt><dd>${fm(r.L.LAH,1)} in</dd><dt>NLL operating (${S.op} %)</dt><dd>${fm(r.L.NLL,1)} in</dd><dt>LALL (10 %)</dt><dd>${fm(r.L.LALL,1)} in</dd><dt>NH₃ at NLL / LAH</dt><dd>${fm(r.charge)} / ${fm(r.chargeH)} lb</dd></dl><p class="note">Heights above ${r.ori==='h'?'the vessel bottom':'the bottom tangent'}.</p></div>`;
+ if(step==='vessel'){const lv=`<dt>LAHH high-high</dt><dd>${fm(r.L.LAHH,1)} in</dd><dt>LAH surge top</dt><dd>${fm(r.L.LAH,1)} in · +${fm(r.vSurge,1)} ft³</dd><dt>NLL normal</dt><dd>${fm(r.L.NLL,1)} in · +${fm(r.vBand,1)} ft³</dd><dt>LALL low-low</dt><dd>${fm(r.L.LALL,1)} in</dd>`;
+  if(r.ori==='h'){const z=r.HZ;return `<div class="card"><h3>Horizontal separation</h3><dl class="kv"><dt>Allowable velocity (K × 1.25)</dt><dd>${fm(r.vAllow,2)} ft/s</dd><dt>Vapor area above LAHH</dt><dd>${fm(z.Av,2)} ft²</dd><dt>Actual vapor velocity</dt><dd>${fm(z.vv,2)} ft/s</dd><dt>Droplet settling time</dt><dd>${fm(z.tset,1)} s</dd><dt>Vapor residence time</dt><dd>${fm(z.tres,1)} s</dd><dt>Governing ratio</dt><dd>${fm(r.ratio*100)} %</dd><dt>Selected size</dt><dd>${r.D}" ID × ${r.TT}" T/T</dd></dl></div>
+  <div class="card"><h3>Levels above vessel bottom</h3><dl class="kv">${lv}<dt>Vapor space above LAHH</dt><dd>${fm(z.hv,1)} in</dd><dt>NPSH available</dt><dd>${fm(r.npsha,1)} ft</dd></dl></div>`}
+  return `<div class="card"><h3>Diameter by vapor velocity</h3><dl class="kv"><dt>Allowable velocity</dt><dd>${fm(r.vAl,2)} ft/s</dd><dt>Vapor volume flow</dt><dd>${fm(r.qV*60)} cfm</dd><dt>Required ID</dt><dd>${fm(r.dReq,1)} in</dd><dt>Selected ID</dt><dd>${r.D} in</dd><dt>Actual velocity</dt><dd>${fm(r.vAct,2)} ft/s · ${fm(r.ratio*100)} %</dd></dl></div>
+ <div class="card"><h3>Levels above bottom tangent</h3><dl class="kv">${lv}<dt>Wet return inlet</dt><dd>${fm(r.zIn,1)} in</dd><dt>Disengagement to top tangent</dt><dd>${fm(r.TT-r.zIn,1)} in</dd><dt>Tangent to tangent</dt><dd>${r.TT} in</dd><dt>NPSH available</dt><dd>${fm(r.npsha,1)} ft</dd></dl></div>`}
+ if(step==='nozzles')return `<div class="card scroll"><h3>Nozzle schedule</h3><table><thead><tr><th>Tag</th><th>Service</th><th class="n">Size</th><th class="n">Velocity</th><th>Location</th></tr></thead><tbody>${r.nz.map(z=>`<tr><td><b>${z.t}</b></td><td>${esc(z.sv)}</td><td class="n">NPS ${nps(z.p[0])} S${z.p[3]}</td><td class="n">${z.fixed?'–':fm(z.vel,1)+' / '+z.v+' ft/s'}</td><td>${z.on}${z.el!=null?' · EL '+fm(z.el,1)+'"':''}</td></tr>`).join('')}</tbody></table><p class="note">Flanges ASME B16.5 Class 300 RFWN suggested for ${S.P} psig ammonia service; verify against project specs.</p></div>`;
+ if(step==='mech')return `<div class="card"><h3>Thickness · ASME VIII-1</h3><dl class="kv"><dt>Shell required (UG-27) + CA</dt><dd>${fm(r.tS+S.CA,3)} in</dd><dt>Shell plate</dt><dd>${frac(r.tSn)} (${fm(r.tSn,4)})</dd><dt>2:1 heads required (UG-32) + CA</dt><dd>${fm(r.tHreq,3)} in</dd><dt>Head plate · min after forming</dt><dd>${frac(r.tHn)} · ${fm(r.tHf,3)} in</dd><dt>MAWP shell / heads</dt><dd>${fm(r.mS)} / ${fm(r.mH)} psig</dd><dt>Governing MAWP</dt><dd>${fm(r.mawp)} psig (${r.gov})</dd><dt>Hydrotest (UG-99, 1.3×)</dt><dd>${fm(r.mawp*1.3)} psig</dd></dl></div>
+ <div class="card"><h3>Weights and volume</h3><dl class="kv"><dt>Vessel volume</dt><dd>${fm(r.vol,1)} ft³ · ${fm(r.vol*7.4805)} gal</dd><dt>Dry (+10 % nozzles, no supports)</dt><dd>${fm(r.dry)} lb</dd><dt>NH₃ charge at NLL / LAH</dt><dd>${fm(r.charge)} / ${fm(r.chargeH)} lb</dd><dt>Operating</dt><dd>${fm(r.op)} lb</dd><dt>Hydrotest (water full)</dt><dd>${fm(r.hyd)} lb</dd></dl></div>`;
+ if(step==='quote'){const q=r.q,mx=Math.max(...q.lines.map(l=>l[1]));return `<div class="card"><h3>Budget price</h3><p class="big">${usd(q.total)}</p><p class="lede" style="margin:0">Range ${usd(q.lo)} – ${usd(q.hi)} · ${usd(q.perlb)}/lb dry · ${fm(q.hrs)} shop hours</p></div>
+ <div class="card"><h3>Breakdown</h3>${q.lines.filter(l=>l[1]>0).map(l=>`<div class="bar"><span>${l[0]}<small>${esc(l[2])}</small></span><i style="--w:${(l[1]/mx*100).toFixed(1)}%"></i><b>${usd(l[1])}</b></div>`).join('')}
+ <dl class="kv" style="margin-top:10px"><dt>Subtotal</dt><dd>${usd(q.sub)}</dd><dt>Contingency ${S.pCont} %</dt><dd>${usd(q.cont)}</dd><dt>Overhead & margin ${S.pMar} %</dt><dd>${usd(q.mar)}</dd><dt><b>Total</b></dt><dd><b>${usd(q.total)}</b></dd></dl></div>
+ <p class="note">Budgetary estimate (about −25 % / +35 %). Rates are placeholders, not market quotes: replace them with your mill, head-forming and shop prices. Excludes relief valves, level instruments, isolation valves, field installation and the ammonia charge.</p>
+ <div class="nav2"><button class="btn" id="copyq">Copy quote</button><span class="note" id="copiedq"></span></div>`}
+ return report()}
+
+function report(){const r=R;return `<div class="card"><h3>Design summary</h3><dl class="kv"><dt>Service</dt><dd>${r.typ==='rec'?`NH₃ HP receiver, ${fm(S.chg)} lb pump-down at ${fm(S.Tc)} °F`:`NH₃ recirculator, ${fm(S.Q)} TR at ${fm(S.Te)} °F, ${S.n}:1`}</dd><dt>Vessel</dt><dd>${r.D}" ID × ${r.TT}" T/T, ${r.ori==='h'?'horizontal on saddles':'vertical'}, 2:1 SE heads</dd><dt>Material</dt><dd>SA-516-70 · ${frac(r.tSn)} shell · ${frac(r.tHn)} heads</dd><dt>Design</dt><dd>${S.P} psig @ ${S.Tmax} °F · MDMT ${S.mdmt} °F · CA ${S.CA}"</dd><dt>MAWP</dt><dd>${fm(r.mawp)} psig (${r.gov})</dd><dt>${r.typ==='rec'?'Liquid flow':'Pumped liquid'}</dt><dd>${fm(r.gpm,1)} gpm</dd><dt>NH₃ charge (NLL)</dt><dd>${fm(r.charge)} lb</dd><dt>Dry / operating weight</dt><dd>${fm(r.dry)} / ${fm(r.op)} lb</dd><dt>Budget price</dt><dd>${usd(r.q.total)}</dd></dl></div>
+ <div class="card"><h3>Open checks</h3>${chkList(r.W)}</div>
+ <div class="card"><h3>Method</h3><p class="lede" style="margin:0">Saturated NH₃ properties from CoolProp (5 °F table, linear interpolation). Mass balance: vapor out = load ÷ (h<sub>g</sub> at suction − h<sub>f</sub> of make-up liquid). Vertical: diameter by Souders-Brown allowable velocity on all vapor leaving. Horizontal: K × 1.25 on the vapor area above LAHH, plus droplet settling time ≤ vapor residence time over the length less 24". Levels from pump holdup and evaporator surge, 6" alarm spacing, 18" to the inlet, disengagement ≥ max(36", ID). Thickness by ASME VIII-1 UG-27(c)(1) and UG-32(d), 10 % forming allowance on heads. Piping and flanges to ASME B31.5; system design to IIAR 2. HP receiver: volume = charge ÷ (liquid density at condensing temperature × fill limit); levels at 10 %, operating, fill-limit and fill + 5 % of volume; drain nozzle at about 100 fpm. Preliminary sizing only; not for fabrication without review by a qualified engineer.</p></div>
+ <div class="nav2"><button class="btn pri" id="copy">Copy as Markdown</button><span class="note" id="copied"></span></div>`}
+
+function mdq(){const q=R.q;return `# Budget quote · ${name}\n${R.D}" ID x ${R.TT}" T/T ${R.ori==='h'?'horizontal':'vertical'} NH3 ${R.typ==='rec'?'HP receiver':'recirculator'}, SA-516-70, ${S.P} psig\n\n| Item | Basis | USD |\n|---|---|---:|\n${q.lines.filter(l=>l[1]>0).map(l=>`| ${l[0]} | ${l[2]} | ${usd(l[1])} |`).join('\n')}\n| Subtotal | | ${usd(q.sub)} |\n| Contingency | ${S.pCont} % | ${usd(q.cont)} |\n| Overhead & margin | ${S.pMar} % | ${usd(q.mar)} |\n| **Total** | | **${usd(q.total)}** |\n\nBudgetary, about -25 % / +35 %. Excludes relief valves, level instruments, isolation valves, field installation and the ammonia charge.\n`}
+function md(){const r=R;return `# ${name}\n${R.typ==='rec'?`NH3 HP receiver · ${S.chg} lb pump-down at ${S.Tc} °F`:`NH3 recirculator · ${S.Q} TR at ${S.Te} °F · ${S.n}:1 recirculation`}\n\n| Item | Value |\n|---|---|\n| Vessel | ${r.D}" ID x ${r.TT}" T/T, ${r.ori==='h'?'horizontal':'vertical'}, 2:1 SE heads |\n| Shell / heads | SA-516-70 ${frac(r.tSn)} / ${frac(r.tHn)} |\n| Design | ${S.P} psig @ ${S.Tmax} °F, MDMT ${S.mdmt} °F, CA ${S.CA} in |\n| MAWP | ${fm(r.mawp)} psig (${r.gov}) |\n| Vapor velocity | ${fm(r.vAct,2)} of ${fm(r.vAllow,2)} ft/s |\n| Levels (in above BTL) | LALL ${fm(r.L.LALL,1)}, NLL ${fm(r.L.NLL,1)}, LAH ${fm(r.L.LAH,1)}, LAHH ${fm(r.L.LAHH,1)} |\n| Pumped liquid | ${fm(r.gpm,1)} gpm |\n| NH3 charge at NLL | ${fm(r.charge)} lb |\n| Weights | dry ${fm(r.dry)} lb, operating ${fm(r.op)} lb, hydrotest ${fm(r.hyd)} lb |\n| Budget price | ${usd(r.q.total)} (range ${usd(r.q.lo)} – ${usd(r.q.hi)}) |\n\n## Nozzles\n| Tag | Service | Size |\n|---|---|---|\n${r.nz.map(z=>`| ${z.t} | ${z.sv} | NPS ${nps(z.p[0])} Sch ${z.p[3]} |`).join('\n')}\n\n## Open checks\n${r.W.map(w=>'- '+w.t).join('\n')||'- None'}\n\nPreliminary sizing by Green's Lab; verify before fabrication.\n`}
+
+function panel(){const p=$('#panel'),idx=STEPS.findIndex(x=>x[0]===step);$('#main').classList.toggle('wide',false);
+ const intro=R.typ==='rec'?{process:'Load and condensing temperature set the flow through the receiver.',vessel:'Volume to hold the pump-down charge; levels from volume fractions.',nozzles:'Velocity limits set the drain and liquid outlet; the rest follow common practice.',mech:'Pressure design of shell and heads to ASME VIII Division 1.',quote:'Budget price from weights, weld length and nozzles. Every rate is editable.',report:'Everything on one sheet, ready to copy.'}[step]:{process:'Load, suction temperature and how the vessel is fed.',vessel:R.ori==='h'?'Diameter and length from vapor velocity and droplet settling; levels from holdup volumes.':'Diameter from vapor velocity; height from levels and disengagement.',nozzles:'Velocity limits set each nozzle size.',mech:'Pressure design of shell and heads to ASME VIII Division 1.',quote:'Budget price from weights, weld length and nozzles. Every rate is editable.',report:'Everything on one sheet, ready to copy.'}[step];
+ p.innerHTML=`<h2>${STEPS[idx][1]}</h2><p class="lede">${intro}</p><div id="chk">${chkCard()}</div>${FF()[step]?`<div class="card">${FF()[step].map(field).join('')}</div>`:''}<div id="res">${results()}</div><div class="nav2">${idx>0?`<button class="btn" data-s="${STEPS[idx-1][0]}">← ${STEPS[idx-1][1]}</button>`:'<span></span>'}${idx<STEPS.length-1?`<button class="btn pri" data-s="${STEPS[idx+1][0]}">Next: ${STEPS[idx+1][1]} →</button>`:''}</div>`}
+
+function kpis(){const r=R;const k=r.typ==='rec'?[['Vessel',`${r.D}" × ${r.TT}"`,`ID × T/T · ${r.ori==='h'?'horizontal':'vertical'}`],['Fill at pump-down',`${fm(r.pdPct)} %`,`needs ${fm(r.Vreq,1)} of ${fm(r.vol,1)} ft³`,r.vol<r.Vreq],['Liquid flow',`${fm(r.gpm,1)}`,'gpm'],['NH₃ at NLL',`${fm(r.charge)}`,'lb'],['MAWP',`${fm(r.mawp)}`,`psig · ${frac(r.tSn)} shell`],['Dry weight',`${fm(r.dry)}`,'lb']]:[['Vessel',`${r.D}" × ${r.TT}"`,'ID × T/T'],[r.ori==='h'?'Separation':'Vapor velocity',`${fm(r.ratio*100)} %`,`${fm(r.vAct,2)} / ${fm(r.vAllow,2)} ft/s`,r.ratio>1],['Pumped liquid',`${fm(r.gpm,1)}`,'gpm'],['NH₃ charge',`${fm(r.charge)}`,'lb at NLL'],['MAWP',`${fm(r.mawp)}`,`psig · ${frac(r.tSn)} shell`],['Dry weight',`${fm(r.dry)}`,'lb']];
+ $('#kpis').innerHTML=k.map(([a,b,c,bad])=>`<div class="kpi ${bad?'bad':''}"><small>${a}</small><b>${b}</b> <i>${c}</i></div>`).join('')}
+
+const svg=$('#svg');
+function txt(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||12}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" ${o.r?`transform="rotate(-90 ${x} ${y})"`:''} font-family="Inter,sans-serif">${t}</text>`}
+function drawEl(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560;
+ const Lm=nar?46:180,Rm=nar?96:200,D=r.D,TT=r.TT,hd=D/4,totIn=16+hd+TT+hd+(r.typ==='rec'?30:S.pd)+26;
+ const sc=Math.min((H-40)/totIn,(W-Lm-Rm)/(D+16));const cx=Lm+(W-Lm-Rm)/2,rr=D/2*sc,hh=hd*sc,yB=24+(16+hd+TT)*sc,yT=yB-TT*sc,Y=e=>yB-e*sc;
+ const vp=`M${cx-rr},${yB} L${cx-rr},${yT} A${rr},${hh} 0 0 1 ${cx+rr},${yT} L${cx+rr},${yB} A${rr},${hh} 0 0 1 ${cx-rr},${yB} Z`;
+ let o=`<defs><clipPath id="cp"><path d="${vp}"/></clipPath><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".5" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
+ o+=`<path d="${vp}" fill="url(#sg)"/><rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.NLL)}" width="${2*rr}" height="${yB+hh-Y(r.L.NLL)}" fill="var(--liq)"/>`;
+ o+=`<rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.LAH)}" width="${2*rr}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
+ o+=`<path d="${vp}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+ o+=`<line x1="${cx}" y1="${yT-hh-14}" x2="${cx}" y2="${yB+hh+8}" stroke="var(--mute)" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
+ [[yT,'TTL'],[yB,'BTL · EL 0']].forEach(([y,t])=>{o+=`<line x1="${cx-rr-10}" y1="${y}" x2="${cx+rr+10}" y2="${y}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="4 3"/>`;if(!nar)o+=txt(cx-rr-14,y+4,t,{a:'end',c:'var(--mute)',fs:11})});
+ // levels + bridle
+ const bx=cx+rr+(nar?16:26);
+ o+=`<line x1="${cx+rr}" y1="${Y(r.L.LAHH+10)}" x2="${bx}" y2="${Y(r.L.LAHH+10)}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx+rr}" y1="${Y(6)}" x2="${bx}" y2="${Y(6)}" stroke="var(--ink)" stroke-width="2"/><rect x="${bx-3}" y="${Y(r.L.LAHH+10)}" width="6" height="${Y(6)-Y(r.L.LAHH+10)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
+ const lv=[['LAHH',r.L.LAHH,'var(--bad)'],['LAH',r.L.LAH,'var(--warn)'],['NLL',r.L.NLL,'var(--acc)'],['LALL',r.L.LALL,'var(--bad)']];
+ let lastY=-99;lv.forEach(([t,e,c])=>{const y=Y(e);o+=`<line x1="${cx-rr}" y1="${y}" x2="${bx+8}" y2="${y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="${t==='NLL'?'':'5 3'}"/>`;let ty=Math.max(y+4,lastY+14);lastY=ty;o+=txt(bx+12,ty,`${t}${nar?'':' · '+fm(e,1)+'"'}`,{c,fs:nar?10:12,w:600})});
+ if(!nar){o+=txt(bx+12,Y(r.L.LAHH+10)+4,'N6',{c:'var(--mute)',fs:11});o+=txt(bx+12,Y(6)+14,'N7',{c:'var(--mute)',fs:11})}
+ // nozzles
+ const nzW=z=>Math.max(z.p[1]*sc,5),nl=Math.max(8*sc,12);
+ const N=t=>r.nz.find(z=>z.t===t);
+ const topAt=dx=>yT-hh*Math.sqrt(Math.max(0,1-(dx/rr)**2));
+ const vStub=(x,y,w,dir,t,lab)=>{const y2=y+dir*nl;return `<rect x="${x-w/2}" y="${Math.min(y,y2)}" width="${w}" height="${nl}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${x-w/2-3}" y1="${y2}" x2="${x+w/2+3}" y2="${y2}" stroke="var(--ink)" stroke-width="3"/>`+txt(x,dir<0?y2-6:y2+14,t,{a:'middle',fs:11,w:600})+(lab&&!nar?txt(x,dir<0?y2-19:y2+27,lab,{a:'middle',fs:10,c:'var(--mute)'}):'')};
+ if(r.typ==='rec'){o+=vStub(cx,yT-hh,nzW(N('N1')),-1,'N1','cond. drain')+vStub(cx-rr*.55,topAt(rr*.55),nzW(N('N3')),-1,'N3','')+vStub(cx+rr*.55,topAt(rr*.55),nzW(N('N4')),-1,'N4','');
+ const yV=yB+hh+nl+30;o+=vStub(cx,yB+hh,nzW(N('N2')),1,'',null)+`<line x1="${cx}" y1="${yB+hh+nl}" x2="${cx}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/><path d="M${cx-7},${yV-8} L${cx+7},${yV-8} L${cx-7},${yV+8} L${cx+7},${yV+8}Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"/>`+txt(cx+14,yB+hh+nl+12,'N2',{fs:11,w:600})+(nar?'':txt(cx+14,yV+4,'king valve · liquid to system',{fs:11,c:'var(--mute)'}));
+ const x8=cx-rr*.6;o+=`<line x1="${x8}" y1="${yB+hh*.8}" x2="${x8}" y2="${yB+hh*.8+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8-6,yB+hh*.8+12,'N8 oil',{a:'end',fs:10,c:'var(--mute)'}))}else{
+ o+=vStub(cx,yT-hh,nzW(N('N2')),-1,'N2',`NPS ${nps(N('N2').p[0])} to comp.`);
+ o+=vStub(cx-rr*.55,topAt(rr*.55),nzW(N('N4')),-1,'N4','');
+ o+=vStub(cx+rr*.55,topAt(rr*.55),nzW(N('N5')),-1,'N5','');
+ const n1=N('N1'),w1=nzW(n1),y1=Y(r.zIn);o+=`<rect x="${cx-rr-nl}" y="${y1-w1/2}" width="${nl}" height="${w1}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${cx-rr-nl}" y1="${y1-w1/2-3}" x2="${cx-rr-nl}" y2="${y1+w1/2+3}" stroke="var(--ink)" stroke-width="3"/>`;
+ o+=txt(cx-rr-nl-6,y1-4,'N1',{a:'end',fs:11,w:600});if(!nar)o+=txt(cx-rr-nl-6,y1+10,`wet return · EL ${fm(r.zIn,1)}"`,{a:'end',fs:10,c:'var(--mute)'});
+ // inlet baffle
+ o+=`<path d="M${cx-rr+4},${y1-w1/2-4} q${rr*.35},0 ${rr*.35},${w1+14}" fill="none" stroke="var(--mute)" stroke-width="1.4"/>`;
+ // bottom: N3 to pump, N8
+ const n3=N('N3'),yP=Y(-S.pd);o+=vStub(cx,yB+hh,nzW(n3),1,'',null);o+=`<line x1="${cx}" y1="${yB+hh+nl}" x2="${cx}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${yP}" r="11" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${cx-6},${yP+4} L${cx},${yP-7} L${cx+6},${yP+4}" fill="none" stroke="var(--ink)"/>`;
+ o+=txt(cx+16,yB+hh+nl+12,'N3',{fs:11,w:600});if(!nar)o+=txt(cx+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)'});
+ const x8=cx-rr*.6;o+=`<line x1="${x8}" y1="${yB+hh*.8}" x2="${x8}" y2="${yB+hh*.8+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8-6,yB+hh*.8+12,'N8 oil',{a:'end',fs:10,c:'var(--mute)'}));
+ }
+ // dimensions
+ const dx=cx-rr-(nar?24:nl+132);o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${dx}" y1="${yT}" x2="${dx}" y2="${yB}"/><line x1="${dx-4}" y1="${yT}" x2="${dx+4}" y2="${yT}"/><line x1="${dx-4}" y1="${yB}" x2="${dx+4}" y2="${yB}"/></g>`;
+ o+=txt(dx-6,(yT+yB)/2,`${TT}" T/T`,{a:'middle',r:1,fs:12,w:600});
+ const yd=r.typ==='rec'?(yT+Y(r.L.LAHH))/2:(yT+Y(r.zIn))/2;o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${cx-rr+4}" y1="${yd}" x2="${cx+rr-4}" y2="${yd}"/></g>`+txt(cx,yd-6,`Ø ${D}" ID`,{a:'middle',fs:13,w:600});
+ if(!nar&&rr>95&&r.typ!=='rec')o+=txt(cx,yd+16,`vapor ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAl,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)'});
+ if(Y(r.L.LALL)-Y(r.L.NLL)>22&&rr>50)o+=txt(cx,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`NH₃ · ${fm(r.typ==='rec'?S.Tc:S.Te)} °F`,{a:'middle',fs:nar?10:12,c:'var(--ink)'});
+ svg.innerHTML=o}
+
+function drawElH(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560;
+ const Lm=nar?34:80,Rm=nar?74:170,D=r.D,TT=r.TT,hd=D/4,sad=18,totV=16+D+Math.max(r.typ==='rec'?30:S.pd,sad)+34;
+ const sc=Math.min((W-Lm-Rm)/(TT+2*hd+8),(H-40)/totV),tw=(TT+2*hd)*sc,x0=Lm+((W-Lm-Rm)-tw)/2+hd*sc,x1=x0+TT*sc,yT=26+16*sc,yB=yT+D*sc,yc=(yT+yB)/2,ry=D/2*sc,rx=hd*sc,Y=e=>yB-e*sc,X=f=>x0+f*TT*sc;
+ const vp=`M${x0},${yT} L${x1},${yT} A${rx},${ry} 0 0 1 ${x1},${yB} L${x0},${yB} A${rx},${ry} 0 0 1 ${x0},${yT} Z`;
+ let o=`<defs><clipPath id="cph"><path d="${vp}"/></clipPath><linearGradient id="sgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".45" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
+ // saddles
+ [.2,.8].forEach(f=>{const x=X(f),w=.32*D*sc,ys=yB+sad*sc;o+=`<path d="M${x-w},${yB-ry*.25} L${x+w},${yB-ry*.25} L${x+w*.75},${ys} L${x-w*.75},${ys}Z" fill="var(--panel2)" stroke="var(--mute)"/><line x1="${x-w}" y1="${ys}" x2="${x+w}" y2="${ys}" stroke="var(--ink)" stroke-width="2"/>`});
+ o+=`<path d="${vp}" fill="url(#sgh)"/><rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.NLL)}" width="${x1-x0+2*rx}" height="${yB-Y(r.L.NLL)}" fill="var(--liq)"/><rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.LAH)}" width="${x1-x0+2*rx}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
+ o+=`<line x1="${x0-rx-10}" y1="${yc}" x2="${x1+rx+10}" y2="${yc}" stroke="var(--mute)" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
+ [x0,x1].forEach(x=>{o+=`<line x1="${x}" y1="${yT-8}" x2="${x}" y2="${yB+8}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="4 3"/>`});
+ // bridle on outlet head
+ const hx=y=>x1+rx*Math.sqrt(Math.max(0,1-((y-yc)/ry)**2)),bx=x1+rx+(nar?14:24),n6=r.nz.find(z=>z.t==='N6').el,n7=r.nz.find(z=>z.t==='N7').el;
+ [n6,n7].forEach(e=>{o+=`<line x1="${hx(Y(e))}" y1="${Y(e)}" x2="${bx}" y2="${Y(e)}" stroke="var(--ink)" stroke-width="2"/>`});
+ o+=`<rect x="${bx-3}" y="${Y(n6)}" width="6" height="${Y(n7)-Y(n6)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
+ const lv=[['LAHH',r.L.LAHH,'var(--bad)'],['LAH',r.L.LAH,'var(--warn)'],['NLL',r.L.NLL,'var(--acc)'],['LALL',r.L.LALL,'var(--bad)']];let last=-99;
+ lv.forEach(([t,e,c])=>{const y=Y(e);o+=`<line clip-path="url(#cph)" x1="${x0-rx}" y1="${y}" x2="${x1+rx}" y2="${y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="${t==='NLL'?'':'5 3'}"/><line x1="${hx(y)}" y1="${y}" x2="${bx+8}" y2="${y}" stroke="${c}" stroke-width="1" stroke-dasharray="2 2"/>`;const ty=Math.max(y+4,last+14);last=ty;o+=txt(bx+12,ty,`${t}${nar?'':' · '+fm(e,1)+'"'}`,{c,fs:nar?10:12,w:600})});
+ o+=`<path d="${vp}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+ // nozzles
+ const N=t=>r.nz.find(z=>z.t===t),nzW=z=>Math.max(z.p[1]*sc,5),nl=Math.max(8*sc,12);
+ const stub=(x,y,w,dir,t,lab)=>{const y2=y+dir*nl;return `<rect x="${x-w/2}" y="${Math.min(y,y2)}" width="${w}" height="${nl}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${x-w/2-3}" y1="${y2}" x2="${x+w/2+3}" y2="${y2}" stroke="var(--ink)" stroke-width="3"/>`+(t?txt(x,dir<0?y2-6:y2+14,t,{a:'middle',fs:11,w:600}):'')+(lab&&!nar?txt(x,dir<0?y2-19:y2+27,lab,{a:'middle',fs:10,c:'var(--mute)'}):'')};
+ if(r.typ==='rec'){o+=stub(X(.1),yT,nzW(N('N1')),-1,'N1','cond. drain')+stub(X(.32),yT,nzW(N('N3')),-1,'N3','equalizer')+stub(X(.6),yT,nzW(N('N4')),-1,'N4','relief')+stub(X(.8),yT,nzW(N('N5')),-1,'N5','purger');
+ const x2=X(.88),yV=yB+nl+30;o+=stub(x2,yB,nzW(N('N2')),1,'',null)+`<line x1="${x2}" y1="${yB+nl}" x2="${x2}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/><path d="M${x2-7},${yV-8} L${x2+7},${yV-8} L${x2-7},${yV+8} L${x2+7},${yV+8}Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"/>`+txt(x2-10,yB+nl+12,'N2',{a:'end',fs:11,w:600})+(nar?'':txt(x2+12,yV+4,'king valve',{fs:11,c:'var(--mute)'}));
+ const x8=X(.35);o+=`<line x1="${x8}" y1="${yB}" x2="${x8}" y2="${yB+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8,yB+24,'N8 oil',{a:'middle',fs:10,c:'var(--mute)'}))}else{
+ o+=stub(X(.1),yT,nzW(N('N1')),-1,'N1','wet return')+stub(X(.9),yT,nzW(N('N2')),-1,'N2','to comp.')+stub(X(.38),yT,nzW(N('N4')),-1,'N4','')+stub(X(.6),yT,nzW(N('N5')),-1,'N5','');
+ o+=`<line x1="${X(.1)+nzW(N('N1'))}" y1="${yT+4}" x2="${X(.1)+nzW(N('N1'))}" y2="${Math.min(Y(r.L.LAHH)-4,yT+ry*.7)}" stroke="var(--mute)" stroke-width="1.6"/>`;
+ const x3=X(.7),yP=Y(-S.pd);o+=stub(x3,yB,nzW(N('N3')),1,'',null)+`<line x1="${x3}" y1="${yB+nl}" x2="${x3}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x3}" cy="${yP}" r="11" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${x3-6},${yP+4} L${x3},${yP-7} L${x3+6},${yP+4}" fill="none" stroke="var(--ink)"/>`;
+ o+=txt(x3-10,yB+nl+12,'N3',{a:'end',fs:11,w:600})+(nar?'':txt(x3+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)'}));
+ const x8=X(.35);o+=`<line x1="${x8}" y1="${yB}" x2="${x8}" y2="${yB+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8,yB+24,'N8 oil',{a:'middle',fs:10,c:'var(--mute)'}));
+ }
+ // dims
+ const yd=yB+sad*sc+18;o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${x0}" y1="${yd}" x2="${x1}" y2="${yd}"/><line x1="${x0}" y1="${yd-4}" x2="${x0}" y2="${yd+4}"/><line x1="${x1}" y1="${yd-4}" x2="${x1}" y2="${yd+4}"/></g>`+txt((x0+x1)/2,yd+16,`${TT}" T/T`,{a:'middle',fs:12,w:600});
+ const dxl=x0-rx-(nar?12:22);o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${dxl}" y1="${yT}" x2="${dxl}" y2="${yB}"/><line x1="${dxl-4}" y1="${yT}" x2="${dxl+4}" y2="${yT}"/><line x1="${dxl-4}" y1="${yB}" x2="${dxl+4}" y2="${yB}"/></g>`+txt(dxl-6,yc,`Ø ${D}" ID`,{a:'middle',r:1,fs:12,w:600});
+ const yv=(yT+Y(r.L.LAHH))/2;if(!nar&&r.typ!=='rec'&&Y(r.L.LAHH)-yT>30)o+=txt((x0+x1)/2,yv+4,`vapor → ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAllow,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)'});
+ if(Y(r.L.LALL)-Y(r.L.NLL)>18)o+=txt((x0+x1)/2,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`NH₃ liquid · ${fm(r.typ==='rec'?S.Tc:S.Te)} °F`,{a:'middle',fs:nar?10:12});
+ svg.innerHTML=o}
+function drawPfRec(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560,c='var(--ink)';
+ let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${c}"/></marker></defs>`;
+ const ln=(pts,col=c,dash='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.8" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#ar)"/>`;
+ const dia=(x,y,n)=>`<g><rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="var(--panel)" stroke="${c}"/>`+txt(x,y+4,n,{a:'middle',fs:11,w:600})+'</g>';
+ const kx=W*.14,ky=H*.16,cx=W*.52,cy=H*.16,cw=Math.max(110,W*.24),vx=W*.34,vw=Math.max(150,W*.34),vt=H*.46,vb=H*.66,sx=W*.94,sy=H*.86;
+ o+=`<path d="M${kx-26},${ky-18} L${kx+26},${ky-10} L${kx+26},${ky+10} L${kx-26},${ky+18}z" fill="var(--panel2)" stroke="${c}" stroke-width="1.6"/>`+txt(kx,ky+36,'Compressors',{a:'middle',fs:12,w:600});
+ o+=`<rect x="${cx-cw/2}" y="${cy-22}" width="${cw}" height="44" rx="6" fill="var(--panel2)" stroke="${c}" stroke-width="1.6"/><path d="M${cx-cw/2+12},${cy} h${cw-24}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="8 4"/>`+txt(cx,cy-30,'Evaporative condenser',{a:'middle',fs:12,w:600});
+ const vsh=`<rect x="${vx}" y="${vt}" width="${vw}" height="${vb-vt}" rx="${(vb-vt)/4}" ry="${(vb-vt)/2}"`;
+ o+=`<clipPath id="pfr">${vsh}/></clipPath>${vsh} fill="var(--steel)"/><rect clip-path="url(#pfr)" x="${vx}" y="${vt+(vb-vt)*(1-S.op/100)}" width="${vw}" height="${vb-vt}" fill="var(--liq)"/>${vsh} fill="none" stroke="${c}" stroke-width="1.6"/>`+txt(vx+vw/2,vb+20,`HP receiver · ${r.D}"×${r.TT}"`,{a:'middle',fs:12,w:600});
+ o+=ln([[kx+26,ky],[cx-cw/2,cy]],'var(--warn)')+ln([[cx-cw*.2,cy+22],[cx-cw*.2,H*.32],[vx+vw*.15,H*.32],[vx+vw*.15,vt+2]])+ln([[vx+vw*.85,vt],[vx+vw*.85,H*.32],[cx+cw*.3,H*.32],[cx+cw*.3,cy+24]],'var(--mute)','5 4')+ln([[vx+vw*.85,vb],[vx+vw*.85,sy],[sx,sy]]);
+ o+=txt(sx,sy-10,'To LPR / expansion',{a:'end',fs:12,w:600})+dia((kx+26+cx-cw/2)/2,ky,1)+dia(vx+vw*.15,H*.39,2)+dia((vx+vw*.85+sx)/2,sy,3)+dia(cx+cw*.3,H*.25,4);
+ if(!nar)o+=txt((kx+26+cx-cw/2)/2,ky+26,`${fm(r.mTot)} lb/h hot gas`,{a:'middle',fs:11,c:'var(--mute)'})+txt((vx+vw*.85+sx)/2,sy+26,`${fm(r.gpm,1)} gpm`,{a:'middle',fs:11,c:'var(--mute)'})+txt(cx+cw*.3+14,H*.25+4,'equalizer',{fs:11,c:'var(--mute)'});
+ svg.innerHTML=o}
+function drawPf(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560,c='var(--ink)';
+ const hz=r.ori==='h',vx=hz?W*.30:W*.40,vw=hz?Math.max(120,W*.26):Math.max(56,W*.13),vt=hz?H*.36:H*.30,vb=hz?H*.62:H*.66,px=vx+vw/2,py=H*.86,ex=W*.80,ey=H*.60,cxp=W*.80,cyp=H*.14,fx=W*.03,fy=H*.30,valx=W*.22;
+ let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${c}"/></marker></defs>`;
+ const ln=(pts,col=c,dash='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.8" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#ar)"/>`;
+ const dia=(x,y,n)=>`<g><rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="var(--panel)" stroke="${c}"/>`+txt(x,y+4,n,{a:'middle',fs:11,w:600})+'</g>';
+ // vessel
+ const vrx=hz?(vb-vt)/4:vw/2,vry=hz?(vb-vt)/2:vw/2,vsh=`<rect x="${vx}" y="${vt}" width="${vw}" height="${vb-vt}" rx="${vrx}" ry="${vry}"`;
+ o+=`<clipPath id="pfc">${vsh}/></clipPath>${vsh} fill="var(--steel)"/><rect clip-path="url(#pfc)" x="${vx}" y="${vt+(vb-vt)*.58}" width="${vw}" height="${(vb-vt)*.42}" fill="var(--liq)"/>${vsh} fill="none" stroke="${c}" stroke-width="1.6"/>`+txt(vx-8,vt+(vb-vt)*.25,'Recirculator',{a:'end',fs:12,w:600})+txt(px,vt+(vb-vt)*.35,`${r.D}"×${r.TT}"`,{a:'middle',fs:11,c:'var(--mute)'});
+ // compressor
+ o+=`<path d="M${cxp-26},${cyp-18} L${cxp+26},${cyp-10} L${cxp+26},${cyp+10} L${cxp-26},${cyp+18}z" fill="var(--panel2)" stroke="${c}" stroke-width="1.6"/>`+txt(cxp,cyp+36,'Compressors',{a:'middle',fs:12,w:600});
+ // evaporators
+ o+=`<rect x="${ex-40}" y="${ey-34}" width="80" height="68" rx="6" fill="var(--panel2)" stroke="${c}" stroke-width="1.6"/><path d="M${ex-28},${ey-20} h56 v10 h-56 v10 h56 v10 h-56 v10 h56" fill="none" stroke="var(--acc)" stroke-width="1.6"/>`+txt(ex+48,ey+4,'Evaporators',{fs:12,w:600});
+ // pump
+ o+=`<circle cx="${px}" cy="${py}" r="14" fill="var(--panel2)" stroke="${c}" stroke-width="1.6"/><path d="M${px-8},${py+6} L${px},${py-9} L${px+8},${py+6}" fill="none" stroke="${c}"/>`+txt(px-22,py+5,'Pump',{a:'end',fs:12,w:600});
+ // valve
+ o+=`<path d="M${valx-10},${fy-8} L${valx+10},${fy+8} L${valx+10},${fy-8} L${valx-10},${fy+8}z" fill="var(--panel)" stroke="${c}" stroke-width="1.4"/>`+txt(valx,fy-14,'LCV',{a:'middle',fs:11,c:'var(--mute)'});
+ o+=txt(fx,fy-10,'HP liquid',{fs:12,w:600});
+ // lines
+ o+=ln([[fx,fy],[valx-10,fy]])+ln([[valx+10,fy],[vx+vw*.3,fy],[vx+vw*.3,vt+4]]);
+ o+=ln([[px,vt],[px,cyp],[cxp-28,cyp]],'var(--acc)');
+ o+=ln([[px,vb],[px,py-15]])+ln([[px+14,py],[ex,py],[ex,ey+36]]);
+ o+=ln([[ex,ey-34],[ex,vt+(vb-vt)*.4],[vx+vw+2,vt+(vb-vt)*.4]],'var(--warn)','6 3');
+ o+=dia(fx+(valx-fx)/2,fy,1)+dia(px,(vt+cyp)/2,2)+dia((px+ex)/2,py,3)+dia(ex,(ey-34+vt+(vb-vt)*.4)/2,4);
+ if(!nar){const st=r.streams;o+=txt(fx+(valx-fx)/2,fy+26,`${fm(st[0][3])} lb/h`,{a:'middle',fs:11,c:'var(--mute)'})+txt(px+16,(vt+cyp)/2+4,`${fm(st[1][3])} lb/h · ${fm(S.Te)} °F`,{fs:11,c:'var(--mute)'})+txt((px+ex)/2,py+26,`${fm(r.gpm,1)} gpm`,{a:'middle',fs:11,c:'var(--mute)'})+txt(ex+14,(ey-34+vt+(vb-vt)*.4)/2+4,`x = ${fm(r.x,2)}`,{fs:11,c:'var(--mute)'})}
+ svg.innerHTML=o}
+function streamsTbl(){$('#streams').innerHTML=`<div class="scroll"><table><thead><tr><th>No.</th><th>Stream</th><th>Phase</th><th class="n">lb/h</th><th class="n">°F</th><th class="n">psia</th></tr></thead><tbody>${R.streams.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td class="n">${fm(s[3])}</td><td class="n">${fm(s[4])}</td><td class="n">${R.typ!=='rec'&&s[0]===1?'≥ ':''}${fm(s[5],1)}</td></tr>`).join('')}</tbody></table></div>`}
+
+let T3=null,lastR3=null,slice=false,spin=true,camSet=false;
+function col(v){const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return new THREE.Color(c)}
+async function init3(){if(T3)return;const m=$('#msg3');
+ const c=$('#c3'),ren=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.localClippingEnabled=true;
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,0.1,800);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x2b3a3f,2.0));const d1=new THREE.DirectionalLight(0xffffff,2.2);d1.position.set(10,16,12);sc.add(d1);const d2=new THREE.DirectionalLight(0x9fdcff,0.9);d2.position.set(-12,5,-8);sc.add(d2);
+ const ctl=new OrbitControls(cam,c);ctl.enableDamping=true;ctl.autoRotate=spin;ctl.autoRotateSpeed=0.7;
+ c.addEventListener('pointerdown',()=>{if(spin){spin=false;ctl.autoRotate=false;$('#bSp').setAttribute('aria-pressed','false')}});
+ T3={ren,sc,cam,ctl,plane:new THREE.Plane(new THREE.Vector3(0,0,-1),0),grp:null};m.hidden=true;
+ const loop=()=>{if(view==='3d'){ctl.update();ren.render(sc,cam)}requestAnimationFrame(loop)};loop();draw()}
+function build3(){const r=R,T=T3;if(T.grp){T.sc.remove(T.grp);T.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+ const g=new THREE.Group(),f=1/12,rad=r.D*f/2,TT=r.TT*f,clip=slice?[T.plane]:[],P=Math.PI;
+ if(r.ori==='h')return build3H(g,f,rad,TT,clip,P);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:o.m??.25,roughness:o.r??.42,transparent:!!o.t,opacity:o.t||1,side:THREE.DoubleSide,clippingPlanes:clip});
+ const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+ const st=new THREE.Color('#d5dee1'),liq=col('--acc'),dark=new THREE.Color('#5d6a6e');
+ add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,TT/2);
+ add(new THREE.SphereGeometry(rad,72,24,0,2*P,0,P/2),M(st),0,TT).scale.y=.5;
+ add(new THREE.SphereGeometry(rad,72,24,0,2*P,P/2,P/2),M(st)).scale.y=.5;
+ const nl=r.L.NLL*f,lm=M(liq,{m:0,r:.15,t:.55});add(new THREE.CylinderGeometry(rad*.985,rad*.985,nl,64),lm,0,nl/2);add(new THREE.SphereGeometry(rad*.985,64,16,0,2*P,P/2,P/2),lm).scale.y=.5;
+ [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const t=add(new THREE.TorusGeometry(rad*1.004,.03,8,120),M(col(v),{m:.1,r:.5}),0,r.L[k]*f);t.rotation.x=P/2});
+ const pipe=(x,y,z,od,len,axis,sign)=>{const ro=od*f/2,c=add(new THREE.CylinderGeometry(ro,ro,len,28),M(st));const fl=add(new THREE.CylinderGeometry(ro*1.9,ro*1.9,.09,32),M(dark,{m:.5,r:.5}));
+  const e=len/2*sign;if(axis==='y'){c.position.set(x,y+e,z);fl.position.set(x,y+2*e,z)}else{c.rotation.z=P/2;fl.rotation.z=P/2;c.position.set(x+e,y,z);fl.position.set(x+2*e,y,z)}};
+ const N=t=>r.nz.find(z=>z.t===t).p[1],hy=dx=>TT+rad/2*Math.sqrt(Math.max(0,1-(dx/rad)**2));
+ const REC=r.typ==='rec';if(REC){pipe(0,TT+rad/2-.05,0,N('N1'),.8,'y',1);pipe(-.55*rad,hy(.55*rad)-.05,0,N('N3'),.7,'y',1);pipe(.55*rad,hy(.55*rad)-.05,0,N('N4'),.7,'y',1)}else{
+ pipe(0,TT+rad/2-.05,0,N('N2'),.8,'y',1);pipe(-.55*rad,hy(.55*rad)-.05,0,N('N4'),.7,'y',1);pipe(.55*rad,hy(.55*rad)-.05,0,N('N5'),.7,'y',1);
+ pipe(-rad+.05,r.zIn*f,0,N('N1'),.8,'x',-1)}
+ const bx=rad+.55,y6=6*f,yT=(r.L.LAHH+10)*f,br=1.2*f;add(new THREE.CylinderGeometry(br,br,yT-y6+.3,20),M(st),bx,(yT+y6)/2);
+ [y6,yT].forEach(y=>{const h=add(new THREE.CylinderGeometry(br*.8,br*.8,.6,16),M(st),rad+.27,y);h.rotation.z=P/2});
+ const yp=-(REC?24:S.pd)*f;if(REC)pipe(0,-rad/2+.05,0,N('N2'),1.2,'y',-1);else{add(new THREE.CylinderGeometry(N('N3')*f/2,N('N3')*f/2,rad/2+(-yp)-.35,24),M(st),0,(-rad/2+yp+.35)/2);
+ const pc=add(new THREE.CylinderGeometry(.42,.42,.5,32),M(col('--mill'),{m:.3,r:.5}),0,yp);pc.rotation.x=P/2;
+ const mo=add(new THREE.CylinderGeometry(.3,.3,.9,32),M(dark,{m:.4,r:.45}),.75,yp);mo.rotation.z=P/2}
+ pipe(-.6*rad,-rad/2*Math.sqrt(1-.36)+.05,0,N('N8'),.5,'y',-1);
+ const grid=new THREE.GridHelper(Math.max(10,r.D*f*4),20,0x5b6b69,0x5b6b69);grid.position.y=yp-.45;grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
+ T.sc.add(g);T.grp=g;
+ if(camSet!==r.ori){resetCam();camSet=r.ori}}
+function build3H(g,f,rad,TT,clip,P){const r=R,T=T3;
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:o.m??.25,roughness:o.r??.42,transparent:!!o.t,opacity:o.t||1,side:THREE.DoubleSide,clippingPlanes:o.cp||clip});
+ const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+ const st=new THREE.Color('#d5dee1'),dark=new THREE.Color('#5d6a6e'),yc=1.5+rad,yb=yc-rad;
+ add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,yc).rotation.z=P/2;
+ add(new THREE.SphereGeometry(rad,64,32,P/2,P,0,P),M(st),TT/2,yc).scale.x=.5;
+ add(new THREE.SphereGeometry(rad,64,32,-P/2,P,0,P),M(st),-TT/2,yc).scale.x=.5;
+ const lp=new THREE.Plane(new THREE.Vector3(0,-1,0),yb+r.L.NLL*f),lm=M(col('--acc'),{m:0,r:.15,t:.55,cp:[lp,...clip]}),rl=rad*.985;
+ add(new THREE.CylinderGeometry(rl,rl,TT,64),lm,0,yc).rotation.z=P/2;
+ add(new THREE.SphereGeometry(rl,48,24,P/2,P,0,P),lm,TT/2,yc).scale.x=.5;add(new THREE.SphereGeometry(rl,48,24,-P/2,P,0,P),lm,-TT/2,yc).scale.x=.5;
+ [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const h=r.L[k]*f,zc=Math.sqrt(Math.max(0,rad*rad-(rad-h)**2))*1.004;[zc,-zc].forEach(z=>add(new THREE.BoxGeometry(TT,.04,.04),M(col(v),{m:.1,r:.5}),0,yb+h,z))});
+ const pipe=(x,y,z,od,len,sign)=>{const ro=od*f/2;add(new THREE.CylinderGeometry(ro,ro,len,28),M(st),x,y+len/2*sign,z);add(new THREE.CylinderGeometry(ro*1.9,ro*1.9,.09,32),M(dark,{m:.5,r:.5}),x,y+len*sign,z)};
+ const N=t=>r.nz.find(z=>z.t===t).p[1],top=yc+rad-.05;
+ const REC=r.typ==='rec';if(REC){pipe(-.4*TT,top,0,N('N1'),.8,1);pipe(-.18*TT,top,0,N('N3'),.7,1);pipe(.1*TT,top,0,N('N4'),.7,1);pipe(.3*TT,top,0,N('N5'),.6,1);pipe(.38*TT,yb+.05,0,N('N2'),1.2,-1)}else{
+ pipe(-.4*TT,top,0,N('N1'),.8,1);pipe(.4*TT,top,0,N('N2'),.8,1);pipe(-.12*TT,top,0,N('N4'),.7,1);pipe(.1*TT,top,0,N('N5'),.7,1)}
+ const x3=.2*TT,yp=yb-S.pd*f;if(!REC){add(new THREE.CylinderGeometry(N('N3')*f/2,N('N3')*f/2,yb-yp-.35,24),M(st),x3,(yb+yp+.35)/2);
+ const pc=add(new THREE.CylinderGeometry(.42,.42,.5,32),M(col('--mill'),{m:.3,r:.5}),x3,yp);pc.rotation.x=P/2;const mo=add(new THREE.CylinderGeometry(.3,.3,.9,32),M(dark,{m:.4,r:.45}),x3+.75,yp);mo.rotation.z=P/2}
+ pipe(-.15*TT,yb+.05,0,N('N8'),.5,-1);
+ const bx=TT/2+rad/2+.55,e6=r.nz.find(z=>z.t==='N6').el*f,e7=r.nz.find(z=>z.t==='N7').el*f,br=1.2*f;add(new THREE.CylinderGeometry(br,br,e6-e7+.3,20),M(st),bx,yb+(e6+e7)/2);
+ [e6,e7].forEach(e=>{const hx=TT/2+rad/2*Math.sqrt(Math.max(0,1-((e-rad)/rad)**2));const l=bx-hx+.05;add(new THREE.CylinderGeometry(br*.8,br*.8,l,16),M(st),hx+l/2,yb+e).rotation.z=P/2});
+ [-.3*TT,.3*TT].forEach(x=>add(new THREE.BoxGeometry(.35,yb+rad*.3,rad*1.6),M(col('--mill'),{m:.2,r:.6}),x,(yb+rad*.3)/2));
+ const grid=new THREE.GridHelper(Math.max(12,TT*1.6),24,0x5b6b69,0x5b6b69);grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
+ T.sc.add(g);T.grp=g;if(camSet!==r.ori){resetCam();camSet=r.ori}}
+function resetCam(){if(R.ori==='h'){const f=1/12,rad=R.D*f/2,yc=1.5+rad,span=R.TT*f+rad*2,d=span*1.25+R.D*f;T3.cam.position.set(d*.45,yc+d*.32,d);T3.ctl.target.set(0,yc-.3,0);T3.ctl.update();return}const r=R,f=1/12,lo=-(r.typ==='rec'?24:S.pd)*f-.5,hi=r.TT*f+r.D*f/4+.8,cy=(lo+hi)/2,h=hi-lo,d=h*1.4+r.D*f;T3.cam.position.set(d*.55,cy+h*.18,d);T3.ctl.target.set(0,cy,0);T3.ctl.update()}
+function draw3(){const c=$('#c3'),w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;if(!T3||!w)return;T3.ren.setSize(w,h,false);T3.cam.aspect=w/h;T3.cam.updateProjectionMatrix();if(lastR3!==R){build3();lastR3=R}}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+function calcFor(ds){const keep=S;S={...DEF,...ds};let r;try{r=calc()}finally{S=keep}return r}
+function libBtn(){$('#bLib').textContent=`Designs${LIB.length?' ('+LIB.length+')':''}`}
+let sel=new Set(),delArm=null;
+function libList(){$('#dlist').innerHTML=LIB.length?LIB.map(d=>{const r=calcFor(d.S);return `<div class="drow"><input type="checkbox" data-c="${d.id}" ${sel.has(d.id)?'checked':''} aria-label="Select ${esc(d.name)}"><div><b>${esc(d.name)}</b><small>${r.D}" × ${r.TT}" ${r.ori==='h'?'horizontal':'vertical'} ${r.typ==='rec'?'receiver':'recirculator'} · ${fm(d.S.Q)} TR · ${usd(r.q.total)} · saved ${esc(new Date(d.ts).toLocaleString())}</small></div><div class="acts"><button class="btn" data-ld="${d.id}">Load</button><button class="btn danger" data-dl="${d.id}">${delArm===d.id?'Confirm delete':'Delete'}</button></div></div>`}).join(''):'<p class="lede">No saved designs yet. Use Save in the top bar.</p>';
+ $('#bCmp').disabled=sel.size<2||sel.size>4}
+function compare(){const ds=LIB.filter(d=>sel.has(d.id)),rs=ds.map(d=>calcFor(d.S));
+ const rows=[['Type',r=>r.typ==='rec'?'HP receiver':'Recirculator'],['Orientation',r=>r.ori==='h'?'Horizontal':'Vertical'],['Duty',(r,d)=>r.typ==='rec'?`${fm(d.S.chg)} lb at ${fm(d.S.Tc)} °F`:`${fm(d.S.Q)} TR at ${fm(d.S.Te)} °F`],['Size (ID × T/T)',r=>`${r.D}" × ${r.TT}"`],['Separation / fill',r=>(r.typ==='rec'?'fill ':'')+fm(r.ratio*100)+' %',r=>r.ratio,0],['Liquid flow',r=>fm(r.gpm,1)+' gpm'],['NH₃ charge at NLL',r=>fm(r.charge)+' lb',r=>r.charge,1],['Shell / heads',r=>`${frac(r.tSn)} / ${frac(r.tHn)}`],['MAWP',r=>fm(r.mawp)+' psig'],['Dry weight',r=>fm(r.dry)+' lb',r=>r.dry,1],['Operating weight',r=>fm(r.op)+' lb',r=>r.op,1],['Budget price',r=>usd(r.q.total),r=>r.q.total,1],['Open checks',r=>String(r.W.filter(w=>w.sev!=='i').length),r=>r.W.filter(w=>w.sev!=='i').length,1]];
+ $('#cmp').innerHTML=`<h3 style="margin:16px 0 6px;font-size:20px">Comparison</h3><table class="cmp"><thead><tr><th></th>${ds.map(d=>`<th class="n">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(([lab,fn,key,lowBest])=>{let best=-1;if(key&&lowBest){const v=rs.map(key);best=v.indexOf(Math.min(...v))}return `<tr><td>${lab}</td>${rs.map((r,i)=>`<td class="n ${i===best?'best':''}">${esc(fn(r,ds[i]))}</td>`).join('')}</tr>`}).join('')}</tbody></table><p class="note">Green marks the lowest charge, weight, price and open checks.</p>`}
+function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(R.typ==='rec'?drawPfRec():drawPf()):draw3()}
+function chkCard(){const own=R.W.filter(w=>w.st===step);return step!=='report'&&own.length?`<div class="card"><h3>Check ${own.length} item${own.length>1?'s':''}</h3>${chkList(own)}</div>`:''}
+function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent='NH₃ Vessel Lab · '+(S.typ==='rec'?'HP receiver':'Recirculator');document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw()}
+
+$('#dname').value=name;libBtn();
+$('#vtype').addEventListener('change',e=>{const v=e.target.value;if(v===S.typ)return;const keepQ={};['cPl','cHd','cNz','cSup','rate','hEng','cEng','cStamp','cPaint','ins','cIns','cFr','pCont','pMar'].forEach(k=>keepQ[k]=S[k]);S={...DEF,...(v==='rec'?RECDEF:{}),...keepQ};name=v==='rec'?'HP receiver HPR-101':'Recirculator R-101';$('#dname').value=name;step='process';save();lastR3=null;all(true);toast(v==='rec'?'Switched to HP receiver.':'Switched to recirculator.')});
+let COL=null;
+const syncNote=()=>{$('#libnote').textContent='Designs are kept on this device.'};
+const push=d=>{if(COL)COL.doc(d.id).set({id:d.id,name:d.name,S:d.S,ts:d.ts}).catch(()=>toast('Cloud sync failed; kept in this browser.'))};
+
+$('#bSave').addEventListener('click',()=>{const ex=LIB.find(d=>d.name===name);let d=ex;if(ex){ex.S={...S};ex.ts=Date.now()}else{d={id:'d'+Date.now(),name,S:{...S},ts:Date.now()};LIB.unshift(d)}saveLib();push(d);libBtn();toast(ex?`Updated “${name}”.`:`Saved “${name}”.`)});
+$('#bLib').addEventListener('click',()=>{delArm=null;syncNote();$('#cmp').innerHTML='';libList();$('#lib').hidden=false;$('#bClose').focus()});
+$('#bClose').addEventListener('click',()=>{$('#lib').hidden=true});
+$('#lib').addEventListener('click',e=>{if(e.target.id==='lib'){$('#lib').hidden=true;return}
+ const c=e.target.dataset.c;if(c){e.target.checked?sel.add(c):sel.delete(c);$('#bCmp').disabled=sel.size<2||sel.size>4;return}
+ const ld=e.target.dataset.ld;if(ld){const d=LIB.find(x=>x.id===ld);S={...DEF,...d.S};name=d.name;$('#dname').value=name;save();$('#lib').hidden=true;lastR3=null;all(true);toast(`Loaded “${name}”.`);return}
+ const dl=e.target.dataset.dl;if(dl){if(delArm===dl){LIB=LIB.filter(x=>x.id!==dl);if(COL)COL.doc(dl).delete().catch(()=>{});sel.delete(dl);delArm=null;saveLib();libBtn();$('#cmp').innerHTML=''}else delArm=dl;libList();return}
+ if(e.target.id==='bCmp')compare()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lib').hidden)$('#lib').hidden=true});
+$('#dname').addEventListener('input',e=>{name=e.target.value||'Untitled';save()});
+$('#preset').addEventListener('change',e=>{if(e.target.value==='')return;S={...DEF,...PRESETS[+e.target.value]};e.target.value='';save();all(true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){step=b.dataset.s;save();all(true);if(innerWidth<1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.id==='copyq'){navigator.clipboard.writeText(mdq()).then(()=>$('#copiedq').textContent='Copied.',()=>$('#copiedq').textContent='Copy was blocked.')}
+ if(e.target.id==='copy'){navigator.clipboard.writeText(md()).then(()=>$('#copied').textContent='Copied.',()=>$('#copied').textContent='Copy was blocked; select the report text instead.')}});
+$('#panel').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('i_'))return;const k=id.slice(2);const v=e.target.value;if(k==='Dsel'||k==='ori'||k==='ins')S[k]=v;else{const n=parseFloat(v);if(!isFinite(n))return;S[k]=n}save();all(false)});
+const setView=v=>{view=v;$('#vEl').setAttribute('aria-pressed',v==='el');$('#vPf').setAttribute('aria-pressed',v==='pf');$('#v3d').setAttribute('aria-pressed',v==='3d');$('#streams').hidden=v!=='pf';$('#svg').style.display=v==='3d'?'none':'';$('#c3').hidden=v!=='3d';$('#ov').hidden=v!=='3d'||!T3;if(v==='3d'&&!T3)init3().then(()=>{$('#ov').hidden=view!=='3d'||!T3});draw()};
+$('#vEl').addEventListener('click',()=>setView('el'));$('#v3d').addEventListener('click',()=>setView('3d'));
+$('#bSl').addEventListener('click',e=>{slice=!slice;e.target.setAttribute('aria-pressed',slice);lastR3=null;draw()});
+$('#bSp').addEventListener('click',e=>{spin=!spin;e.target.setAttribute('aria-pressed',spin);if(T3)T3.ctl.autoRotate=spin});
+$('#bRs').addEventListener('click',()=>{if(T3)resetCam()});$('#vPf').addEventListener('click',()=>setView('pf'));
+const ro=new ResizeObserver(draw);ro.observe(svg);
+all(true);
+}
