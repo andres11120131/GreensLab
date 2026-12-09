@@ -21,6 +21,8 @@ It covers:
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
 - ASME VIII-1 shell and 2:1 head thickness, MAWP and hydrotest pressure
+- Nozzle neck schedule by UG-45 and reinforcement by UG-37 area replacement (reinforcing pads sized when needed)
+- Vessel nameplate (UG-116 data plus refrigeration data) as a preview and an actual-size PDF
 - Fire-case relief sizing (ASHRAE 15 / IIAR 2 C = 0.5·D·L, UG-131 area, API 526 orifice)
 - Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
 - Live elevation drawing, process flow diagram and 3D model
@@ -67,7 +69,30 @@ android/                  Android shell (Capacitor 6)
 
 ## Next steps
 
-- Release signing: add an Android keystore and a Windows code-signing certificate as GitHub secrets.
 - Optional sync between PC and phone (Supabase).
 - Nozzle reinforcement (UG-37) and local stresses at attachments (WRC 107).
-- Release signing for the Windows installer and Android app.
+
+## Release signing
+
+### Android (works as soon as you add the secrets)
+
+1. Create a keystore once, on your own PC, and keep it and its passwords safe. If you lose them, you can never update the app on Google Play.
+   ```bash
+   keytool -genkeypair -v -keystore greenslab-release.jks -alias greenslab -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Turn it into text: `base64 -w0 greenslab-release.jks > keystore.txt` (on Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("greenslab-release.jks")) > keystore.txt`).
+3. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
+   - `ANDROID_KEYSTORE_BASE64`: contents of keystore.txt
+   - `ANDROID_KEYSTORE_PASSWORD`
+   - `ANDROID_KEY_ALIAS` (`greenslab`)
+   - `ANDROID_KEY_PASSWORD`
+4. The next build also produces `greens-lab-release.apk` (signed, for sideloading) and `greens-lab-release.aab` (for Google Play). The version code is the build number.
+
+### Windows
+
+The installer needs an Authenticode code-signing certificate to drop the "Unknown publisher" warning. Options:
+
+- **Azure Trusted Signing**: low monthly cost; needs identity validation. Tauri can call it through `bundle.windows.signCommand`.
+- **OV or EV certificate** from a certificate authority, often stored on a hardware token or in a cloud HSM.
+
+Once you have one, add its details as secrets and the workflow can sign the `.msi` and `.exe`.
