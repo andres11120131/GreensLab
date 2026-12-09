@@ -33,6 +33,7 @@ button,input,select{font:inherit;color:inherit}
 .top .sp{flex:1}
 .top input,.top select{height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:0 10px;font-size:15px}
 .top input{width:min(240px,100%)}
+.top select{max-width:240px}
 .top .btn{height:40px;min-height:40px}
 .lib{position:fixed;inset:0;background:rgba(5,12,14,.55);display:grid;place-items:start center;padding:6vh 12px;z-index:20;overflow:auto}
 .lib[hidden]{display:none}
@@ -52,7 +53,7 @@ button,input,select{font:inherit;color:inherit}
     <div><b>Green's Lab</b><span id="sub">NH₃ Vessel Lab · Recirculator</span></div>
   </div>
   <div class="sp"></div>
-  <select id="vtype" aria-label="Vessel type"><option value="lpr">Recirculator (LPR)</option><option value="rec">HP receiver</option><option value="ic">Intercooler</option><option value="tsr">Thermosiphon receiver</option></select>
+  <select id="vtype" aria-label="Vessel type"><option value="lpr">Recirculator (LPR)</option><option value="rec">HP receiver</option><option value="ic">Intercooler</option><option value="tsr">Thermosiphon receiver</option><option value="op">Oil pot</option><option value="tv">Transfer vessel</option><option value="cpr">Controlled-pressure receiver</option></select>
   <input id="dname" aria-label="Design name" value="Recirculator R-101">
   <button class="btn" id="bSave">Save</button>
   <button class="btn" id="bLib">Designs</button>
@@ -67,6 +68,9 @@ button,input,select{font:inherit;color:inherit}
     <option value="6">Intercooler, open flash, 250 TR −30/20 °F</option>
     <option value="7">Intercooler, subcooling coil, 250 TR</option>
     <option value="8">Thermosiphon receiver, 900 MBH oil</option>
+    <option value="9">Oil pot, 3 gal/day, weekly drain</option>
+    <option value="10">Transfer vessel, 3,000 lb/h</option>
+    <option value="11">Controlled-pressure receiver, 50 °F</option>
   </select>
 </header>
 

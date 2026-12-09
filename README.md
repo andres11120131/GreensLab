@@ -2,7 +2,19 @@
 
 NH₃ vessel design for industrial refrigeration, named for George Green, the Nottingham miller-mathematician.
 
-Green's Lab sizes four vessel types. **Recirculators (low-pressure receivers)**, **high-pressure receivers** and **thermosiphon receivers** can be vertical or horizontal; **two-stage intercoolers** (open flash or with a subcooling coil) are vertical. It covers:
+Green's Lab sizes seven ammonia vessel types:
+
+| Type | Orientation | Sized by |
+|---|---|---|
+| Recirculator (LPR) | vertical or horizontal | vapor velocity, pump holdup, evaporator surge, NPSH |
+| HP receiver | vertical or horizontal | pump-down charge at a fill limit |
+| Controlled-pressure receiver | vertical or horizontal | pump-down charge at the controlled temperature; flash-gas velocity |
+| Thermosiphon receiver | vertical or horizontal | oil-cooling reserve below the overflow weir |
+| Intercooler (open flash or subcooling coil) | vertical | high-stage suction vapor velocity, dip-pipe submergence, coil area |
+| Transfer vessel | vertical or horizontal | liquid rate ÷ cycles per hour; hot-gas use |
+| Oil pot | vertical | oil per drain interval; boil-off heat |
+
+It covers:
 
 - Process mass balance from saturated ammonia properties (CoolProp table, −60 to 120 °F), including the two-stage intercooler heat balance
 - Diameter by vapor velocity (Souders-Brown) or, for receivers, by pump-down volume
@@ -55,4 +67,5 @@ android/                  Android shell (Capacitor 6)
 
 - Release signing: add an Android keystore and a Windows code-signing certificate as GitHub secrets.
 - Optional sync between PC and phone (Supabase).
-- More vessel types (oil pot, transfer vessel, controlled-pressure receiver).
+- Superheated-vapor properties (replace the constant-cp estimate in the intercooler).
+- Printable PDF datasheet per vessel.
