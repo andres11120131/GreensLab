@@ -32,7 +32,7 @@ It covers:
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
 - CO₂ (R-744) as well as NH₃ (R-717): CoolProp property tables, standstill-pressure check, ASHRAE 15 relief factor f = 1.0, automatic B16.5 flange class (300/600/900 by design pressure and temperature), CO₂ recirculator and cascade receiver presets
 - General-arrangement drawing, PDF and DXF: ANSI D sheet with border, zones, title and revision blocks, elevation plus plan (orientation) or end view at a standard scale chosen to fit, dimensions, liquid levels, nozzle balloons, nozzle schedule, design data, notes and a typical nozzle detail; text is fitted to its cell
-- CAD export: STEP AP214 solids (shell, heads, nozzle necks and Class 300 WN flanges, pads, rings, legs, skirt or saddles; opens in SolidWorks, Inventor, NX, Fusion and FreeCAD) and STL mesh, all in inches
+- CAD export: STEP solids: the vessel is one fused body (shell, heads, rings, nozzle necks, WN flanges and pads, with the cavity and nozzle bores cut, nozzles flush inside) and the supports a second body, built with OpenCascade; if the kernel fails the export falls back to separate exact solids. Opens in SolidWorks, Inventor, NX, Solid Edge, Fusion and FreeCAD and STL mesh, all in inches
 - Recirculator pump step: duty point, total dynamic head, brake power, motor size and NPSH with suction-line friction
 - Bill of materials with weights, CSV download and a page in the datasheet PDF
 - A customer proposal PDF (exclusions and clarifications editable and kept on the device): your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
@@ -111,3 +111,7 @@ Once you have one, add its details as secrets and the workflow can sign the `.ms
 ### Releasing a new version
 
 Change `"version"` in `package.json` (for example `0.1.3`) and push to `main`. When that version has no tag yet, CI builds the apps, creates the `v0.1.3` tag and publishes the GitHub release with the installers. The Windows and Android version numbers are read from `package.json`. Pushing a `v*` tag by hand still works too.
+
+### Third-party
+
+Fused STEP export uses [replicad](https://github.com/sgenoud/replicad) (MIT) and its OpenCascade build `replicad-opencascadejs` (LGPL-2.1), loaded at run time from a separate WebAssembly file that can be replaced.

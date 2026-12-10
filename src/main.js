@@ -544,7 +544,8 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
   rev(`${z.t} neck`,start,d,Rn,[[ri,0],[ro,0],[ro,L-Y],[ri,L-Y]],'NOZZLES');
   rev(`${z.t} flange`,ad(start,V(d,L-Y)),d,Rn,[[ri,0],[ro,0],[fl[3]/2,Y-fl[1]],[fl[0]/2,Y-fl[1]],[fl[0]/2,Y],[ri,Y]],'NOZZLES');
   const pd=pads[z.t];if(pd)rev(`${z.t} pad`,B,d,Rn,[[ro,0],[pd.Dp/2,0],[pd.Dp/2,pd.te],[ro,pd.te]],'NOZZLES');
-  z._face=face;z._d=d});
+  z._face=face;z._d=d;z._bore={O:ad(start,V(d,-2)),d,r:ri,L:L+4}});
+ parts.cav={O:[0,0,0],A:AX,R:R0,prof:[[0,-Ri/2,{zc:0,a:Ri,b:Ri/2}],[Ri,0],[Ri,TT,{zc:TT,a:Ri,b:Ri/2}],[0,TT+Ri/2]]};
  const sp=r.sup;if(sp&&sp.type==='legs'&&sp.leg){const od=sp.leg.od,t=(sp.leg.od-(sp.leg.id||sp.leg.od*0.8))/2||0.218,Lw=Math.max(12,Math.ceil(2*od)),rr=Ro+od/2,Bp=Math.ceil(od+4);
   [45,135,225,315].forEach((a,i)=>{const c=Math.cos(a*Math.PI/180),sn=Math.sin(a*Math.PI/180),x=rr*c,y=rr*sn;rev(`Leg ${i+1}`,[x,y,-S.Hleg],UP,[1,0,0],[[od/2-t,0],[od/2,0],[od/2,S.Hleg+Lw],[od/2-t,S.Hleg+Lw]],'SUPPORTS');
    parts.push({name:`Leg ${i+1} base plate`,kind:'box',O:[x,y,-S.Hleg-0.375],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:[Bp,Bp,0.75],layer:'SUPPORTS'})})}
@@ -578,7 +579,8 @@ function sheetData(r){const parts=cadModel(r),H=r.ori==='h',Ri=r.D/2,Ro=Ri+r.tSn
  return{parts,H,Ri,Ro,TT:r.TT,th:r.tHn,Hleg:H?0:(r.sup&&r.sup.type!=='saddles'?S.Hleg:0),nz,levels,legs,sad:r.sup&&r.sup.type==='saddles'?{A:r.sup.sadA}:null,data,sched,notes,title}}
 async function exportCAD(kind){const b=$('#cad_'+kind);if(b){b.disabled=true}
  try{const cad=await import('./cad.js'),r=R,parts=cadModel(r),base=(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel');
-  if(kind==='step'){await saveFile(base+'.step',new TextEncoder().encode(cad.toSTEP(parts,base)).buffer,'application/step')}
+  if(kind==='step'){let buf=null;try{toast('Building the solid model…');const occ=await import('./occ.js');buf=await occ.fusedSTEP(parts,parts.cav,r.nz.filter(z=>z._bore).map(z=>z._bore),base)}catch(err){console.error(err);toast('Could not fuse the bodies; exporting separate solids instead.')}
+   await saveFile(base+'.step',buf||new TextEncoder().encode(cad.toSTEP(parts,base)).buffer,'application/step')}
   else if(kind==='stl'){await saveFile(base+'.stl',cad.toSTL(parts),'model/stl')}
   else if(kind==='dxf'||kind==='gapdf'){const dr=await import('./drawing.js'),sh=dr.buildSheet(sheetData(r));
    if(kind==='dxf')await saveFile(base+' GA.dxf',new TextEncoder().encode(dr.sheetDXF(sh)).buffer,'application/dxf');
