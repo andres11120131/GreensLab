@@ -29,6 +29,7 @@ It covers:
 - Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
+- Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
 - A customer proposal PDF (exclusions and clarifications editable and kept on the device): your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
