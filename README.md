@@ -30,6 +30,7 @@ It covers:
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
+- CO₂ (R-744) as well as NH₃ (R-717): CoolProp property tables, standstill-pressure check, ASHRAE 15 relief factor f = 1.0, automatic B16.5 flange class (300/600/900 by design pressure and temperature), CO₂ recirculator and cascade receiver presets
 - CAD export: DXF elevation drawing (layers for vessel, nozzles, supports, text), STEP AP214 solids (shell, heads, nozzle necks and Class 300 WN flanges, pads, rings, legs, skirt or saddles; opens in SolidWorks, Inventor, NX, Fusion and FreeCAD) and STL mesh, all in inches
 - Recirculator pump step: duty point, total dynamic head, brake power, motor size and NPSH with suction-line friction
 - Bill of materials with weights, CSV download and a page in the datasheet PDF
