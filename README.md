@@ -22,6 +22,7 @@ It covers:
 - Diameter by vapor velocity (Souders-Brown) or, for receivers, by pump-down volume
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
+- Shell and head materials: SA-516-70 (70N below −20 °F), SA-333 Gr 6, SA-240 304 and SA-240 316L, with allowable stress, yield, E and expansion from ASME II-D at the design temperature (`src/materials.js`); matching nozzle necks (SA-106 B, SA-333 Gr 6, SA-312 TP304/TP316L), flanges, impact-test rules (UCS-66, UHA-51) and price factor
 - ASME VIII-1 shell and 2:1 head thickness, MAWP and hydrotest pressure
 - Nozzle neck schedule by UG-45 and reinforcement by UG-37 area replacement (reinforcing pads sized when needed)
 - Vessel nameplate (UG-116 data plus refrigeration data) as a preview and an actual-size PDF
@@ -45,7 +46,7 @@ It covers:
 - A customer proposal PDF (exclusions and clarifications editable and kept on the device): your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
-A **Piping** workspace sizes ammonia lines to ASME B31.5: dry and wet (recirculated) suction, pumped liquid, hot-gas discharge, high-pressure liquid and condenser drains. It sizes by saturation-temperature loss, pressure drop or velocity, checks wall thickness, and exports a line list PDF.
+A **Piping** workspace sizes ammonia lines to ASME B31.5: dry and wet (recirculated) suction, pumped liquid, hot-gas discharge, high-pressure liquid and condenser drains. It sizes by saturation-temperature loss, pressure drop or velocity, checks wall thickness, and exports a line list PDF, in US or SI units. NH₃ and CO₂ keep separate plant conditions; CO₂ defaults to cascade values (−40 °F suction, 15 °F condensing) and the high-side lines are not sized when the condensing temperature is above the CO₂ critical point.
 
 Everything runs offline, and designs are stored on the device.
 

@@ -15,14 +15,19 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 ## Done in v0.6.0: units
 `src/units.js`. Header button US/SI (stored in localStorage `greenmill.units`). Calculations stay in US customary units (code formulas); SI is display: numeric inputs convert both ways (`FIELD_SI`), every displayed text under `main` is converted (`siDom`), KPIs convert value and unit together, PDFs (datasheet, proposal, calculation report, GA) convert text; report equation lines show the US value with SI in parentheses. GA DXF is written in millimetres in SI (geometry ×25.4, $INSUNITS 4); fused STEP is written in mm. NPS becomes DN.
 
+## v0.11.0 (done 2026-12-10, Carlos asked for these fixes after the final report)
+- **CO₂ hot-gas sizing fixed.** Piping keeps plant conditions per refrigerant (`psSync()`, localStorage `greenmill.pipe` and `greenmill.pipe.co2`); CO₂ defaults −40/15/120 °F, 650/750 psig. If the condensing temperature is above the table (CO₂ critical point 87.8 °F) the high-side lines show "Not sized" and a banner offers "Use CO₂ cascade values". Before, the saturation slope was 0 and the hot-gas line ran to NPS 24.
+- **Piping in SI**: inputs (FIELD_SI incl. °F/100 ft → K/100 m, psi/100 ft → kPa/100 m), line loads kW and lengths m, results (`PU` formatters), DN sizes, PDF and Markdown.
+- **Nozzle loads in SI**: Local loads inputs in N and N·m (`NZF()`), stored in lb and lb·ft.
+- **FEA sheet**: E (at design temperature, MDMT and 70 °F), yield, allowable, expansion from ASME II-D tables interpolated at the design temperature (`src/materials.js`).
+- **Materials**: Mechanical step "Shell and head material": SA-516-70 (N), SA-333 Gr 6 (pipe; warning above 24" ID), SA-240 304, SA-240 316L. Sets S at the design temperature (re-set when Tmax changes unless S was edited), necks/flanges/pads/lugs in BOM, GA, nameplate, datasheet, proposal and report; UG-37 uses the neck allowable; weights use the density; quote multiplies plate/heads/pads by a price factor (304 ×3.5, 316L ×4.5, SA-333 ×1.4); UCS-66 / SA-333 (−50 °F) / UHA-51(d) impact checks; external pressure for stainless approximates HA-1 by scaling CS-2 by the yield ratio and using E of stainless (flagged in the checks).
+- Values in `src/materials.js` are rounded from II-D and must be checked against the Code edition in force.
+
 ## Status
 All five tasks approved on 2026-12-10 are done (v0.7.2 → v0.10.0). Next work needs Carlos's go-ahead; see "Not done / ideas". Work in Spanish with Carlos. Ideas under "Not done / ideas" still need his go-ahead.
 
 ## Not done / ideas
-- Recommendations given to Carlos on 2026-12-10 (need his go-ahead): Piping workspace in SI; nozzle load inputs in SI (N, N·m); CO₂ hot-gas line sizing (condensing 95 °F is above the CO₂ critical point, the superheated table returns nothing and the line goes to NPS 24); mid-surface STEP for shell elements; temperature-dependent E and yield from ASME II-D in the FEA sheet; Spanish GA drawing (PDF/DXF) and Markdown copy; user manual; review of the code checks by a qualified engineer (PE); more materials (SA-240 304/316L, SA-333 Gr 6, SA-312); projects saved to the cloud; code signing for the Windows installer and a release-signed Android build.
-- Found while testing (not fixed): in the Piping workspace with CO₂, the sample hot-gas discharge line L-104 sizes to NPS 24 with 0 psi drop and is flagged "Exceeds criterion"; the CO₂ hot-gas sizing needs a look.
-- Piping workspace (B31.5) is still US customary only.
-- Nozzle load inputs (Local loads step) stay in lb and lb·ft in SI mode.
+- Recommendations given to Carlos on 2026-12-10 (need his go-ahead; SI piping, SI nozzle loads, CO₂ hot gas, II-D properties and materials were done in v0.11.0): mid-surface STEP for shell elements; external-pressure chart HA-1 tabulated for stainless; Spanish GA drawing (PDF/DXF) and Markdown copy; user manual; review of the code checks by a qualified engineer (PE); projects saved to the cloud; code signing for the Windows installer and a release-signed Android build.
 
 ## v0.7.0 (done)
 - Elevation view redrawn: wall thickness, flanged nozzles, labels spread with leaders, tangent lines, head-depth / T/T / support dimension chains with arrows, saddle location dims, notes; zoom and pan (wheel, pinch, drag, Fit / − / +).
