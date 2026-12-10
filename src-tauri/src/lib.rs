@@ -15,6 +15,8 @@ async fn save_pdf(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<
     "dxf" => "DXF drawing",
     "step" | "stp" => "STEP model",
     "stl" => "STL mesh",
+    "3mf" => "3MF model",
+    "json" => "JSON data",
     _ => "File",
   };
   let picked = app
