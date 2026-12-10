@@ -102,3 +102,7 @@ The installer needs an Authenticode code-signing certificate to drop the "Unknow
 - **OV or EV certificate** from a certificate authority, often stored on a hardware token or in a cloud HSM.
 
 Once you have one, add its details as secrets and the workflow can sign the `.msi` and `.exe`.
+
+### Releasing a new version
+
+Change `"version"` in `package.json` (for example `0.1.3`) and push to `main`. When that version has no tag yet, CI builds the apps, creates the `v0.1.3` tag and publishes the GitHub release with the installers. The Windows and Android version numbers are read from `package.json`. Pushing a `v*` tag by hand still works too.
