@@ -1,14 +1,27 @@
 use tauri_plugin_dialog::DialogExt;
 
-/// Opens a native "Save as" dialog and writes the PDF bytes to the chosen file.
+/// Opens a native "Save as" dialog (filter from the file extension) and writes the bytes to the chosen file.
 /// Returns the saved path, or None if the user cancelled.
 #[tauri::command]
 async fn save_pdf(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<Option<String>, String> {
+  let ext = std::path::Path::new(&name)
+    .extension()
+    .and_then(|e| e.to_str())
+    .unwrap_or("pdf")
+    .to_lowercase();
+  let label = match ext.as_str() {
+    "pdf" => "PDF document",
+    "csv" => "CSV spreadsheet",
+    "dxf" => "DXF drawing",
+    "step" | "stp" => "STEP model",
+    "stl" => "STL mesh",
+    _ => "File",
+  };
   let picked = app
     .dialog()
     .file()
     .set_file_name(&name)
-    .add_filter("PDF document", &["pdf"])
+    .add_filter(label, &[ext.as_str()])
     .blocking_save_file();
   match picked {
     Some(fp) => {

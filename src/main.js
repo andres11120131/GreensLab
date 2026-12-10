@@ -476,6 +476,30 @@ function qcalc(o){const tm=(o.tSn+o.tHn)/2,lt=S.mdmt<-20?1.08:1,nps_=o.nz.reduce
  const coilC=o.cl?o.cl.len*S.cCoil:0;const lines=[['Shell plate',plate,`${fm(o.wS)} lb × 1.15${lt>1?' · normalized':''}`],['Formed heads',heads,`${fm(o.wH)} lb`],['Nozzles',noz,`${o.nz.length} nozzles · ${fm(nps_,1)}" NPS total`],['Supports',o.sup?o.sup.w*S.cSup:sup,o.sup?`${o.sup.desc} · ${fm(o.sup.w)} lb`:(o.ori==='h'?'2 saddles':'legs/skirt')],['Stiffening rings',o.ext&&o.ext.ringW?o.ext.ringW*S.cPl*1.15+o.ext.rings*(6+0.04*Math.PI*o.ext.Do)*S.rate:0,o.ext&&o.ext.rings&&o.ext.ring?`${o.ext.rings} × ${o.ext.ring.name}, rolled and welded`:'None'],['Reinforcing pads',o.rf?o.rf.filter(x=>x.pad).reduce((a,x)=>a+x.pad.w*S.cPl*1.3+4*S.rate,0):0,o.rf?`${o.rf.filter(x=>x.pad).length} pads`:''],['Relief valves',o.rv?(o.rv.dual?2*S.cRV+S.c3W:S.cRV):0,o.rv?`${o.rv.dual?'2 × ':''}API ${o.rv.orf[0]}${o.rv.dual?' + three-way valve':''}`:''],['Internal coil',coilC,o.cl?`${fm(o.cl.len)} ft of 1¼" at $${S.cCoil}/ft`:'None'],['Shop labor',hrs*S.rate,`${fm(hrs)} h · ${fm(weldIn)} in of seams`],['NDE',nde,S.E===1?'Full RT':S.E===0.85?'Spot RT':'None'],['Impact testing',imp,imp?'Charpy, MDMT '+S.mdmt+' °F':'Not required'],['PWHT',pwht,pwht?'UCS-56':'Not required'],['Hydro, stamp, NB',S.cStamp,'ASME U'],['Prime & paint',paint,`${fm(area)} ft²`],['Cold insulation',ins,S.ins==='yes'?`${fm(area)} ft²`:'Excluded'],['Engineering',eng,`${S.hEng} h`],['Freight',fr,`${fm(o.dry)} lb`]];
  const sub=lines.reduce((a,l)=>a+l[1],0),cont=sub*S.pCont/100,mar=(sub+cont)*S.pMar/100,total=sub+cont+mar;
  return{lines,hrs,weldIn,area,sub,cont,mar,total,lo:total*0.75,hi:total*1.35,perlb:total/o.dry,pwht}}
+// Bill of materials. Flange weights and bolting are typical ASME B16.5 Class 300 RFWN values.
+const F300={1:[4,4,'5/8'],1.25:[6,4,'5/8'],1.5:[7,4,'3/4'],2:[9,8,'5/8'],2.5:[13,8,'3/4'],3:[16,8,'3/4'],4:[26,8,'3/4'],5:[35,8,'3/4'],6:[45,12,'3/4'],8:[70,12,'7/8'],10:[100,16,'1'],12:[140,16,'1-1/8'],14:[185,20,'1-1/8'],16:[235,20,'1-1/4'],18:[300,24,'1-1/4'],20:[375,24,'1-1/4'],24:[550,24,'1-1/2']};
+function bomCalc(r){const low=S.mdmt<-20,pl=`SA-516-70${low?'N':''}`,pipeM=low?'SA-333 Gr 6':'SA-106 B',flgM=low?'SA-350 LF2':'SA-105',boltM=low?'SA-320 L7 / SA-194 7':'SA-193 B7 / SA-194 2H',L=[];
+ const add=(grp,item,desc,mat,qty,unit,wt)=>L.push({grp,item,desc,mat,qty,unit,wt});
+ const courses=Math.max(1,Math.ceil(r.TT/96)),circ=Math.PI*(r.D+r.tSn);
+ add('Pressure parts','Shell plate',`${frac(r.tSn)} × ${fm(Math.min(96,r.TT/courses),1)}" × ${fm(circ,1)}" (rolled to ${r.D}" ID)`,pl,courses,'course',r.wS);
+ add('Pressure parts','Head',`2:1 SE, ${r.D}" ID, ${frac(r.tHn)} nominal (${frac(r.tHf||r.tHn)} min after forming), 2" SF`,pl,2,'ea',r.wH);
+ const groups={};r.nz.forEach(z=>{const k=z.p[0]+'|'+z.p[3];(groups[k]=groups[k]||{p:z.p,tags:[]}).tags.push(z.t)});
+ let nFl=0;const bolts={};
+ Object.values(groups).sort((a,b)=>a.p[0]-b.p[0]).forEach(g=>{const[n,od,id]=g.p,t=(od-id)/2,lbft=10.69*(od-t)*t,f=F300[n]||F300[24],q=g.tags.length;
+  add('Nozzles',`Nozzle neck NPS ${nps(n)} Sch ${g.p[3]}`,`${g.tags.join(', ')} · 8" long each`,pipeM+' seamless',q,'ea',q*lbft*8/12);
+  add('Nozzles',`Flange NPS ${nps(n)} Class 300 RFWN`,`Bore to Sch ${g.p[3]}`,flgM,q,'ea',q*f[0]);nFl+=q;const bk=`${f[2]}`;bolts[bk]=(bolts[bk]||0)+q*f[1];
+  add('Bolting',`Gasket NPS ${nps(n)} Class 300`,'Spiral wound 304/graphite, CS outer ring','—',q,'ea',0)});
+ Object.entries(bolts).forEach(([d,q])=>add('Bolting',`Stud bolt ${d}" with 2 heavy hex nuts`,'For mating flanges; length per B16.5',boltM,q,'ea',0));
+ (r.rf||[]).filter(x=>x.pad).forEach(x=>add('Nozzles',`Reinforcing pad, ${x.t}`,`${frac(x.pad.te)} × ${fm(x.pad.Dp,1)}" OD, ¼" NPT tell-tale hole`,pl,1,'ea',x.pad.w));
+ if(r.ext&&r.ext.ring)add('Pressure parts','Stiffening ring',`${r.ext.ring.name}, rolled to ${fm(r.ext.Do,1)}" ID`,'SA-36',r.ext.rings,'ea',r.ext.ringW);
+ if(r.sup)add('Supports','Supports',r.sup.desc,r.sup.type==='legs'?'A53 B pipe, A36 plate':'SA-36 / SA-516-70 wear plates',1,'set',r.sup.w);
+ add('Supports','Lifting lugs',`2 × ${r.dry>10000?'1¼':r.dry>4000?'1':'¾'}" plate lugs`,'SA-516-70',2,'ea',Math.max(15,r.dry*0.006));
+ if(r.cl)add('Internals','Coil',`${fm(r.cl.len)} ft of 1¼" Sch 80`,pipeM,1,'lot',r.cl.len*2.17);
+ if(r.rv)add('Accessories','Relief valve',`API ${r.rv.orf[0]} orifice, set ${S.P} psig${r.rv.dual?', with three-way valve':''}`,'NH₃ service',r.rv.dual?2:1,'ea',0);
+ add('Accessories','Nameplate','Stainless, UG-116 data','304 SS',1,'ea',1);
+ const G=['Pressure parts','Nozzles','Bolting','Supports','Internals','Accessories'];L.sort((a,b)=>G.indexOf(a.grp)-G.indexOf(b.grp));
+ const wt=L.reduce((a,x)=>a+x.wt,0);return{L,wt,nFl}}
+function bomCSV(r){const b=bomCalc(r),q=v=>`"${String(v).replace(/"/g,'""')}"`;return['Group,Item,Description,Material,Qty,Unit,Weight lb',...b.L.map(x=>[x.grp,x.item,x.desc,x.mat,x.qty,x.unit,x.wt?Math.round(x.wt):''].map(q).join(',')),['','Total','','','','',Math.round(b.wt)].map(q).join(',')].join('\r\n')}
 const usd=x=>'$'+fm(x);
 function field([k,lab,u,stp,hint]){
  let ctl;
@@ -528,7 +552,8 @@ function results(){const r=R,s=r.s;
  <div class="card"><h3>Breakdown</h3>${q.lines.filter(l=>l[1]>0).map(l=>`<div class="bar"><span>${l[0]}<small>${esc(l[2])}</small></span><i style="--w:${(l[1]/mx*100).toFixed(1)}%"></i><b>${usd(l[1])}</b></div>`).join('')}
  <dl class="kv" style="margin-top:10px"><dt>Subtotal</dt><dd>${usd(q.sub)}</dd><dt>Contingency ${S.pCont} %</dt><dd>${usd(q.cont)}</dd><dt>Overhead & margin ${S.pMar} %</dt><dd>${usd(q.mar)}</dd><dt><b>Total</b></dt><dd><b>${usd(q.total)}</b></dd></dl></div>
  <p class="note">Budgetary estimate (about −25 % / +35 %). Rates are placeholders, not market quotes: replace them with your mill, head-forming and shop prices. Excludes relief valves, level instruments, isolation valves, field installation and the ammonia charge.</p>
- <div class="nav2"><button class="btn" id="copyq">Copy quote</button><span class="note" id="copiedq"></span></div>`}
+ <div class="nav2"><button class="btn" id="copyq">Copy quote</button><span class="note" id="copiedq"></span></div>
+ <div class="card scroll"><h3>Bill of materials</h3>${(()=>{const b=bomCalc(r);let g='';return `<table><thead><tr><th>Item</th><th>Description</th><th>Material</th><th class="n">Qty</th><th class="n">lb</th></tr></thead><tbody>${b.L.map(x=>{const h=x.grp!==g?(g=x.grp,`<tr><td colspan="5" style="color:var(--mute);font-size:12px;padding-top:10px">${esc(x.grp)}</td></tr>`):'';return h+`<tr><td>${esc(x.item)}</td><td>${esc(x.desc)}</td><td>${esc(x.mat)}</td><td class="n">${x.qty} ${x.unit}</td><td class="n">${x.wt?fm(x.wt):'–'}</td></tr>`}).join('')}<tr><td colspan="4"><b>Total steel and fittings</b></td><td class="n"><b>${fm(b.wt)}</b></td></tr></tbody></table><p class="note">Plate and pipe weights before cutting allowance. Flanges, bolting and gaskets are ASME B16.5 Class 300; ${S.mdmt<-20?'low-temperature materials are used for the MDMT':'carbon steel materials suit the MDMT'}. Stud bolts and gaskets are for the mating flanges.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="bomcsv">Download BOM (CSV)</button></div>`})()}</div>`}
  return report()}
 
 function plateData(r){const rt=S.E===1?'RT 1':S.E===0.85?'RT 3':'RT 4',T=v=>v&&String(v).trim()?String(v).trim():'TO BE ASSIGNED';
@@ -952,16 +977,18 @@ async function exportPDF(){const b=$('#pdf');if(b){b.disabled=true;b.textContent
  let y=doc.lastAutoTable.finalY+16;if(y>PH-120){doc.addPage();header(san(name));y=70}
  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(san(`Budget price: ${usd(r.q.total)} (range ${usd(r.q.lo)} - ${usd(r.q.hi)}), ${fm(r.q.hrs)} shop hours`),M,y);
  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...mute);
- const note='Preliminary sizing by Green\'s Lab. Saturated and superheated ammonia properties from CoolProp tables. Thickness by ASME VIII-1 UG-27 and UG-32 with 10 % forming allowance on heads. Relief capacity is the ASHRAE 15 / IIAR 2 fire case only; supports and nozzle reinforcement are simplified checks; local attachment stresses (WRC 107) are not checked. Not for fabrication without review and stamp by a qualified engineer.';
+ const note='Preliminary sizing by Green\'s Lab. Saturated and superheated ammonia properties from CoolProp tables. Thickness by ASME VIII-1 UG-27 and UG-32 with 10 % forming allowance on heads. Relief capacity is the ASHRAE 15 / IIAR 2 fire case only; supports and nozzle reinforcement are simplified checks; local attachment stresses use the WRC 107 method (Bijlaard series) with the loads entered. Not for fabrication without review and stamp by a qualified engineer.';
  doc.text(doc.splitTextToSize(note,PW-2*M),M,y+16);
+ {const b=bomCalc(r);doc.addPage();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(19,32,31);doc.text('Bill of materials',M,50);autoTable(doc,{startY:62,margin:{left:M,right:M},theme:'grid',styles:{fontSize:7.5,cellPadding:2.5},headStyles:{fillColor:[11,116,128],textColor:255},head:[['Item','Description','Material','Qty','lb']],body:[...b.L.map(x=>[x.item,x.desc,x.mat,`${x.qty} ${x.unit}`,x.wt?fm(x.wt):'-']),['Total','','','',fm(b.wt)]].map(x=>x.map(san)),columnStyles:{3:{halign:'right'},4:{halign:'right'}},didParseCell:d=>{if(d.row.index===b.L.length)d.cell.styles.fontStyle='bold'}})}
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(...mute);doc.text(san(`${name} · ${TYPES[r.typ].short} · ${ds}`),M,PH-22);doc.text(`Page ${i} of ${n}`,PW-M,PH-22,{align:'right'})}
  const fname=(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'vessel')+' datasheet.pdf',buf=doc.output('arraybuffer');
  await savePDF(fname,buf)}catch(e){console.error(e);toast('PDF failed: '+(e&&e.message?e.message:e))}finally{const b2=$('#pdf');if(b2){b2.disabled=false;b2.textContent='Download PDF datasheet'}}}
-async function savePDF(fname,buf){const bytes=new Uint8Array(buf);
+async function savePDF(fname,buf){return saveFile(fname,buf,'application/pdf')}
+async function saveFile(fname,buf,mime){const bytes=new Uint8Array(buf);
  if(window.__TAURI_INTERNALS__){const{invoke}=await import('@tauri-apps/api/core');const p=await invoke('save_pdf',{name:fname,data:Array.from(bytes)});toast(p?`Saved ${p}`:'Save cancelled.');return}
  if(Capacitor.isNativePlatform()){const[{Filesystem,Directory},{Share}]=await Promise.all([import('@capacitor/filesystem'),import('@capacitor/share')]);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
-  const w=await Filesystem.writeFile({path:fname,data:btoa(bin),directory:Directory.Cache});await Share.share({title:fname,url:w.uri,dialogTitle:'Save or send the datasheet'});return}
- const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF downloaded.')}
+  const w=await Filesystem.writeFile({path:fname,data:btoa(bin),directory:Directory.Cache});await Share.share({title:fname,url:w.uri,dialogTitle:'Save or send '+fname});return}
+ const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(fname+' downloaded.')}
 function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3()}
 function chkCard(){const own=R.W.filter(w=>w.st===step);return step!=='report'&&own.length?`<div class="card"><h3>Check ${own.length} item${own.length>1?'s':''}</h3>${chkList(own)}</div>`:''}
 function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent='NH₃ Vessel Lab · '+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw()}
@@ -997,7 +1024,7 @@ $('#preset').addEventListener('change',e=>{if(e.target.value==='')return;const k
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){step=b.dataset.s;save();all(true);if(innerWidth<1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.id==='pdf'){exportPDF();return}
  if(e.target.id==='plate'){exportPlate();return}
- if(e.target.id==='prop'){exportProposal();return}if(e.target.id==='propPJ'){const p=pjOf(e.target.dataset.pj);if(p)exportProposal(pjItems(p.id).map(d=>({name:d.name,S:d.S})),p);return}
+ if(e.target.id==='prop'){exportProposal();return}if(e.target.id==='bomcsv'){saveFile(`${name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel'} BOM.csv`,new TextEncoder().encode('\ufeff'+bomCSV(R)).buffer,'text/csv');return}if(e.target.id==='propPJ'){const p=pjOf(e.target.dataset.pj);if(p)exportProposal(pjItems(p.id).map(d=>({name:d.name,S:d.S})),p);return}
  if(e.target.id==='copyq'){navigator.clipboard.writeText(mdq()).then(()=>$('#copiedq').textContent='Copied.',()=>$('#copiedq').textContent='Copy was blocked.')}
  if(e.target.id==='copy'){navigator.clipboard.writeText(md()).then(()=>$('#copied').textContent='Copied.',()=>$('#copied').textContent='Copy was blocked; select the report text instead.')}});
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='i_co_logo'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0],rd=new FileReader();
