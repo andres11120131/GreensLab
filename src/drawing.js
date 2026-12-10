@@ -170,11 +170,11 @@ export function sheetDXF({prims}){const E=[],ac=[];
  void ac;return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n1\n9\n$LTSCALE\n40\n${f6(8)}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n${lts}\n${lys}\n${sty}\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
 
 // PDF: whole sheet on one ANSI D page (34 × 22 in), vector.
-export function sheetPDF({prims,N},jsPDF){const doc=new jsPDF({unit:'pt',format:[34*72,22*72],orientation:'landscape'}),k=72/N,PH=22*72,X=x=>x*k,Y=y=>PH-y*k;
+export function sheetPDF({prims,N},jsPDF,into){const doc=into?into.doc:new jsPDF({unit:'pt',format:[34*72,22*72],orientation:'landscape'}),sc=into?into.scale:1,ox=into?into.ox:0,oy=into?into.oy:0,k=72/N*sc,PH=22*72*sc,X=x=>ox+x*k,Y=y=>oy+PH-y*k;
  const W={BORDER:.9,OUTLINE:.9,NOZZLES:.7,SUPPORTS:.7,CENTER:.35,HIDDEN:.45,DIM:.35,TEXT:.45,LEVELS:.35};
- const dash=p=>{const t=p.lt||(p.l==='CENTER'?'CENTER':p.l==='LEVELS'?'HIDDEN':null);doc.setLineDashPattern(t==='CENTER'?[18,4,4,4]:t==='HIDDEN'?[6,3]:[],0)};
+ const dash=p=>{const t=p.lt||(p.l==='CENTER'?'CENTER':p.l==='LEVELS'?'HIDDEN':null);doc.setLineDashPattern(t==='CENTER'?[18*sc,4*sc,4*sc,4*sc]:t==='HIDDEN'?[6*sc,3*sc]:[],0)};
  doc.setFont('helvetica','normal');
- for(const p of prims){doc.setLineWidth(W[p.l]||.5);doc.setDrawColor(p.l==='LEVELS'?110:0);
+ for(const p of prims){doc.setLineWidth((W[p.l]||.5)*Math.max(sc,0.45));doc.setDrawColor(p.l==='LEVELS'?110:0);
   if(p.t==='line'){dash(p);doc.line(X(p.a[0]),Y(p.a[1]),X(p.b[0]),Y(p.b[1]))}
   else if(p.t==='pl'){dash(p);const q=p.pts;for(let i=0;i<q.length-(p.closed?0:1);i++){const a=q[i],b=q[(i+1)%q.length];doc.line(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]))}}
   else if(p.t==='circle'){dash(p);doc.circle(X(p.c[0]),Y(p.c[1]),p.r*k,'S')}
