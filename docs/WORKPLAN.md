@@ -15,6 +15,9 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 ## Done in v0.6.0: units
 `src/units.js`. Header button US/SI (stored in localStorage `greenmill.units`). Calculations stay in US customary units (code formulas); SI is display: numeric inputs convert both ways (`FIELD_SI`), every displayed text under `main` is converted (`siDom`), KPIs convert value and unit together, PDFs (datasheet, proposal, calculation report, GA) convert text; report equation lines show the US value with SI in parentheses. GA DXF is written in millimetres in SI (geometry ×25.4, $INSUNITS 4); fused STEP is written in mm. NPS becomes DN.
 
+## Status
+All requested work (calculation report, units) is complete as of v0.6.0. The items below are ideas only: do not start them without Carlos's go-ahead.
+
 ## Not done / ideas
 - Piping workspace (B31.5) is still US customary only.
 - Nozzle load inputs (Local loads step) stay in lb and lb·ft in SI mode.
