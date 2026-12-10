@@ -300,7 +300,7 @@ function supCalc(o){const Wop=o.op,Wh=o.hyd,We=o.dry,F=S.Cs*Wop,rows=[],R0=[];le
   if(wear)rows.push(['Wear plate',`${frac(wear)} thick, ${b+4}" wide, needed for horn or ring stress`]);
   const sw=2*((o.D*0.8)*(o.D*0.3+12)*0.5+(o.D*0.9)*(b+4)*0.75+(Math.PI*o.D/3)*(b+4)*(wear||0))*0.2836;w=sw;
   rows.push(['Saddle steel (estimate)',`${fm(sw)} lb for two`],['Lateral load',`${fm(F)} lb (${S.Cs} × W); fix one saddle, slot the other`]);
-  return{type:'saddles',desc,rows,ok,ratio,w,F}}
+  return{type:'saddles',desc,rows,ok,ratio,w,F,sadA:A,sadB:b,wear}}
  const Do=o.D+2*o.tSn,hcg=S.Hleg+o.TT/2,M=F*hcg;let type=S.supType;
  const legTry=()=>{for(const p of LEG){const Dbc=Do+p.od,P=Math.max(Wh/4,Wop/4+M/Dbc),V=F/4,Ml=V*S.Hleg,kl=2.1*S.Hleg/p.r,Fa=aiscFa(kl),fa=P/p.A,fb=Ml/p.Sx,Fb=0.66*35000,ir=fa/Fa+fb/Fb;if(ir<=1&&kl<=200)return{p,Dbc,P,Ml,kl,Fa,fa,fb,Fb,ir}}return null};
  let lg=null;if(type!=='skirt'){lg=legTry();if(type==='auto'&&(!lg||o.D>72))type='skirt';else type='legs'}
@@ -315,7 +315,7 @@ function supCalc(o){const Wop=o.op,Wh=o.hyd,We=o.dry,F=S.Cs*Wop,rows=[],R0=[];le
  const sg=Math.max(Wop/(Math.PI*(o.D+tk)*tk)+4*M/(Math.PI*(o.D+tk)**2*tk),Wh/(Math.PI*(o.D+tk)*tk)),Db=o.D+2*tk+6,nb=Math.max(4,Math.ceil(Math.PI*Db/24/4)*4),Tb=Math.max(0,4*M/(nb*Db)-We/nb),bd=Math.max(0.75,Math.ceil(Math.sqrt(Tb/(20000*0.7)/Math.PI)*2*8)/8);
  ratio=sg/14400;ok=ratio<=1;w=Math.PI*(o.D+tk)*S.Hleg*tk*0.2836+Math.PI*(Db)*8*0.75*0.2836;desc=`Skirt ${frac(tk)} × ${S.Hleg}" with ${nb} anchor bolts`;
  rows.push(['Lateral load and overturning moment',`${fm(F)} lb · ${fm(M/12)} lb·ft`],['Skirt plate (A36)',`${frac(tk)}, stress ${fm(sg)} of 14,400 psi`],['Base ring and bolts',`${nb} × ${frac(bd)} A307 on ${fm(Db,1)}" bolt circle`],['Skirt steel (estimate)',`${fm(w)} lb`]);
- return{type:'skirt',desc,rows,ok,ratio,w,F}}
+ return{type:'skirt',desc,rows,ok,ratio,w,F,tk,Db}}
 const SCH={1:[.133,.179,.25],1.25:[.14,.191,.25],1.5:[.145,.2,.281],2:[.154,.218,.343],2.5:[.203,.276,.375],3:[.216,.3,.438],4:[.237,.337,.531],5:[.258,.375,.625],6:[.28,.432,.719],8:[.322,.5,.906],10:[.365,.594,1.125],12:[.406,.688,1.312],14:[.438,.75,1.406],16:[.5,.844,1.594],18:[.562,.938,1.781],20:[.594,1.031,1.969],24:[.688,1.219,2.344]};
 const STDW=n=>n<=10?SCH[n][0]:.375;
 function reinfCalc(o){const P0=S.P,Sn0=17100,CA0=S.CA,trS0=P0*(o.D/2+CA0)/(S.S-0.6*P0),trH0=P0*0.9*(o.D+2*CA0)/(2*S.S-0.2*P0);
@@ -506,6 +506,56 @@ function qcalc(o){const tm=(o.tSn+o.tHn)/2,lt=S.mdmt<-20?1.08:1,nps_=o.nz.reduce
  return{lines,hrs,weldIn,area,sub,cont,mar,total,lo:total*0.75,hi:total*1.35,perlb:total/o.dry,pwht}}
 // Bill of materials. Flange weights and bolting are typical ASME B16.5 Class 300 RFWN values.
 const F300={1:[4,4,'5/8'],1.25:[6,4,'5/8'],1.5:[7,4,'3/4'],2:[9,8,'5/8'],2.5:[13,8,'3/4'],3:[16,8,'3/4'],4:[26,8,'3/4'],5:[35,8,'3/4'],6:[45,12,'3/4'],8:[70,12,'7/8'],10:[100,16,'1'],12:[140,16,'1-1/8'],14:[185,20,'1-1/8'],16:[235,20,'1-1/4'],18:[300,24,'1-1/4'],20:[375,24,'1-1/4'],24:[550,24,'1-1/2']};
+// ---------- CAD model (inches): vertical axis +z from the bottom tangent; horizontal axis +x from the left tangent, centreline at z = 0 ----------
+const FL300={1:[4.88,.69,2.44,2.12],1.25:[5.25,.75,2.56,2.5],1.5:[6.12,.81,2.69,2.75],2:[6.5,.88,2.75,3.31],2.5:[7.5,1,3,3.94],3:[8.25,1.12,3.12,4.62],4:[10,1.25,3.38,5.75],5:[11,1.38,3.88,7],6:[12.5,1.44,3.88,8.12],8:[15,1.62,4.38,10.25],10:[17.5,1.88,4.62,12.62],12:[20.5,2,5.12,14.75],14:[23,2.12,5.62,16.75],16:[25.5,2.25,5.75,19],18:[28,2.38,6.25,21],20:[30.5,2.5,6.38,23.12],24:[36,2.75,6.62,27.62]};
+const LPRV={N2:['top',0],N4:['top',-.55],N5:['top',.55],N3:['bot',0],N8:['bot',-.6]};
+function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=Ri+ts,AX=H?[1,0,0]:[0,0,1],R0=H?[0,0,1]:[1,0,0],UP=[0,0,1],parts=[],PROJ=8;
+ const V=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],ad=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],perp=d=>Math.abs(d[2])>0.9?[1,0,0]:[0,0,1];
+ const rev=(name,O,A,R,prof,layer='VESSEL',cl)=>parts.push({name,kind:'rev',O,A,R,prof,layer,cl});
+ rev('Shell',[0,0,0],AX,R0,[[Ri,0],[Ro,0],[Ro,TT],[Ri,TT]],'VESSEL',[-Ri/2-th-12,TT+Ri/2+th+12]);
+ const hp=[[Ri,0],[Ri+th,0,{zc:0,a:Ri+th,b:Ri/2+th}],[0,Ri/2+th],[0,Ri/2,{zc:0,a:Ri,b:Ri/2}]];
+ rev(H?'Right head':'Top head',V(AX,TT),AX,R0,hp);rev(H?'Left head':'Bottom head',[0,0,0],V(AX,-1),R0,hp);
+ if(r.ext&&r.ext.ring){const g=r.ext.ring;r.ext.pos.forEach((e,i)=>rev(`Stiffening ring ${i+1}`,V(AX,e),AX,R0,[[Ro,-g.Wax/2],[Ro+g.H,-g.Wax/2],[Ro+g.H,g.Wax/2],[Ro,g.Wax/2]]))}
+ const pads={};(r.rf||[]).forEach(x=>{if(x.pad)pads[x.t]=x.pad});let side=0;const ANG=[180,150,210,120,240,90,270];
+ r.nz.forEach(z=>{const[n,od,id]=z.p,ro=od/2,ri=id/2,fl=FL300[n]||FL300[24];let B,d,start,face;
+  const vk=z.pos&&z.pos.v?z.pos.v:(r.typ==='lpr'?LPRV[z.t]:null),on=z.on||'';
+  if(!H){let kind=vk?vk[0]:/top/i.test(on)?'top':/bottom/i.test(on)?'bot':'side';const fx=(vk?vk[1]:0)*Ri;
+   if(kind==='top'||kind==='bot'||kind==='out'){const up=kind==='top',zi=Ri/2*Math.sqrt(Math.max(0,1-(fx/Ri)**2)),zo=(Ri/2+th)*Math.sqrt(Math.max(0,1-(fx/(Ri+th))**2));d=up?[0,0,1]:[0,0,-1];
+    B=[fx,0,up?TT+zo:-zo];start=[fx,0,up?TT+zi-1:-zi+1];face=[fx,0,up?TT+Ri/2+th+PROJ:-(Ri/2+th+PROJ+(kind==='out'?6:0))]}
+   else{const lvl=/level column/i.test(z.sv||''),a=(lvl?0:ANG[side++%ANG.length])*Math.PI/180,el=z.el??(z.t==='N1'&&r.zIn!=null?r.zIn:TT/2);d=[Math.cos(a),Math.sin(a),0];
+    B=[d[0]*Ro,d[1]*Ro,el];start=[d[0]*Math.sqrt(Ri*Ri-ro*ro)*.98,d[1]*Math.sqrt(Ri*Ri-ro*ro)*.98,el];face=[d[0]*(Ro+PROJ),d[1]*(Ro+PROJ),el]}}
+  else{if(/outlet head|inlet head/i.test(on)){const right=/outlet/i.test(on),zc=(z.el??Ri)-Ri,xi=Ri/2*Math.sqrt(Math.max(0,1-(zc/Ri)**2)),xo=(Ri/2+th)*Math.sqrt(Math.max(0,1-(zc/(Ri+th))**2));d=right?[1,0,0]:[-1,0,0];
+     B=[right?TT+xo:-xo,0,zc];start=[right?TT+xi-1:-xi+1,0,zc];face=[right?TT+Ri/2+th+PROJ:-(Ri/2+th+PROJ),0,zc]}
+   else{const ax_=axOf(r,z),bot=/bottom/i.test(on)||(z.pos&&z.pos.h&&z.pos.h[0]==='bot'),s=ax_??TT/2;d=bot?[0,0,-1]:[0,0,1];
+    B=[s,0,bot?-Ro:Ro];start=[s,0,(bot?-1:1)*Math.sqrt(Ri*Ri-ro*ro)*.98];face=[s,0,bot?-(Ro+PROJ):Ro+PROJ]}}
+  const L=(face[0]-start[0])*d[0]+(face[1]-start[1])*d[1]+(face[2]-start[2])*d[2],Rn=perp(d),Y=fl[2];
+  rev(`${z.t} neck`,start,d,Rn,[[ri,0],[ro,0],[ro,L-Y],[ri,L-Y]],'NOZZLES');
+  rev(`${z.t} flange`,ad(start,V(d,L-Y)),d,Rn,[[ri,0],[ro,0],[fl[3]/2,Y-fl[1]],[fl[0]/2,Y-fl[1]],[fl[0]/2,Y],[ri,Y]],'NOZZLES');
+  const pd=pads[z.t];if(pd)rev(`${z.t} pad`,B,d,Rn,[[ro,0],[pd.Dp/2,0],[pd.Dp/2,pd.te],[ro,pd.te]],'NOZZLES');
+  z._face=face;z._d=d});
+ const sp=r.sup;if(sp&&sp.type==='legs'&&sp.leg){const od=sp.leg.od,t=(sp.leg.od-(sp.leg.id||sp.leg.od*0.8))/2||0.218,Lw=Math.max(12,Math.ceil(2*od)),rr=Ro+od/2,Bp=Math.ceil(od+4);
+  [45,135,225,315].forEach((a,i)=>{const c=Math.cos(a*Math.PI/180),sn=Math.sin(a*Math.PI/180),x=rr*c,y=rr*sn;rev(`Leg ${i+1}`,[x,y,-S.Hleg],UP,[1,0,0],[[od/2-t,0],[od/2,0],[od/2,S.Hleg+Lw],[od/2-t,S.Hleg+Lw]],'SUPPORTS');
+   parts.push({name:`Leg ${i+1} base plate`,kind:'box',O:[x,y,-S.Hleg-0.375],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:[Bp,Bp,0.75],layer:'SUPPORTS'})})}
+ if(sp&&sp.type==='skirt'){const tk=sp.tk||0.375,Db=sp.Db||r.D+12;rev('Skirt',[0,0,-S.Hleg],UP,[1,0,0],[[Ro-tk,0],[Ro,0],[Ro,S.Hleg],[Ro-tk,S.Hleg]],'SUPPORTS');
+  rev('Skirt base ring',[0,0,-S.Hleg],UP,[1,0,0],[[Ro-tk-1,0],[Db/2+3,0],[Db/2+3,0.75],[Ro-tk-1,0.75]],'SUPPORTS')}
+ if(sp&&sp.type==='saddles'){const A=sp.sadA??TT*0.2,b=sp.sadB||8,zg=-(Ro+12),wp=sp.wear||0,Rb=Ro+wp,arc=(R,k0,k1,n=16)=>{const o=[];for(let k=0;k<=n;k++){const f=(k0+(k1-k0)*k/n)*Math.PI/180;o.push([R*Math.sin(f),-R*Math.cos(f)])}return o};
+  [A,TT-A].forEach((x,i)=>{const nm=`Saddle ${i+1}`,web=[[-0.45*r.D,zg+0.75],[0.45*r.D,zg+0.75],...arc(Rb+0.375,60,-60)];
+   parts.push({name:nm+' web',kind:'prism',O:[x,0,0],X:[0,1,0],Y:[0,0,1],t:0.5,poly:web,layer:'SUPPORTS'});
+   parts.push({name:nm+' bearing plate',kind:'prism',O:[x,0,0],X:[0,1,0],Y:[0,0,1],t:b,poly:[...arc(Rb,-60,60),...arc(Rb+0.375,60,-60)],layer:'SUPPORTS'});
+   if(wp)parts.push({name:nm+' wear plate',kind:'prism',O:[x,0,0],X:[0,1,0],Y:[0,0,1],t:b+4,poly:[...arc(Ro,-66,66),...arc(Ro+wp,66,-66)],layer:'SUPPORTS'});
+   parts.push({name:nm+' base plate',kind:'box',O:[x,0,zg+0.375],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:[b+4,0.9*r.D,0.75],layer:'SUPPORTS'})})}
+ return parts}
+async function exportCAD(kind){const b=$('#cad_'+kind);if(b){b.disabled=true}
+ try{const cad=await import('./cad.js'),r=R,parts=cadModel(r),base=(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel');
+  if(kind==='step'){await saveFile(base+'.step',new TextEncoder().encode(cad.toSTEP(parts,base)).buffer,'application/step')}
+  else if(kind==='stl'){await saveFile(base+'.stl',cad.toSTL(parts),'model/stl')}
+  else{const H=r.ori==='h',Ri=r.D/2,texts=[];r.nz.forEach(z=>{if(!z._face)return;const f=z._face,d=z._d,lab=[f[0]+d[0]*2,f[2]+d[2]*2+(Math.abs(d[2])>0.5?1.5:0)];texts.push({s:`${z.t} ${nps(z.p[0])}`,at:lab,h:1.6,layer:'TEXT'})});
+   const zmin=H?-(Ri+r.tSn+12):-(S.Hleg||0),xr=H?r.TT+Ri/2+40:Ri+40;
+   const notes=[`${name} - ${TYPES[r.typ].short}`,`${r.D}" ID x ${r.TT}" T/T, ${H?'horizontal':'vertical'}, 2:1 SE heads`,`Shell ${frac(r.tSn)}, heads ${frac(r.tHn)} nominal, SA-516-70${S.mdmt<-20?'N':''}`,`Design ${S.P} psig at ${S.Tmax} F, MDMT ${S.mdmt} F, CA ${S.CA}"`,`MAWP ${fm(r.mawp)} psig, hydrotest ${fm(r.mawp*1.3)} psig`,`Nozzles: ASME B16.5 Class 300 RFWN, face 8" from vessel OD`,`Units: inches. Preliminary - not for fabrication.`];
+   notes.x=xr;notes.y=H?Ri+10:r.TT;
+   texts.push({s:`${r.TT}" T/T`,at:H?[r.TT/2,-(Ri+r.tSn)-6]:[-(Ri+r.tSn)-10,r.TT/2],h:2,layer:'DIMS',al:1},{s:`${r.D}" ID`,at:H?[r.TT/2,2]:[0,r.TT/2+2],h:2,layer:'DIMS',al:1});
+   await saveFile(base+'.dxf',new TextEncoder().encode(cad.toDXF(parts,notes,texts)).buffer,'application/dxf')}}
+ catch(e){console.error(e);toast('Export failed: '+(e&&e.message?e.message:e))}finally{const b2=$('#cad_'+kind);if(b2)b2.disabled=false}}
 function bomCalc(r){const low=S.mdmt<-20,pl=`SA-516-70${low?'N':''}`,pipeM=low?'SA-333 Gr 6':'SA-106 B',flgM=low?'SA-350 LF2':'SA-105',boltM=low?'SA-320 L7 / SA-194 7':'SA-193 B7 / SA-194 2H',L=[];
  const add=(grp,item,desc,mat,qty,unit,wt)=>L.push({grp,item,desc,mat,qty,unit,wt});
  const courses=Math.max(1,Math.ceil(r.TT/96)),circ=Math.PI*(r.D+r.tSn);
@@ -667,7 +717,7 @@ async function exportProposal(items,pj){const b=$('#prop');if(b){b.disabled=true
 function report(){const r=R;return `<div class="card"><h3>Nameplate</h3>${plateSVG(r)}<p class="note">Fill in the manufacturer, serial and National Board numbers above. The certification mark box is a placeholder for the certificate holder's stamp.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="plate">Download nameplate PDF</button></div></div><div class="card"><h3>Design summary</h3><dl class="kv"><dt>Service</dt><dd>${r.typ!=='lpr'?r.svc:`NH₃ recirculator, ${fm(S.Q)} TR at ${fm(S.Te)} °F, ${S.n}:1`}</dd><dt>Vessel</dt><dd>${r.D}" ID × ${r.TT}" T/T, ${r.ori==='h'?'horizontal on saddles':'vertical'}, 2:1 SE heads</dd><dt>Material</dt><dd>SA-516-70 · ${frac(r.tSn)} shell · ${frac(r.tHn)} heads</dd><dt>Design</dt><dd>${S.P} psig @ ${S.Tmax} °F · MDMT ${S.mdmt} °F · CA ${S.CA}"</dd><dt>MAWP</dt><dd>${fm(r.mawp)} psig (${r.gov})</dd><dt>Supports</dt><dd>${esc(r.sup.desc)}</dd><dt>Relief</dt><dd>${r.rv.dual?'2 × ':''}API ${r.rv.orf[0]} · ${fm(r.rv.C,1)} lb/min air</dd><dt>${r.flowLab||'Pumped liquid'}</dt><dd>${fm(r.gpm,1)} ${r.flowUnit||'gpm'}</dd><dt>NH₃ charge (NLL)</dt><dd>${fm(r.charge)} lb</dd><dt>Dry / operating weight</dt><dd>${fm(r.dry)} / ${fm(r.op)} lb</dd><dt>Budget price</dt><dd>${usd(r.q.total)}</dd></dl></div>
  <div class="card"><h3>Open checks</h3>${chkList(r.W)}</div>
  <div class="card"><h3>Method</h3><p class="lede" style="margin:0">Saturated NH₃ properties from CoolProp (5 °F table, linear interpolation). Mass balance: vapor out = load ÷ (h<sub>g</sub> at suction − h<sub>f</sub> of make-up liquid). Vertical: diameter by Souders-Brown allowable velocity on all vapor leaving. Horizontal: K × 1.25 on the vapor area above LAHH, plus droplet settling time ≤ vapor residence time over the length less 24". Levels from pump holdup and evaporator surge, 6" alarm spacing, 18" to the inlet, disengagement ≥ max(36", ID). Thickness by ASME VIII-1 UG-27(c)(1) and UG-32(d), 10 % forming allowance on heads. External pressure by UG-28 (shell) and UG-33 (2:1 heads as spheres, Ro = 0.9 Do) with an approximation of Fig. CS-2. Relief capacity C = 0.5·D·L lb/min air (ASHRAE 15 / IIAR 2, R-717), area by UG-131 for air at 110 % of set pressure with K = 0.975, orifice letters per API 526. Piping and flanges to ASME B31.5; system design to IIAR 2. HP receiver: volume = charge ÷ (liquid density at condensing temperature × fill limit); levels at 10 %, operating, fill-limit and fill + 5 % of volume; drain nozzle at about 100 fpm. Intercooler: open-flash or coil heat balance with superheated discharge-gas enthalpy and density from a CoolProp table (intermediate −30 to 60 °F, up to 400 °F); diameter by Souders-Brown on the high-stage suction vapor; coil area from U × LMTD. Oil pot: volume for one drain interval of oil plus carried-in ammonia at the fill limit; boil-off heat = ammonia mass × latent heat ÷ boil-off time. Transfer vessel: usable volume = average liquid flow ÷ cycles per hour; hot gas per cycle ≈ 1.5 × vessel volume × vapor density at condensing pressure. Controlled-pressure receiver: flash fraction from an enthalpy balance between condensing and controlled pressure; volume for the pump-down charge at the controlled temperature. Thermosiphon receiver: reserve volume = thermosiphon liquid flow × reserve time between LALL (10 % volume) and the overflow weir, limited to 55 % of the vessel. Preliminary sizing only; not for fabrication without review by a qualified engineer.</p></div>
- <div class="nav2" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn pri" id="pdf">Download PDF datasheet</button><button class="btn" id="copy">Copy as Markdown</button><span class="note" id="copied"></span></div>`}
+ <div class="nav2" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn pri" id="pdf">Download PDF datasheet</button><button class="btn" id="copy">Copy as Markdown</button><button class="btn" id="cad_dxf">DXF drawing</button><button class="btn" id="cad_step">STEP model</button><button class="btn" id="cad_stl">STL mesh</button><span class="note" id="copied"></span></div>`}
 
 function mdq(){const q=R.q;return `# Budget quote · ${name}\n${R.D}" ID x ${R.TT}" T/T ${R.ori==='h'?'horizontal':'vertical'} NH3 ${lcT(TYPES[R.typ].short)}, SA-516-70, ${S.P} psig\n\n| Item | Basis | USD |\n|---|---|---:|\n${q.lines.filter(l=>l[1]>0).map(l=>`| ${l[0]} | ${l[2]} | ${usd(l[1])} |`).join('\n')}\n| Subtotal | | ${usd(q.sub)} |\n| Contingency | ${S.pCont} % | ${usd(q.cont)} |\n| Overhead & margin | ${S.pMar} % | ${usd(q.mar)} |\n| **Total** | | **${usd(q.total)}** |\n\nBudgetary, about -25 % / +35 %. Excludes relief valves, level instruments, isolation valves, field installation and the ammonia charge.\n`}
 function md(){const r=R;return `# ${name}\n${R.typ!=='lpr'?R.mdLine:`NH3 recirculator · ${S.Q} TR at ${S.Te} °F · ${S.n}:1 recirculation`}\n\n| Item | Value |\n|---|---|\n| Vessel | ${r.D}" ID x ${r.TT}" T/T, ${r.ori==='h'?'horizontal':'vertical'}, 2:1 SE heads |\n| Shell / heads | SA-516-70 ${frac(r.tSn)} / ${frac(r.tHn)} |\n| Design | ${S.P} psig @ ${S.Tmax} °F, MDMT ${S.mdmt} °F, CA ${S.CA} in |\n| MAWP | ${fm(r.mawp)} psig (${r.gov}) |\n| Supports | ${r.sup.desc} |\n| External pressure | ${r.ext.rated?(r.ext.ok?(r.ext.fv?'Full vacuum':S.Pext+' psi'):'Fails'):'Not rated'} |\n| Relief (fire case) | ${r.rv.dual?'2 x ':''}API ${r.rv.orf[0]}, ${fm(r.rv.C,1)} lb/min air, required ${fm(r.rv.A,3)} in2 |\n| Vapor velocity | ${fm(r.vAct,2)} of ${fm(r.vAllow,2)} ft/s |\n| Levels (in above BTL) | LALL ${fm(r.L.LALL,1)}, NLL ${fm(r.L.NLL,1)}, LAH ${fm(r.L.LAH,1)}, LAHH ${fm(r.L.LAHH,1)} |\n| ${r.flowLab||'Pumped liquid'} | ${fm(r.gpm,1)} ${r.flowUnit||'gpm'} |\n| NH3 charge at NLL | ${fm(r.charge)} lb |\n| Weights | dry ${fm(r.dry)} lb, operating ${fm(r.op)} lb, hydrotest ${fm(r.hyd)} lb |\n| Budget price | ${usd(r.q.total)} (range ${usd(r.q.lo)} – ${usd(r.q.hi)}) |\n\n## Nozzles\n| Tag | Service | Size |\n|---|---|---|\n${r.nz.map(z=>`| ${z.t} | ${z.sv} | NPS ${nps(z.p[0])} Sch ${z.p[3]} |`).join('\n')}\n\n## Open checks\n${r.W.map(w=>'- '+w.t).join('\n')||'- None'}\n\nPreliminary sizing by Green's Lab; verify before fabrication.\n`}
@@ -1052,7 +1102,7 @@ $('#preset').addEventListener('change',e=>{if(e.target.value==='')return;const k
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){step=b.dataset.s;save();all(true);if(innerWidth<1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.id==='pdf'){exportPDF();return}
  if(e.target.id==='plate'){exportPlate();return}
- if(e.target.id==='prop'){exportProposal();return}if(e.target.id==='bomcsv'){saveFile(`${name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel'} BOM.csv`,new TextEncoder().encode('\ufeff'+bomCSV(R)).buffer,'text/csv');return}if(e.target.id==='propPJ'){const p=pjOf(e.target.dataset.pj);if(p)exportProposal(pjItems(p.id).map(d=>({name:d.name,S:d.S})),p);return}
+ if(e.target.id==='prop'){exportProposal();return}if(e.target.id&&e.target.id.startsWith('cad_')){exportCAD(e.target.id.slice(4));return}if(e.target.id==='bomcsv'){saveFile(`${name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel'} BOM.csv`,new TextEncoder().encode('\ufeff'+bomCSV(R)).buffer,'text/csv');return}if(e.target.id==='propPJ'){const p=pjOf(e.target.dataset.pj);if(p)exportProposal(pjItems(p.id).map(d=>({name:d.name,S:d.S})),p);return}
  if(e.target.id==='copyq'){navigator.clipboard.writeText(mdq()).then(()=>$('#copiedq').textContent='Copied.',()=>$('#copiedq').textContent='Copy was blocked.')}
  if(e.target.id==='copy'){navigator.clipboard.writeText(md()).then(()=>$('#copied').textContent='Copied.',()=>$('#copied').textContent='Copy was blocked; select the report text instead.')}});
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='i_co_logo'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0],rd=new FileReader();

@@ -30,6 +30,9 @@ It covers:
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
+- CAD export: DXF elevation drawing (layers for vessel, nozzles, supports, text), STEP AP214 solids (shell, heads, nozzle necks and Class 300 WN flanges, pads, rings, legs, skirt or saddles; opens in SolidWorks, Inventor, NX, Fusion and FreeCAD) and STL mesh, all in inches
+- Recirculator pump step: duty point, total dynamic head, brake power, motor size and NPSH with suction-line friction
+- Bill of materials with weights, CSV download and a page in the datasheet PDF
 - A customer proposal PDF (exclusions and clarifications editable and kept on the device): your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
 
