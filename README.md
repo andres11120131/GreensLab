@@ -24,7 +24,7 @@ It covers:
 - Nozzle neck schedule by UG-45 and reinforcement by UG-37 area replacement (reinforcing pads sized when needed)
 - Vessel nameplate (UG-116 data plus refrigeration data) as a preview and an actual-size PDF
 - External pressure / full vacuum: UG-28 shell, UG-29 stiffening rings (count, lightest flat bar, angle or built-up tee, UG-30 weld size, required vs. available moment of inertia, locations kept clear of shell nozzles, weight and cost) and UG-33 2:1 heads
-- Local loads at shell nozzles and pipe legs (WRC 107 method, computed from Bijlaard's shell solution): enter the piping loads per nozzle or use defaults; membrane ≤ 1.5 S and membrane + bending ≤ 3 S
+- Local loads at shell and head nozzles, pads and pipe legs (WRC 107 method: Bijlaard series for the shell, Reissner shallow-sphere solution for heads), with P, Mc, ML, shear and torsion: enter the piping loads per nozzle or use defaults; membrane ≤ 1.5 S and membrane + bending ≤ 3 S
 - Fire-case relief sizing (ASHRAE 15 / IIAR 2 C = 0.5·D·L, UG-131 area, API 526 orifice)
 - Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
 - Live elevation drawing, process flow diagram and 3D model
