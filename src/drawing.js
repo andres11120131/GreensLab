@@ -62,7 +62,8 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
   return yTop-Ht};
  // title block
  const tbx=23.5,tby=.5;pl('BORDER',[pp(tbx,tby),pp(SW-.5,tby),pp(SW-.5,tby+3.2),pp(tbx,tby+3.2)]);
- const T=G.title;tx('TEXT',pp(tbx+.15,tby+2.85),S(.2),T.company||'COMPANY','l','m',S(9.7));tx('TEXT',pp(tbx+.15,tby+2.55),S(.1),T.companySub||'','l','m',S(9.7));
+ const T=G.title,mw=T.mark?1.75:0;tx('TEXT',pp(tbx+.15,tby+2.85),S(.2),T.company||'COMPANY','l','m',S(9.7-mw-.2));tx('TEXT',pp(tbx+.15,tby+2.55),S(.1),T.companySub||'','l','m',S(9.7-mw-.2));
+ if(T.mark){const mh=mw*462/1336;P.push({t:'img',l:'TEXT',src:T.mark,at:pp(SW-.5-.12-mw,tby+2.35+(.85-mh)/2),w:S(mw),h:S(mh)});ln('BORDER',pp(SW-.5-mw-.24,tby+2.35),pp(SW-.5-mw-.24,tby+3.2))}
  ln('BORDER',pp(tbx,tby+2.35),pp(SW-.5,tby+2.35));
  tx('TEXT',pp(tbx+.15,tby+2.1),S(.17),T.title1,'l','m',S(9.7));tx('TEXT',pp(tbx+.15,tby+1.85),S(.13),T.title2,'l','m',S(9.7));
  ln('BORDER',pp(tbx,tby+1.62),pp(SW-.5,tby+1.62));
@@ -179,6 +180,7 @@ export function sheetPDF({prims,N},jsPDF,into){const doc=into?into.doc:new jsPDF
   else if(p.t==='pl'){dash(p);const q=p.pts;for(let i=0;i<q.length-(p.closed?0:1);i++){const a=q[i],b=q[(i+1)%q.length];doc.line(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]))}}
   else if(p.t==='circle'){dash(p);doc.circle(X(p.c[0]),Y(p.c[1]),p.r*k,'S')}
   else if(p.t==='solid'){doc.setLineDashPattern([],0);doc.setFillColor(0);doc.triangle(X(p.pts[0][0]),Y(p.pts[0][1]),X(p.pts[1][0]),Y(p.pts[1][1]),X(p.pts[2][0]),Y(p.pts[2][1]),'F')}
+  else if(p.t==='img'){try{doc.addImage(p.src,'PNG',X(p.at[0]),Y(p.at[1]+p.h),p.w*k,p.h*k)}catch(e){}}
   else if(p.t==='fill'){doc.setFillColor(230);const q=p.pts;doc.rect(X(Math.min(q[0][0],q[2][0])),Y(Math.max(q[0][1],q[2][1])),Math.abs(q[2][0]-q[0][0])*k,Math.abs(q[2][1]-q[0][1])*k,'F')}
   else if(p.t==='text'){const s=String(p.s).replace(/[^\x20-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...'})[c]||'');if(!s.trim())continue;
    let fs=p.h*k/0.72;doc.setFontSize(fs);if(p.fitW){const w=doc.getTextWidth(s);if(w>p.fitW*k){fs*=p.fitW*k/w;doc.setFontSize(fs)}}

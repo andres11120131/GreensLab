@@ -146,6 +146,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .vt span{margin-left:auto;font-size:12px;color:var(--mute)}
 .draw{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .draw .fig{min-height:clamp(440px,68vh,760px)}
+.zb{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}.zb button{min-width:40px;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}.zb button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.zb[hidden]{display:none}
 .ov{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}.ov button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:13px;font-weight:500}.ov button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .ov[hidden],.msg3[hidden]{display:none}
 .msg3{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute)}
@@ -167,7 +168,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <button id="v3d" aria-pressed="false">3D</button>
       <span>Not to scale for fabrication · auto-generated</span>
     </div>
-    <div class="draw"><div class="fig"><svg id="svg" role="img" aria-label="Vessel drawing"></svg><canvas id="c3" hidden aria-label="3D model of the vessel"></canvas><p id="msg3" class="msg3" hidden></p><div class="ov" id="ov" hidden><button id="bSl" aria-pressed="false">Section slice</button><button id="bSp" aria-pressed="true">Rotate</button><button id="bRs">Reset view</button></div></div></div>
+    <div class="draw"><div class="fig"><svg id="svg" role="img" aria-label="Vessel drawing"></svg><canvas id="c3" hidden aria-label="3D model of the vessel"></canvas><p id="msg3" class="msg3" hidden></p><div class="zb" id="zb" role="group" aria-label="Zoom"><button id="zFit" aria-pressed="true">Fit</button><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></div><div class="ov" id="ov" hidden><button id="bSl" aria-pressed="false">Section slice</button><button id="bSp" aria-pressed="true">Rotate</button><button id="bRs">Reset view</button></div></div></div>
     <div id="streams" hidden></div>
     <div class="kpis" id="kpis"></div>
   </section>

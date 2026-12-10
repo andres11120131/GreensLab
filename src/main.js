@@ -580,7 +580,7 @@ function sheetData(r){const parts=cadModel(r),H=r.ori==='h',Ri=r.D/2,Ro=Ri+r.tSn
   'NOZZLE NECKS SET-IN WITH FULL PENETRATION WELDS PER UW-16. ALL ATTACHMENT WELDS CONTINUOUS.','REINFORCING PADS: 1/4" NPT TELL-TALE HOLE, PNEUMATIC TEST AT 15 PSIG WITH SOAP SOLUTION BEFORE HYDROTEST.',
   `HYDROSTATIC TEST PER UG-99. FOLLOW WITH DRY AIR OR NITROGEN BLOW-DOWN; ${RF()?'CO2':'NH3'} SERVICE, NO MOISTURE.`,'SURFACE PREP AND PRIMER PER PROJECT SPEC; NO PAINT UNDER INSULATION SUPPORTS.','PRELIMINARY - FOR REVIEW AND APPROVAL. NOT FOR FABRICATION UNTIL CHECKED BY A QUALIFIED ENGINEER.'];
  const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
- const title={company:up(CO.name||'COMPANY NAME'),companySub:up([CO.addr,CO.phone].filter(Boolean).join(' · ')),title1:`GENERAL ARRANGEMENT - ${up(TYPES[r.typ].short)} ${up(name)}`,title2:`${r.D}" ID x ${r.TT}" T/T, ${H?'HORIZONTAL':'VERTICAL'}, ${NM()} SERVICE`,client:up(S.prClient||''),project:up([S.prProject,S.prSite].filter(Boolean).join(', ')),drawn:up(S.prBy||''),date,dwg:up(`GA-${name}`),rev:'0'};
+ const title={mark:brandLogo,company:up(CO.name||'COMPANY NAME'),companySub:up([CO.addr,CO.phone].filter(Boolean).join(' · ')),title1:`GENERAL ARRANGEMENT - ${up(TYPES[r.typ].short)} ${up(name)}`,title2:`${r.D}" ID x ${r.TT}" T/T, ${H?'HORIZONTAL':'VERTICAL'}, ${NM()} SERVICE`,client:up(S.prClient||''),project:up([S.prProject,S.prSite].filter(Boolean).join(', ')),drawn:up(S.prBy||''),date,dwg:up(`GA-${name}`),rev:'0'};
  const legs=r.sup&&r.sup.type==='legs'&&r.sup.leg?[45,135,225,315].map(a=>{const rr=Ro+r.sup.leg.od/2;return{x:rr*Math.cos(a*Math.PI/180),y:rr*Math.sin(a*Math.PI/180),r:r.sup.leg.od/2}}):[];
  const levels=r.L?['LAHH','LAH','NLL','LAL','LALL'].filter(k=>r.L[k]!=null&&isFinite(r.L[k])).map(k=>({k,el:r.L[k]})):[];
  return{parts,H,Ri,Ro,TT:r.TT,th:r.tHn,Hleg:H?0:(r.sup&&r.sup.type!=='saddles'?S.Hleg:0),nz,levels,legs,sad:r.sup&&r.sup.type==='saddles'?{A:r.sup.sadA}:null,data,sched,notes,title}}
@@ -875,101 +875,168 @@ function kpis(){const r=R;const k=r.kp||[['Vessel',`${r.D}" × ${r.TT}"`,'ID × 
  $('#kpis').innerHTML=k.map(([a,b,c,bad])=>{const[bb,cc]=kv(b,c);return`<div class="kpi ${bad?'bad':''}"><small>${a}</small><b>${bb}</b> <i>${cc}</i></div>`}).join('')}
 
 let svg=$('#svg');
-function txt(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||12}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" ${o.r?`transform="rotate(-90 ${x} ${y})"`:''} font-family="Inter,sans-serif">${t}</text>`}
+function txt(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||12}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" ${o.r?`transform="rotate(-90 ${x} ${y})"`:''} ${o.h?'paint-order="stroke" stroke="var(--panel)" stroke-width="4" stroke-linejoin="round"':''} font-family="Inter,sans-serif">${t}</text>`}
+// ---- elevation drawing kit: label widths, pills, dimensions with arrows, label spreading, nozzles ----
+const TW=(s,fs)=>String(s).replace(/<[^>]*>/g,'').length*fs*0.57;
+const EDEFS=`<marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5z" fill="var(--mute)"/></marker>`;
+function pill(x,y,t,o={}){const fs=o.fs||12,w=TW(t,fs)+14,h=fs+9;return `<g${o.r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="var(--panel)" stroke="${o.s||'var(--line)'}"/>${txt(x,y+fs*0.36,t,{a:'middle',fs,w:o.w||650,c:o.c})}</g>`}
+function dimV(x,y1,y2,t,o={}){const fs=o.fs||11.5,L=Math.abs(y2-y1);let s=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--mute)" stroke-width=".8" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+ return s+(L>TW(t,fs)+26?pill(x,(y1+y2)/2,t,{fs,r:1}):o.side==='r'?txt(x+7,(y1+y2)/2+4,t,{fs:fs-.5,w:650,h:1}):txt(x-7,(y1+y2)/2+4,t,{a:'end',fs:fs-.5,w:650,h:1}))}
+function dimH(y,x1,x2,t,o={}){const fs=o.fs||11.5,L=Math.abs(x2-x1);let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--mute)" stroke-width=".8" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+ return s+(L>TW(t,fs)+26?pill((x1+x2)/2,y,t,{fs}):txt((x1+x2)/2,y-7,t,{a:'middle',fs:fs-.5,w:650,h:1}))}
+const extL=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width=".6" opacity=".6"/>`;
+const lead=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1)<3?'':`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width=".75"/>`;
+// place labels along one axis: keeps their order, moves them as little as possible, no overlaps (it[i].c wanted centre, .w size) -> it[i].x
+function spread(it,gap,lo,hi){const a=it.map((o,i)=>({c:o.c,w:o.w,i})).sort((p,q)=>p.c-q.c),cl=[];
+ a.forEach(o=>{cl.push({m:[o],w:o.w,c:o.c});
+  while(cl.length>1){const B=cl[cl.length-1],A=cl[cl.length-2];if(A.c+A.w/2+gap<=B.c-B.w/2)break;
+   const m=A.m.concat(B.m),w=A.w+B.w+gap;let off=-w/2,sum=0;m.forEach(e=>{sum+=e.c-(off+e.w/2);off+=e.w+gap});cl.splice(-2,2,{m,w,c:sum/m.length})}});
+ let prev=-Infinity;cl.forEach(C=>{C.c=Math.max(lo+C.w/2,Math.min(hi-C.w/2,C.c));C.c=Math.max(C.c,prev+C.w/2+gap);prev=C.c+C.w/2;let off=C.c-C.w/2;C.m.forEach(e=>{it[e.i].x=off+e.w/2;off+=e.w+gap})});
+ return it}
+// nozzle neck from (x,y) along (dx,dy) for nl px, width w; the root runs 8 px into the shell and is covered by it
+function nzl(x,y,dx,dy,w,nl){const fl=Math.max(3.5,w*.16),fw=w+Math.max(7,w*.5),x2=x+dx*nl,y2=y+dy*nl,st='fill="var(--steel)" stroke="var(--ink)"';
+ if(dx===0)return `<rect x="${x-w/2}" y="${Math.min(y-dy*8,y2)}" width="${w}" height="${nl+8}" ${st} stroke-width="1"/><rect x="${x-fw/2}" y="${dy<0?y2-fl:y2}" width="${fw}" height="${fl}" ${st} stroke-width="1.2"/>`;
+ return `<rect x="${Math.min(x-dx*8,x2)}" y="${y-w/2}" width="${nl+8}" height="${w}" ${st} stroke-width="1"/><rect x="${dx<0?x2-fl:x2}" y="${y-fw/2}" width="${fl}" height="${fw}" ${st} stroke-width="1.2"/>`}
+const valveSym=(x,y)=>`<path d="M${x-7},${y-8} L${x+7},${y-8} L${x-7},${y+8} L${x+7},${y+8}Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"/>`;
+const pumpSym=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${x-6},${y+4} L${x},${y-7} L${x+6},${y+4}" fill="none" stroke="var(--ink)"/>`;
+const notesSvg=(H,nar,l1)=>nar?'':txt(14,H-28,l1,{fs:11,c:'var(--mute)'})+txt(14,H-12,'Nozzle projections and orientations are shown rotated into view · not to scale for fabrication',{fs:11,c:'var(--mute)'});
+const levelList=r=>[['LAHH',r.L.LAHH,'var(--bad)'],['LAH',r.L.LAH,'var(--warn)'],['NLL',r.L.NLL,'var(--acc)'],['LALL',r.L.LALL,'var(--bad)']];
+
 function drawEl(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560;
- const Lm=nar?46:180,Rm=nar?96:200,D=r.D,TT=r.TT,hd=D/4,totIn=16+hd+TT+hd+Math.max(r.pd??S.pd,S.Hleg)+26;
- const sc=Math.min((H-40)/totIn,(W-Lm-Rm)/(D+16));const cx=Lm+(W-Lm-Rm)/2,rr=D/2*sc,hh=hd*sc,yB=24+(16+hd+TT)*sc,yT=yB-TT*sc,Y=e=>yB-e*sc;
- const vp=`M${cx-rr},${yB} L${cx-rr},${yT} A${rr},${hh} 0 0 1 ${cx+rr},${yT} L${cx+rr},${yB} A${rr},${hh} 0 0 1 ${cx-rr},${yB} Z`;
- let o=`<defs><clipPath id="cp"><path d="${vp}"/></clipPath><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".5" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
- o+=`<path d="${vp}" fill="url(#sg)"/><rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.NLL)}" width="${2*rr}" height="${yB+hh-Y(r.L.NLL)}" fill="var(--liq)"/>`;
- o+=`<rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.LAH)}" width="${2*rr}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
- if(r.sup&&r.sup.type==='legs'){const lw=Math.max(r.sup.leg.od*sc,4),yG=Y(-S.Hleg);[-1,1].forEach(d=>{const x=cx+d*(rr+lw/2);o+=`<rect x="${x-lw/2}" y="${Y(12)}" width="${lw}" height="${yG-Y(12)}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${x-lw}" y1="${yG}" x2="${x+lw}" y2="${yG}" stroke="var(--ink)" stroke-width="3"/>`})}
- if(r.sup&&r.sup.type==='skirt'){const yG=Y(-S.Hleg);o+=`<path d="M${cx-rr},${yB} L${cx-rr},${yG} M${cx+rr},${yB} L${cx+rr},${yG}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx-rr-8}" y1="${yG}" x2="${cx+rr+8}" y2="${yG}" stroke="var(--ink)" stroke-width="3"/>`}
- o+=`<path d="${vp}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
- if(r.ext&&r.ext.ring)r.ext.pos.forEach(e=>{const y=Y(e),hp=Math.max(r.ext.ring.h*sc,3),bp=Math.max(r.ext.ring.b*sc,2);o+=`<line x1="${cx-rr}" y1="${y}" x2="${cx+rr}" y2="${y}" stroke="var(--ink)" stroke-width=".6" opacity=".35"/>`;[-1,1].forEach(d=>{o+=`<rect x="${d<0?cx-rr-hp:cx+rr}" y="${y-bp/2}" width="${hp}" height="${bp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`})});
- o+=`<line x1="${cx}" y1="${yT-hh-14}" x2="${cx}" y2="${yB+hh+8}" stroke="var(--mute)" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
- [[yT,'TTL'],[yB,'BTL · EL 0']].forEach(([y,t])=>{o+=`<line x1="${cx-rr-10}" y1="${y}" x2="${cx+rr+10}" y2="${y}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="4 3"/>`;if(!nar)o+=txt(cx-rr-14,y+4,t,{a:'end',c:'var(--mute)',fs:11})});
- // levels + bridle
- const bx=cx+rr+(nar?16:26);
- const bt=Math.min(r.L.LAHH+10,TT);o+=`<line x1="${cx+rr}" y1="${Y(bt)}" x2="${bx}" y2="${Y(bt)}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx+rr}" y1="${Y(6)}" x2="${bx}" y2="${Y(6)}" stroke="var(--ink)" stroke-width="2"/><rect x="${bx-3}" y="${Y(bt)}" width="6" height="${Y(6)-Y(bt)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
- const lv=[['LAHH',r.L.LAHH,'var(--bad)'],['LAH',r.L.LAH,'var(--warn)'],['NLL',r.L.NLL,'var(--acc)'],['LALL',r.L.LALL,'var(--bad)']];
- let lastY=-99;lv.forEach(([t,e,c])=>{const y=Y(e);o+=`<line x1="${cx-rr}" y1="${y}" x2="${bx+8}" y2="${y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="${t==='NLL'?'':'5 3'}"/>`;let ty=Math.max(y+4,lastY+14);lastY=ty;o+=txt(bx+12,ty,`${t}${nar?'':' · '+fm(e,1)+'"'}`,{c,fs:nar?10:12,w:600})});
- if(!nar){o+=txt(bx+12,Y(bt)+4,'N6',{c:'var(--mute)',fs:11});if(Math.abs(Y(6)+14-Y(r.L.LALL)-4)>14)o+=txt(bx+12,Y(6)+14,'N7',{c:'var(--mute)',fs:11})}
- // nozzles
- const nzW=z=>Math.max(z.p[1]*sc,5),nl=Math.max(8*sc,12);
- const N=t=>r.nz.find(z=>z.t===t);
- const topAt=dx=>yT-hh*Math.sqrt(Math.max(0,1-(dx/rr)**2));
- const vStub=(x,y,w,dir,t,lab)=>{const y2=y+dir*nl;return `<rect x="${x-w/2}" y="${Math.min(y,y2)}" width="${w}" height="${nl}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${x-w/2-3}" y1="${y2}" x2="${x+w/2+3}" y2="${y2}" stroke="var(--ink)" stroke-width="3"/>`+txt(x,dir<0?y2-6:y2+14,t,{a:'middle',fs:11,w:600})+(lab&&!nar?txt(x,dir<0?y2-19:y2+27,lab,{a:'middle',fs:10,c:'var(--mute)'}):'')};
- if(r.typ!=='lpr'){const yBot=x=>yB+hh*Math.sqrt(Math.max(0,1-(x/rr)**2)),it=r.intern||{};
- if(it.dip){const x=cx+it.dip.x*rr;o+=`<line x1="${x}" y1="${topAt(it.dip.x*rr)}" x2="${x}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="3"/><line x1="${x-rr*.3}" y1="${Y(it.dip.el)}" x2="${x+rr*.3}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="4" stroke-dasharray="2 5"/>`}
- if(it.weir){const x=cx+it.weir.x*rr;o+=`<line x1="${x}" y1="${yBot(it.weir.x*rr)}" x2="${x}" y2="${Y(it.weir.el)}" stroke="var(--mute)" stroke-width="4"/>`+(nar?'':txt(x-6,Y(it.weir.el)-4,'overflow weir',{a:'end',fs:10,c:'var(--mute)'}))}
+ const D=r.D,TT=r.TT,hd=D/4,lpr=r.typ==='lpr',it=r.intern||{},N=t=>r.nz.find(z=>z.t===t);
+ const supT=r.sup&&r.sup.type,Hs=(supT==='legs'||supT==='skirt')?S.Hleg:0,pdep=lpr?(r.pd??S.pd):0;
+ // nozzles in drawing terms
+ const NZ=[];
+ if(lpr){NZ.push({z:N('N2'),loc:'top',fr:0,lab:'to comp.'},{z:N('N4'),loc:'top',fr:-.55,lab:''},{z:N('N5'),loc:'top',fr:.55,lab:''},{z:N('N1'),loc:'side',el:r.zIn,lab:'wet return'},{z:N('N3'),loc:'out',fr:0,pump:1},{z:N('N8')||{t:'N8',p:[1,1.315]},loc:'bot',fr:-.6,lab:'oil'})}
+ else r.nz.forEach(z=>{const p=z.pos&&z.pos.v;if(p)NZ.push({z,loc:p[0],fr:p[1],lab:p[2],el:z.el})});
+ const sides=NZ.filter(n=>n.loc==='side');
+ const sideTxt=n=>`${n.z.t} · EL ${fm(n.el,1)}"`;
+ const sideW=sides.length?Math.max(...sides.map(n=>nar?TW(n.z.t,11.5):Math.max(TW(sideTxt(n),12),TW(n.lab||'',10.5))))+16:0;
+ // layout
+ const Lm=(sides.length?sideW+30:26)+(nar?26:62),Rm=nar?86:150,topPx=(nar?40:58)+18,botPx=(nar?34:50)+18+(nar?0:34);
+ const below=Math.max(hd,Hs,pdep?pdep+6:0);
+ const sc=Math.min((H-topPx-botPx)/(hd+TT+below),(W-Lm-Rm)/(D+8));
+ const cx=Lm+(W-Lm-Rm)/2,rr=D/2*sc,hh=hd*sc,yT=topPx+hh,yB=yT+TT*sc,Y=e=>yB-e*sc,tw=Math.max((r.tSn||.375)*sc,2.2),nl=Math.min(Math.max(7*sc,15),24);
+ const vp=(a,b)=>`M${cx-a},${yB} L${cx-a},${yT} A${a},${b} 0 0 1 ${cx+a},${yT} L${cx+a},${yB} A${a},${b} 0 0 1 ${cx-a},${yB} Z`;
+ const ro=rr+tw,ho=hh+tw,topAt=dx=>yT-ho*Math.sqrt(Math.max(0,1-(dx/ro)**2)),botAt=dx=>yB+ho*Math.sqrt(Math.max(0,1-(dx/ro)**2));
+ const nzW=z=>Math.max(z.p[1]*sc,6);
+ let o=`<defs>${EDEFS}<clipPath id="cp"><path d="${vp(rr,hh)}"/></clipPath><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".5" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
+ // supports (behind)
+ const yG=Y(-Hs);
+ if(supT==='legs'){const lw=Math.max(r.sup.leg.od*sc,5);[-1,1].forEach(d=>{const x=cx+d*(ro+lw/2);o+=`<rect x="${x-lw/2}" y="${Y(12)}" width="${lw}" height="${yG-Y(12)}" fill="var(--steel)" stroke="var(--ink)"/><rect x="${x-lw}" y="${yG-3}" width="${2*lw}" height="3" fill="var(--ink)"/>`})}
+ if(supT==='skirt'){o+=`<path d="M${cx-ro},${yB} L${cx-ro},${yG} M${cx+ro},${yB} L${cx+ro},${yG}" stroke="var(--ink)" stroke-width="2"/><rect x="${cx-ro-10}" y="${yG-3}" width="${2*ro+20}" height="3" fill="var(--ink)"/>`}
+ // nozzle necks and flanges (behind the shell so their roots are hidden)
+ const top=[],bot=[];
+ NZ.forEach(n=>{const z=n.z,w=nzW(z);
+  if(n.loc==='top'){const x=cx+n.fr*rr,y=topAt(n.fr*rr);o+=nzl(x,y,0,-1,w,nl);top.push({n,x,fy:y-nl-Math.max(3.5,w*.16)})}
+  else if(n.loc==='bot'||n.loc==='out'){const x=cx+n.fr*rr,y=botAt(n.fr*rr),L=n.loc==='bot'?nl*.8:nl;o+=nzl(x,y,0,1,w,L);bot.push({n,x,fy:y+L+Math.max(3.5,w*.16)})}
+  else if(n.loc==='side'){const y=Y(n.el);o+=nzl(cx-ro,y,-1,0,w,nl);n.y=y;n.fx=cx-ro-nl-Math.max(3.5,w*.16)}});
+ // shell: wall, fill, liquid
+ o+=`<path d="${vp(ro,ho)}" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><path d="${vp(rr,hh)}" fill="url(#sg)" stroke="var(--ink)" stroke-width=".7" stroke-opacity=".55"/>`;
+ o+=`<rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.NLL)}" width="${2*rr}" height="${yB+hh-Y(r.L.NLL)}" fill="var(--liq)"/><rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.LAH)}" width="${2*rr}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
+ if(r.ext&&r.ext.ring)r.ext.pos.forEach(e=>{const y=Y(e),hp=Math.max(r.ext.ring.h*sc,3),bp=Math.max(r.ext.ring.b*sc,2);o+=`<line x1="${cx-rr}" y1="${y}" x2="${cx+rr}" y2="${y}" stroke="var(--ink)" stroke-width=".6" opacity=".35"/>`;[-1,1].forEach(d=>{o+=`<rect x="${d<0?cx-ro-hp:cx+ro}" y="${y-bp/2}" width="${hp}" height="${bp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`})});
+ // internals
+ if(it.dip){const x=cx+it.dip.x*rr;o+=`<line x1="${x}" y1="${yT-hh*Math.sqrt(Math.max(0,1-it.dip.x**2))}" x2="${x}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="3"/><line x1="${x-rr*.3}" y1="${Y(it.dip.el)}" x2="${x+rr*.3}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="4" stroke-dasharray="2 5"/>`}
+ if(it.weir){const x=cx+it.weir.x*rr;o+=`<line x1="${x}" y1="${yB+hh*Math.sqrt(Math.max(0,1-it.weir.x**2))}" x2="${x}" y2="${Y(it.weir.el)}" stroke="var(--mute)" stroke-width="4"/>`+(nar?'':txt(x-6,Y(it.weir.el)-4,'overflow weir',{a:'end',fs:10.5,c:'var(--mute)',h:1}))}
  if(it.coil){const k=it.coil,hw=Math.min(k.dh/2*sc,rr-4),n=Math.max(2,Math.min(16,Math.round(k.turns))),y0=Y(k.bot),y1=Y(k.top);let pts=[];for(let q=0;q<=n;q++){const y=y0+(y1-y0)*q/n;pts.push(`${q%2?cx+hw:cx-hw},${y}`)}o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--warn)" stroke-width="1.6"/>`}
- r.nz.forEach(z=>{const p=z.pos&&z.pos.v;if(!p)return;const[loc,fr,lab]=p,x=cx+fr*rr,w=nzW(z);
-  if(loc==='top')o+=vStub(x,topAt(fr*rr),w,-1,z.t,Math.abs(fr)<.3?lab:'');
-  else if(loc==='bot'){const b=yBot(fr*rr);o+=`<line x1="${x}" y1="${b}" x2="${x}" y2="${b+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x+(fr<0?-6:6),b+12,`${z.t} ${lab}`,{a:fr<0?'end':'start',fs:10,c:'var(--mute)'}))}
-  else if(loc==='out'){const b=yBot(fr*rr),yV=b+nl+30;o+=vStub(x,b,w,1,'',null)+`<line x1="${x}" y1="${b+nl}" x2="${x}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-7},${yV-8} L${x+7},${yV-8} L${x-7},${yV+8} L${x+7},${yV+8}Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"/>`+txt(x+14,b+nl+12,z.t,{fs:11,w:600})+(nar?'':txt(x+14,yV+4,lab,{fs:11,c:'var(--mute)'}))}
-  else if(loc==='side'){const y=Y(z.el);o+=`<rect x="${cx-rr-nl}" y="${y-w/2}" width="${nl}" height="${w}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${cx-rr-nl}" y1="${y-w/2-3}" x2="${cx-rr-nl}" y2="${y+w/2+3}" stroke="var(--ink)" stroke-width="3"/>`+txt(cx-rr-nl-6,y-4,z.t,{a:'end',fs:11,w:600})+(nar?'':txt(cx-rr-nl-6,y+10,`${lab} · EL ${fm(z.el,1)}"`,{a:'end',fs:10,c:'var(--mute)'}))}})
- }else{
- o+=vStub(cx,yT-hh,nzW(N('N2')),-1,'N2',`NPS ${nps(N('N2').p[0])} to comp.`);
- o+=vStub(cx-rr*.55,topAt(rr*.55),nzW(N('N4')),-1,'N4','');
- o+=vStub(cx+rr*.55,topAt(rr*.55),nzW(N('N5')),-1,'N5','');
- const n1=N('N1'),w1=nzW(n1),y1=Y(r.zIn);o+=`<rect x="${cx-rr-nl}" y="${y1-w1/2}" width="${nl}" height="${w1}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${cx-rr-nl}" y1="${y1-w1/2-3}" x2="${cx-rr-nl}" y2="${y1+w1/2+3}" stroke="var(--ink)" stroke-width="3"/>`;
- o+=txt(cx-rr-nl-6,y1-4,'N1',{a:'end',fs:11,w:600});if(!nar)o+=txt(cx-rr-nl-6,y1+10,`wet return · EL ${fm(r.zIn,1)}"`,{a:'end',fs:10,c:'var(--mute)'});
- // inlet baffle
- o+=`<path d="M${cx-rr+4},${y1-w1/2-4} q${rr*.35},0 ${rr*.35},${w1+14}" fill="none" stroke="var(--mute)" stroke-width="1.4"/>`;
- // bottom: N3 to pump, N8
- const n3=N('N3'),yP=Y(-S.pd);o+=vStub(cx,yB+hh,nzW(n3),1,'',null);o+=`<line x1="${cx}" y1="${yB+hh+nl}" x2="${cx}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${yP}" r="11" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${cx-6},${yP+4} L${cx},${yP-7} L${cx+6},${yP+4}" fill="none" stroke="var(--ink)"/>`;
- o+=txt(cx+16,yB+hh+nl+12,'N3',{fs:11,w:600});if(!nar)o+=txt(cx+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)'});
- const x8=cx-rr*.6;o+=`<line x1="${x8}" y1="${yB+hh*.8}" x2="${x8}" y2="${yB+hh*.8+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8-6,yB+hh*.8+12,'N8 oil',{a:'end',fs:10,c:'var(--mute)'}));
- }
- // dimensions
- const dx=cx-rr-(nar?24:nl+132);o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${dx}" y1="${yT}" x2="${dx}" y2="${yB}"/><line x1="${dx-4}" y1="${yT}" x2="${dx+4}" y2="${yT}"/><line x1="${dx-4}" y1="${yB}" x2="${dx+4}" y2="${yB}"/></g>`;
- o+=txt(dx-6,(yT+yB)/2,`${TT}" T/T`,{a:'middle',r:1,fs:12,w:600});
- const yd=r.typ!=='lpr'?(yT+Y(r.L.LAHH))/2:(yT+Y(r.zIn))/2;o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${cx-rr+4}" y1="${yd}" x2="${cx+rr-4}" y2="${yd}"/></g>`+txt(cx,yd-6,`Ø ${D}" ID`,{a:'middle',fs:13,w:600});
- if(!nar&&rr>95&&isFinite(r.vAct))o+=txt(cx,yd+16,`vapor ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAllow,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)'});
- if(Y(r.L.LALL)-Y(r.L.NLL)>22&&rr>50)o+=txt(cx,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`${NM()} · ${fm(r.Tliq??S.Te)} °F`,{a:'middle',fs:nar?10:12,c:'var(--ink)'});
+ if(lpr){const y1=Y(r.zIn),w1=nzW(N('N1'));o+=`<path d="M${cx-rr+4},${y1-w1/2-4} q${rr*.35},0 ${rr*.35},${w1+14}" fill="none" stroke="var(--mute)" stroke-width="1.4"/>`}
+ // centre line and tangent lines
+ const clTop=Math.min(...top.map(t=>t.fy),yT-ho)-6,clBot=Math.max(...bot.map(b=>b.fy),yB+ho)+(pdep?0:10);
+ o+=`<line x1="${cx}" y1="${clTop}" x2="${cx}" y2="${clBot}" stroke="var(--mute)" stroke-dasharray="12 3 2 3" stroke-width=".8"/>`;
+ const tlx=nar?4:10;
+ [[yT,nar?'TTL':'TOP TANGENT LINE'],[yB,nar?'BTL · EL 0':'BOTTOM TANGENT LINE · EL 0']].forEach(([y,t])=>{o+=`<line x1="${tlx}" y1="${y}" x2="${cx+ro+12}" y2="${y}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="6 4"/>`+txt(tlx,y-5,t,{fs:nar?9.5:10.5,c:'var(--mute)',w:650,h:1})});
+ // levels, bridle and their labels
+ const bx=cx+ro+(nar?16:26),bt=Math.min(r.L.LAHH+10,TT);
+ o+=`<line x1="${cx+ro}" y1="${Y(bt)}" x2="${bx}" y2="${Y(bt)}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx+ro}" y1="${Y(6)}" x2="${bx}" y2="${Y(6)}" stroke="var(--ink)" stroke-width="2"/><rect x="${bx-3}" y="${Y(bt)}" width="6" height="${Y(6)-Y(bt)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
+ const LL=levelList(r).map(([t,e,c])=>({t:nar?t:`${t} · ${fm(e,1)}"`,y:Y(e),c,w:600,lv:1}));
+ if(!nar)LL.push({t:'N6',y:Y(bt),c:'var(--mute)',w:600},{t:'N7',y:Y(6),c:'var(--mute)',w:600});
+ LL.forEach(L=>{if(L.lv)o+=`<line x1="${cx-rr}" y1="${L.y}" x2="${bx+8}" y2="${L.y}" stroke="${L.c}" stroke-width="1.2" stroke-dasharray="${L.t.startsWith('NLL')?'':'5 3'}"/>`});
+ spread(LL.map(L=>Object.assign(L,{c:L.y,w:15})),1,yT-hh,yB+hh+30);
+ LL.forEach(L=>{o+=lead(bx+(L.lv?8:3),L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.c,fs:nar?10.5:12,w:650,h:1})});
+ // top nozzle labels: one row, spread apart, leaders down to the flanges
+ if(top.length){const two=!nar&&top.some(t=>t.n.lab),fl=Math.min(...top.map(t=>t.fy)),row=fl-(two?30:16);
+  const its=top.map(t=>({c:t.x,w:Math.max(TW(t.n.z.t,12.5),two&&t.n.lab?TW(t.n.lab,10.5):0)}));spread(its,10,8,W-8);
+  top.forEach((t,i)=>{const lx=its[i].x;o+=lead(lx,row+(two&&t.n.lab?17:5),t.x,t.fy-2)+txt(lx,row,t.n.z.t,{a:'middle',fs:12.5,w:700,h:1})+(two&&t.n.lab?txt(lx,row+12,t.n.lab,{a:'middle',fs:10.5,c:'var(--mute)',h:1}):'')})}
+ // side nozzles on the left: tag + elevation, spread vertically
+ if(sides.length){const its=sides.map(n=>({c:n.y,w:nar?14:30}));spread(its,2,yT-hh,yB+hh);
+  sides.forEach((n,i)=>{const ly=its[i].x,lx=n.fx-12;o+=lead(n.fx-2,n.y,lx+3,ly-4)+txt(lx,ly-1,nar?n.z.t:sideTxt(n),{a:'end',fs:12,w:700,h:1})+(nar||!n.lab?'':txt(lx,ly+12,n.lab,{a:'end',fs:10.5,c:'var(--mute)',h:1}))})}
+ // bottom nozzles: tags in a row below the flanges; outlets carry a pipe to a valve or the pump
+ if(bot.length){const row=Math.max(...bot.map(b=>b.fy))+15;
+  bot.forEach(b=>{if(b.n.loc!=='out')return;const x=b.x;if(b.n.pump){const yP=Y(-pdep);o+=`<line x1="${x}" y1="${b.fy}" x2="${x}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/>`+pumpSym(x,yP)+(nar?'':txt(x+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11.5,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)',h:1})+txt(x+16,yP+18,`EL −${fm(pdep,0)}"`,{fs:10.5,c:'var(--mute)',h:1}))}
+   else{const yV=b.fy+34;o+=`<line x1="${x}" y1="${b.fy}" x2="${x}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/>`+valveSym(x,yV)+(nar||!b.n.lab?'':txt(x+14,yV+4,b.n.lab,{fs:11,c:'var(--mute)',h:1}))}});
+  const its=bot.map(b=>{const w=Math.max(TW(b.n.z.t,12),!nar&&b.n.loc==='bot'&&b.n.lab?TW(b.n.lab,10.5):0);return{c:b.n.loc==='out'?b.x+w/2+9:b.x,w}});spread(its,10,8,W-8);
+  bot.forEach((b,i)=>{const lx=its[i].x;o+=(b.n.loc==='out'?'':lead(lx,row-12,b.x,b.fy+2))+txt(lx,row,b.n.z.t,{a:'middle',fs:12,w:700,h:1})+(!nar&&b.n.loc==='bot'&&b.n.lab?txt(lx,row+12,b.n.lab,{a:'middle',fs:10.5,c:'var(--mute)',h:1}):'')})}
+ // dimensions on the left: head depth, tangent to tangent, head depth; then support height
+ const dA=cx-ro-(sides.length?nl+sideW+22:20),dB=dA-30,aT=yT-hh,aB=yB+hh;
+ o+=dimV(dA,yT,yB,`${TT}" T/T`,{fs:12});
+ if(!nar){o+=extL(cx-ro-4,aT,dA-4,aT)+extL(cx-ro-4,aB,dA-4,aB)+dimV(dA,aT,yT,`${fm(hd,1)}"`,{fs:10.5,side:'r'})+dimV(dA,yB,aB,`${fm(hd,1)}"`,{fs:10.5,side:'r'});
+  if(Hs){o+=extL(cx-ro-(supT==='legs'?8:12),yG,dB-4,yG)+dimV(dB,yB,yG,`${Hs}" to BTL`,{fs:10.5})}}
+ // diameter, vapor and liquid notes
+ const yd=lpr?(yT+Y(r.zIn))/2:(yT+Y(r.L.LAHH))/2;
+ o+=dimH(yd,cx-rr+1,cx+rr-1,`Ø ${D}" ID`,{fs:nar?11:12.5});
+ if(!nar&&rr>95&&isFinite(r.vAct))o+=txt(cx,yd+24,`vapor ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAllow,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)',h:1});
+ if(Y(r.L.LALL)-Y(r.L.NLL)>22&&rr>50)o+=txt(cx,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`${NM()} · ${fm(r.Tliq??S.Te)} °F`,{a:'middle',fs:nar?10.5:12,h:1});
+ o+=notesSvg(H,nar,'Elevations are above the bottom tangent line (EL 0) unless noted');
  svg.innerHTML=o}
 
 function drawElH(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560;
- const Lm=nar?34:80,Rm=nar?74:170,D=r.D,TT=r.TT,hd=D/4,sad=18,totV=16+D+Math.max(r.pd??S.pd,sad)+34;
- const sc=Math.min((W-Lm-Rm)/(TT+2*hd+8),(H-40)/totV),tw=(TT+2*hd)*sc,x0=Lm+((W-Lm-Rm)-tw)/2+hd*sc,x1=x0+TT*sc,yT=26+16*sc,yB=yT+D*sc,yc=(yT+yB)/2,ry=D/2*sc,rx=hd*sc,Y=e=>yB-e*sc,X=f=>x0+f*TT*sc;
- const vp=`M${x0},${yT} L${x1},${yT} A${rx},${ry} 0 0 1 ${x1},${yB} L${x0},${yB} A${rx},${ry} 0 0 1 ${x0},${yT} Z`;
- let o=`<defs><clipPath id="cph"><path d="${vp}"/></clipPath><linearGradient id="sgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".45" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
+ const D=r.D,TT=r.TT,hd=D/4,lpr=r.typ==='lpr',it=r.intern||{},N=t=>r.nz.find(z=>z.t===t),sad=18,pdep=lpr?(r.pd??S.pd):0;
+ const NZ=[];
+ if(lpr)NZ.push({z:N('N1'),loc:'top',fr:.1,lab:'wet return'},{z:N('N2'),loc:'top',fr:.9,lab:'to comp.'},{z:N('N4'),loc:'top',fr:.38,lab:''},{z:N('N5'),loc:'top',fr:.6,lab:''},{z:N('N3'),loc:'out',fr:.7,pump:1},{z:N('N8')||{t:'N8',p:[1,1.315]},loc:'bot',fr:.35,lab:'oil'});
+ else r.nz.forEach(z=>{const p=z.pos&&z.pos.h;if(p)NZ.push({z,loc:p[0],fr:p[1],lab:p[2]})});
+ const Lm=nar?46:74,Rm=nar?84:150,topPx=(nar?40:58)+18,dimsPx=nar?34:66,botPx=dimsPx+(nar?6:40);
+ const belowIn=Math.max(sad,pdep?pdep+6:0),outPx=NZ.some(n=>n.loc==='out'&&!n.pump)?64:24;
+ const sc=Math.min((W-Lm-Rm)/(TT+2*hd+4),(H-topPx-botPx-outPx*(pdep?0:1))/(D+(pdep?belowIn:sad)));
+ const tot=(TT+2*hd)*sc,x0=Lm+((W-Lm-Rm)-tot)/2+hd*sc,x1=x0+TT*sc,yT=topPx,yB=yT+D*sc,yc=(yT+yB)/2,ry=D/2*sc,rx=hd*sc,Y=e=>yB-e*sc,X=f=>x0+f*TT*sc;
+ const tw=Math.max((r.tSn||.375)*sc,2.2),nl=Math.min(Math.max(7*sc,15),24),nzW=z=>Math.max(z.p[1]*sc,6);
+ const vp=(a,b,t)=>`M${x0},${yT-t} L${x1},${yT-t} A${a},${b} 0 0 1 ${x1},${yB+t} L${x0},${yB+t} A${a},${b} 0 0 1 ${x0},${yT-t} Z`;
+ let o=`<defs>${EDEFS}<clipPath id="cph"><path d="${vp(rx,ry,0)}"/></clipPath><linearGradient id="sgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--steel)"/><stop offset=".45" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--steel)"/></linearGradient></defs>`;
  // saddles
- [.2,.8].forEach(f=>{const x=X(f),w=.32*D*sc,ys=yB+sad*sc;o+=`<path d="M${x-w},${yB-ry*.25} L${x+w},${yB-ry*.25} L${x+w*.75},${ys} L${x-w*.75},${ys}Z" fill="var(--panel2)" stroke="var(--mute)"/><line x1="${x-w}" y1="${ys}" x2="${x+w}" y2="${ys}" stroke="var(--ink)" stroke-width="2"/>`});
- o+=`<path d="${vp}" fill="url(#sgh)"/><rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.NLL)}" width="${x1-x0+2*rx}" height="${yB-Y(r.L.NLL)}" fill="var(--liq)"/><rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.LAH)}" width="${x1-x0+2*rx}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
- o+=`<line x1="${x0-rx-10}" y1="${yc}" x2="${x1+rx+10}" y2="${yc}" stroke="var(--mute)" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
- if(r.ext&&r.ext.ring)r.ext.pos.forEach(e=>{const x=x0+e*sc,hp=Math.max(r.ext.ring.h*sc,3),bp=Math.max(r.ext.ring.b*sc,2);o+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${yB}" stroke="var(--ink)" stroke-width=".6" opacity=".35"/>`;o+=`<rect x="${x-bp/2}" y="${yT-hp}" width="${bp}" height="${hp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/><rect x="${x-bp/2}" y="${yB}" width="${bp}" height="${hp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`});
- [x0,x1].forEach(x=>{o+=`<line x1="${x}" y1="${yT-8}" x2="${x}" y2="${yB+8}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="4 3"/>`});
- // bridle on outlet head
- const hx=y=>x1+rx*Math.sqrt(Math.max(0,1-((y-yc)/ry)**2)),bx=x1+rx+(nar?14:24),n6=r.nz.find(z=>z.t==='N6').el,n7=r.nz.find(z=>z.t==='N7').el;
+ const ys=yB+sad*sc,sx=[X(.2),X(.8)];
+ sx.forEach(x=>{const w=.32*D*sc;o+=`<path d="M${x-w},${yB-ry*.25} L${x+w},${yB-ry*.25} L${x+w*.75},${ys} L${x-w*.75},${ys}Z" fill="var(--panel2)" stroke="var(--mute)"/><rect x="${x-w}" y="${ys-3}" width="${2*w}" height="3" fill="var(--ink)"/>`});
+ // nozzles behind the shell
+ const top=[],bot=[];
+ NZ.forEach(n=>{const z=n.z,w=nzW(z),x=X(n.fr);
+  if(n.loc==='top'){o+=nzl(x,yT-tw,0,-1,w,nl);top.push({n,x,fy:yT-tw-nl-Math.max(3.5,w*.16)})}
+  else if(n.loc==='bot'||n.loc==='out'){const L=n.loc==='bot'?nl*.8:nl;o+=nzl(x,yB+tw,0,1,w,L);bot.push({n,x,fy:yB+tw+L+Math.max(3.5,w*.16)})}});
+ o+=`<path d="${vp(rx+tw,ry+tw,tw)}" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><path d="${vp(rx,ry,0)}" fill="url(#sgh)" stroke="var(--ink)" stroke-width=".7" stroke-opacity=".55"/>`;
+ o+=`<rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.NLL)}" width="${x1-x0+2*rx}" height="${yB-Y(r.L.NLL)}" fill="var(--liq)"/><rect clip-path="url(#cph)" x="${x0-rx}" y="${Y(r.L.LAH)}" width="${x1-x0+2*rx}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
+ if(r.ext&&r.ext.ring)r.ext.pos.forEach(e=>{const x=x0+e*sc,hp=Math.max(r.ext.ring.h*sc,3),bp=Math.max(r.ext.ring.b*sc,2);o+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${yB}" stroke="var(--ink)" stroke-width=".6" opacity=".35"/><rect x="${x-bp/2}" y="${yT-tw-hp}" width="${bp}" height="${hp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/><rect x="${x-bp/2}" y="${yB+tw}" width="${bp}" height="${hp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`});
+ if(it.dip){const x=X(it.dip.x);o+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="3"/>`}
+ if(it.weir){const x=X(it.weir.x);o+=`<line x1="${x}" y1="${yB}" x2="${x}" y2="${Y(it.weir.el)}" stroke="var(--mute)" stroke-width="4"/>`+(nar?'':txt(x-6,Y(it.weir.el)-4,'overflow weir',{a:'end',fs:10.5,c:'var(--mute)',h:1}))}
+ if(lpr){const xa=X(.1)+nzW(N('N1'));o+=`<line x1="${xa}" y1="${yT+4}" x2="${xa}" y2="${Math.min(Y(r.L.LAHH)-4,yT+ry*.7)}" stroke="var(--mute)" stroke-width="1.6"/>`}
+ // centre line, tangent lines, saddle centre lines
+ const yR1=Math.max(ys,pdep?Y(-pdep)+14:0,...bot.map(b=>b.fy+(b.n.loc==='out'&&!b.n.pump?50:18)))+22,yR2=yR1+30;
+ o+=`<line x1="${x0-rx-tw-12}" y1="${yc}" x2="${x1+rx+tw+12}" y2="${yc}" stroke="var(--mute)" stroke-dasharray="12 3 2 3" stroke-width=".8"/>`;
+ [x0,x1].forEach(x=>{o+=`<line x1="${x}" y1="${yT-tw-6}" x2="${x}" y2="${yR1+5}" stroke="var(--mute)" stroke-width=".7" stroke-dasharray="6 4"/>`+(nar?'':txt(x,yT-tw-10,'TL',{a:'middle',fs:10,c:'var(--mute)',w:650,h:1}))});
+ if(!nar)sx.forEach(x=>{o+=`<line x1="${x}" y1="${yB+tw+2}" x2="${x}" y2="${yR2+5}" stroke="var(--mute)" stroke-width=".6" stroke-dasharray="12 3 2 3"/>`});
+ // bridle and level labels
+ const hx=y=>x1+rx*Math.sqrt(Math.max(0,1-((y-yc)/ry)**2)),bx=x1+rx+tw+(nar?14:24),n6=(N('N6')||{el:r.L.LAHH+6}).el,n7=(N('N7')||{el:4}).el;
  [n6,n7].forEach(e=>{o+=`<line x1="${hx(Y(e))}" y1="${Y(e)}" x2="${bx}" y2="${Y(e)}" stroke="var(--ink)" stroke-width="2"/>`});
  o+=`<rect x="${bx-3}" y="${Y(n6)}" width="6" height="${Y(n7)-Y(n6)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
- const lv=[['LAHH',r.L.LAHH,'var(--bad)'],['LAH',r.L.LAH,'var(--warn)'],['NLL',r.L.NLL,'var(--acc)'],['LALL',r.L.LALL,'var(--bad)']];let last=-99;
- lv.forEach(([t,e,c])=>{const y=Y(e);o+=`<line clip-path="url(#cph)" x1="${x0-rx}" y1="${y}" x2="${x1+rx}" y2="${y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="${t==='NLL'?'':'5 3'}"/><line x1="${hx(y)}" y1="${y}" x2="${bx+8}" y2="${y}" stroke="${c}" stroke-width="1" stroke-dasharray="2 2"/>`;const ty=Math.max(y+4,last+14);last=ty;o+=txt(bx+12,ty,`${t}${nar?'':' · '+fm(e,1)+'"'}`,{c,fs:nar?10:12,w:600})});
- o+=`<path d="${vp}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
- // nozzles
- const N=t=>r.nz.find(z=>z.t===t),nzW=z=>Math.max(z.p[1]*sc,5),nl=Math.max(8*sc,12);
- const stub=(x,y,w,dir,t,lab)=>{const y2=y+dir*nl;return `<rect x="${x-w/2}" y="${Math.min(y,y2)}" width="${w}" height="${nl}" fill="var(--steel)" stroke="var(--ink)"/><line x1="${x-w/2-3}" y1="${y2}" x2="${x+w/2+3}" y2="${y2}" stroke="var(--ink)" stroke-width="3"/>`+(t?txt(x,dir<0?y2-6:y2+14,t,{a:'middle',fs:11,w:600}):'')+(lab&&!nar?txt(x,dir<0?y2-19:y2+27,lab,{a:'middle',fs:10,c:'var(--mute)'}):'')};
- if(r.typ!=='lpr'){const it=r.intern||{};
- if(it.dip){const x=X(it.dip.x);o+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="3"/>`}
- if(it.weir){const x=X(it.weir.x);o+=`<line x1="${x}" y1="${yB}" x2="${x}" y2="${Y(it.weir.el)}" stroke="var(--mute)" stroke-width="4"/>`+(nar?'':txt(x-6,Y(it.weir.el)-4,'overflow weir',{a:'end',fs:10,c:'var(--mute)'}))}
- r.nz.forEach(z=>{const p=z.pos&&z.pos.h;if(!p)return;const[loc,fr,lab]=p,x=X(fr),w=nzW(z);
-  if(loc==='top')o+=stub(x,yT,w,-1,z.t,lab);
-  else if(loc==='bot')o+=`<line x1="${x}" y1="${yB}" x2="${x}" y2="${yB+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x,yB+24,`${z.t} ${lab}`,{a:'middle',fs:10,c:'var(--mute)'}));
-  else if(loc==='out'){const yV=yB+nl+30;o+=stub(x,yB,w,1,'',null)+`<line x1="${x}" y1="${yB+nl}" x2="${x}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-7},${yV-8} L${x+7},${yV-8} L${x-7},${yV+8} L${x+7},${yV+8}Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4"/>`+txt(x-10,yB+nl+12,z.t,{a:'end',fs:11,w:600})+(nar?'':txt(x+12,yV+4,lab,{fs:11,c:'var(--mute)'}))}})
- }else{
- o+=stub(X(.1),yT,nzW(N('N1')),-1,'N1','wet return')+stub(X(.9),yT,nzW(N('N2')),-1,'N2','to comp.')+stub(X(.38),yT,nzW(N('N4')),-1,'N4','')+stub(X(.6),yT,nzW(N('N5')),-1,'N5','');
- o+=`<line x1="${X(.1)+nzW(N('N1'))}" y1="${yT+4}" x2="${X(.1)+nzW(N('N1'))}" y2="${Math.min(Y(r.L.LAHH)-4,yT+ry*.7)}" stroke="var(--mute)" stroke-width="1.6"/>`;
- const x3=X(.7),yP=Y(-S.pd);o+=stub(x3,yB,nzW(N('N3')),1,'',null)+`<line x1="${x3}" y1="${yB+nl}" x2="${x3}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x3}" cy="${yP}" r="11" fill="var(--panel2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${x3-6},${yP+4} L${x3},${yP-7} L${x3+6},${yP+4}" fill="none" stroke="var(--ink)"/>`;
- o+=txt(x3-10,yB+nl+12,'N3',{a:'end',fs:11,w:600})+(nar?'':txt(x3+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)'}));
- const x8=X(.35);o+=`<line x1="${x8}" y1="${yB}" x2="${x8}" y2="${yB+12}" stroke="var(--ink)" stroke-width="3"/>`+(nar?'':txt(x8,yB+24,'N8 oil',{a:'middle',fs:10,c:'var(--mute)'}));
- }
- // dims
- const yd=yB+sad*sc+18;o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${x0}" y1="${yd}" x2="${x1}" y2="${yd}"/><line x1="${x0}" y1="${yd-4}" x2="${x0}" y2="${yd+4}"/><line x1="${x1}" y1="${yd-4}" x2="${x1}" y2="${yd+4}"/></g>`+txt((x0+x1)/2,yd+16,`${TT}" T/T`,{a:'middle',fs:12,w:600});
- const dxl=x0-rx-(nar?12:22);o+=`<g stroke="var(--mute)" stroke-width=".8"><line x1="${dxl}" y1="${yT}" x2="${dxl}" y2="${yB}"/><line x1="${dxl-4}" y1="${yT}" x2="${dxl+4}" y2="${yT}"/><line x1="${dxl-4}" y1="${yB}" x2="${dxl+4}" y2="${yB}"/></g>`+txt(dxl-6,yc,`Ø ${D}" ID`,{a:'middle',r:1,fs:12,w:600});
- const yv=(yT+Y(r.L.LAHH))/2;if(!nar&&isFinite(r.vAct)&&Y(r.L.LAHH)-yT>30)o+=txt((x0+x1)/2,yv+4,`vapor → ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAllow,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)'});
- if(Y(r.L.LALL)-Y(r.L.NLL)>18)o+=txt((x0+x1)/2,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`${NM()} liquid · ${fm(r.Tliq??S.Te)} °F`,{a:'middle',fs:nar?10:12});
+ const LL=levelList(r).map(([t,e,c])=>({t:nar?t:`${t} · ${fm(e,1)}"`,y:Y(e),c}));
+ LL.forEach(L=>{o+=`<line clip-path="url(#cph)" x1="${x0-rx}" y1="${L.y}" x2="${x1+rx}" y2="${L.y}" stroke="${L.c}" stroke-width="1.2" stroke-dasharray="${L.t.startsWith('NLL')?'':'5 3'}"/><line x1="${hx(L.y)}" y1="${L.y}" x2="${bx+8}" y2="${L.y}" stroke="${L.c}" stroke-width="1" stroke-dasharray="2 2"/>`});
+ spread(LL.map(L=>Object.assign(L,{c:L.y,w:15})),1,yT-20,yB+40);
+ LL.forEach(L=>{o+=lead(bx+8,L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.c,fs:nar?10.5:12,w:650,h:1})});
+ // top labels
+ if(top.length){const two=!nar&&top.some(t=>t.n.lab),fl=Math.min(...top.map(t=>t.fy)),row=fl-(two?30:16);
+  const its=top.map(t=>({c:t.x,w:Math.max(TW(t.n.z.t,12.5),two&&t.n.lab?TW(t.n.lab,10.5):0)}));spread(its,10,8,W-8);
+  top.forEach((t,i)=>{const lx=its[i].x;o+=lead(lx,row+(two&&t.n.lab?17:5),t.x,t.fy-2)+txt(lx,row,t.n.z.t,{a:'middle',fs:12.5,w:700,h:1})+(two&&t.n.lab?txt(lx,row+12,t.n.lab,{a:'middle',fs:10.5,c:'var(--mute)',h:1}):'')})}
+ // bottom nozzles
+ if(bot.length){const row=Math.max(...bot.map(b=>b.fy))+15;
+  bot.forEach(b=>{if(b.n.loc!=='out')return;const x=b.x;if(b.n.pump){const yP=Y(-pdep);o+=`<line x1="${x}" y1="${b.fy}" x2="${x}" y2="${yP-11}" stroke="var(--ink)" stroke-width="2"/>`+pumpSym(x,yP)+(nar?'':txt(x+16,yP+4,`pump · NPSHa ${fm(r.npsha,1)} ft`,{fs:11.5,c:r.npsha<S.npshr?'var(--bad)':'var(--mute)',h:1}))}
+   else{const yV=b.fy+34;o+=`<line x1="${x}" y1="${b.fy}" x2="${x}" y2="${yV+12}" stroke="var(--ink)" stroke-width="2"/>`+valveSym(x,yV)+(nar||!b.n.lab?'':txt(x+14,yV+4,b.n.lab,{fs:11,c:'var(--mute)',h:1}))}});
+  const its=bot.map(b=>{const w=Math.max(TW(b.n.z.t,12),!nar&&b.n.loc==='bot'&&b.n.lab?TW(b.n.lab,10.5):0);return{c:b.n.loc==='out'?b.x-w/2-9:b.x,w}});spread(its,10,8,W-8);
+  bot.forEach((b,i)=>{const lx=its[i].x;o+=(b.n.loc==='out'?'':lead(lx,row-12,b.x,b.fy+2))+txt(lx,row,b.n.z.t,{a:'middle',fs:12,w:700,h:1})+(!nar&&b.n.loc==='bot'&&b.n.lab?txt(lx,row+12,b.n.lab,{a:'middle',fs:10.5,c:'var(--mute)',h:1}):'')})}
+ // dimensions: head | T/T | head, then saddle locations; diameter on the left
+ const aL=x0-rx,aR=x1+rx;
+ o+=dimH(yR1,x0,x1,`${TT}" T/T`,{fs:12});
+ if(!nar){o+=extL(aL,yc+6,aL,yR1+5)+extL(aR,yc+6,aR,yR1+5)+dimH(yR1,aL,x0,`${fm(hd,1)}"`,{fs:10.5})+dimH(yR1,x1,aR,`${fm(hd,1)}"`,{fs:10.5});
+  o+=extL(x0,yR1+5,x0,yR2+5)+dimH(yR2,x0,sx[0],`${fm(.2*TT,1)}"`,{fs:10.5})+dimH(yR2,sx[0],sx[1],`${fm(.6*TT,1)}" saddles`,{fs:10.5})}
+ const dxl=aL-tw-(nar?12:26);o+=extL(dxl-4,yT,x0,yT)+extL(dxl-4,yB,x0,yB)+dimV(dxl,yT,yB,`Ø ${D}" ID`,{fs:nar?11:12,side:'r'});
+ const yv=(yT+Y(r.L.LAHH))/2;if(!nar&&isFinite(r.vAct)&&Y(r.L.LAHH)-yT>30)o+=txt((x0+x1)/2,yv+4,`vapor → ${fm(r.vAct,2)} ft/s · allow ${fm(r.vAllow,2)}`,{a:'middle',fs:11,c:r.ratio>1?'var(--bad)':'var(--mute)',h:1});
+ if(Y(r.L.LALL)-Y(r.L.NLL)>18)o+=txt((x0+x1)/2,(Y(r.L.NLL)+Y(r.L.LALL))/2+4,`${NM()} liquid · ${fm(r.Tliq??S.Te)} °F`,{a:'middle',fs:nar?10.5:12,h:1});
+ o+=notesSvg(H,nar,'Levels are above the inside bottom of the shell unless noted');
  svg.innerHTML=o}
 function drawPfRec(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<560,c='var(--ink)';
  let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="${c}"/></marker></defs>`;
@@ -1212,7 +1279,22 @@ async function saveFile(fname,buf,mime){const bytes=new Uint8Array(buf);
  if(Capacitor.isNativePlatform()){const[{Filesystem,Directory},{Share}]=await Promise.all([import('@capacitor/filesystem'),import('@capacitor/share')]);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
   const w=await Filesystem.writeFile({path:fname,data:btoa(bin),directory:Directory.Cache});await Share.share({title:fname,url:w.uri,dialogTitle:'Save or send '+fname});return}
  const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(fname+' downloaded.')}
-function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3()}
+
+// zoom and pan for the 2D drawings: wheel or pinch to zoom, drag to pan, Fit to reset
+let ZV=null,ZW=0;
+function applyZoom(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(ZV&&ZW!==W)ZV=null;ZW=W;svg.setAttribute('viewBox',(ZV||[0,0,W,H]).join(' '));svg.style.touchAction=ZV?'none':'';svg.style.cursor=ZV?'grab':'';const f=$('#zFit');if(f)f.setAttribute('aria-pressed',String(!ZV))}
+function zoomAt(f,px,py){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;let[x,y,w,h]=ZV||[0,0,W,H];const nw=Math.min(W,Math.max(W/10,w/f)),k=nw/w,nh=h*k,ax=x+px/W*w,ay=y+py/H*h;
+ x=Math.max(0,Math.min(W-nw,ax-(ax-x)*k));y=Math.max(0,Math.min(H-nh,ay-(ay-y)*k));ZV=nw>=W-.5?null:[x,y,nw,nh];applyZoom()}
+{const pts=new Map();let last=null,pd=0;
+ const loc=e=>{const b=svg.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ svg.addEventListener('wheel',e=>{if(view==='3d')return;e.preventDefault();const[x,y]=loc(e);zoomAt(Math.exp(-e.deltaY*0.0016),x,y)},{passive:false});
+ svg.addEventListener('dblclick',e=>{const[x,y]=loc(e);if(ZV){ZV=null;applyZoom()}else zoomAt(2.5,x,y)});
+ svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,loc(e));if(pts.size===1)last=loc(e);if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}if(ZV||pts.size===2)svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,loc(e));const W=svg.clientWidth,H=svg.clientHeight;
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0)zoomAt(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;return}
+  if(!ZV||!last)return;const p=loc(e),[x,y,w,h]=ZV;ZV=[Math.max(0,Math.min(W-w,x-(p[0]-last[0])*w/W)),Math.max(0,Math.min(H-h,y-(p[1]-last[1])*h/H)),w,h];last=p;applyZoom()});
+ const up=e=>{pts.delete(e.pointerId);last=pts.size===1?[...pts.values()][0]:null;pd=0};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3();if(view!=='3d')applyZoom()}
 function chkCard(){const own=R.W.filter(w=>w.st===step);return step!=='report'&&own.length?`<div class="card"><h3>Check ${own.length} item${own.length>1?'s':''}</h3>${chkList(own)}</div>`:''}
 function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM())+' Vessel Lab · ')+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw();if(SI())siDom(document.querySelector('main'))}
 
@@ -1256,11 +1338,11 @@ $('#panel').addEventListener('change',e=>{if(e.target.id!=='i_co_logo'||!e.targe
  rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width,200/im.height),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);CO.logo=cv.toDataURL('image/png');saveCO();all(false);toast('Logo saved.')};im.src=rd.result};rd.readAsDataURL(f)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wl'))return;const n=t.dataset.n,k=t.dataset.k,v=parseFloat(t.value);S.nzL={...(S.nzL||{})};const u={...(S.nzL[n]||{})};if(isFinite(v))u[k]=v;else delete u[k];if(Object.keys(u).length)S.nzL[n]=u;else delete S.nzL[n];save();all(false)});
 $('#panel').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('i_'))return;const k=id.slice(2);const v=e.target.value;if(k==='co_logo')return;if(k.startsWith('co_')){CO[k.slice(3)]=v;saveCO();all(false);return}if(k==='ref'){S.ref=v;if(v==='co2'&&S.P<650){S.P=650;toast('Design pressure raised to 650 psig, a common CO₂ low-side rating; adjust as needed.')}save();lastR3=null;all(true);return}if(['Dsel','ori','ins','icMode','supType','prBreak',...['npMfr','npSerial','npNB','prClient','prContact','prProject','prSite','prNo','prBy','prTitle','prTerms','prFOB','co_name','co_addr','co_phone','co_email','co_web']].includes(k))S[k]=v;else{let n=parseFloat(v);if(!isFinite(n))return;const su=e.target.dataset&&e.target.dataset.si;if(su&&FIELD_SI[su])n=FIELD_SI[su][2](n);S[k]=n}save();all(false)});
-const setView=v=>{view=v;$('#vEl').setAttribute('aria-pressed',v==='el');$('#vPf').setAttribute('aria-pressed',v==='pf');$('#v3d').setAttribute('aria-pressed',v==='3d');$('#streams').hidden=v!=='pf';$('#svg').style.display=v==='3d'?'none':'';$('#c3').hidden=v!=='3d';$('#ov').hidden=v!=='3d'||!T3;if(v==='3d'&&!T3)init3().then(()=>{$('#ov').hidden=view!=='3d'||!T3});draw()};
+const setView=v=>{if(v!==view)ZV=null;view=v;$('#zb').hidden=v==='3d';$('#vEl').setAttribute('aria-pressed',v==='el');$('#vPf').setAttribute('aria-pressed',v==='pf');$('#v3d').setAttribute('aria-pressed',v==='3d');$('#streams').hidden=v!=='pf';$('#svg').style.display=v==='3d'?'none':'';$('#c3').hidden=v!=='3d';$('#ov').hidden=v!=='3d'||!T3;if(v==='3d'&&!T3)init3().then(()=>{$('#ov').hidden=view!=='3d'||!T3});draw()};
 $('#vEl').addEventListener('click',()=>setView('el'));$('#v3d').addEventListener('click',()=>setView('3d'));
 $('#bSl').addEventListener('click',e=>{slice=!slice;e.target.setAttribute('aria-pressed',slice);lastR3=null;draw()});
 $('#bSp').addEventListener('click',e=>{spin=!spin;e.target.setAttribute('aria-pressed',spin);if(T3)T3.ctl.autoRotate=spin});
-$('#bRs').addEventListener('click',()=>{if(T3)resetCam()});$('#vPf').addEventListener('click',()=>setView('pf'));
+$('#bRs').addEventListener('click',()=>{if(T3)resetCam()});$('#zFit').addEventListener('click',()=>{ZV=null;applyZoom()});$('#zIn').addEventListener('click',()=>zoomAt(1.6,svg.clientWidth/2,svg.clientHeight/2));$('#zOut').addEventListener('click',()=>zoomAt(1/1.6,svg.clientWidth/2,svg.clientHeight/2));$('#vPf').addEventListener('click',()=>setView('pf'));
 const ro=new ResizeObserver(draw);ro.observe(svg);
 all(true);
 // ================= Piping: ASME B31.5 ammonia line sizing =================
