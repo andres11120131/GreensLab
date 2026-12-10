@@ -57,7 +57,7 @@ Every push to `main` builds both apps in GitHub Actions (**Actions → Build app
 | `greens-lab-windows` | `Greens Lab_x.y.z_x64_en-US.msi` and `Greens Lab_x.y.z_x64-setup.exe` |
 | `greens-lab-android` | `greens-lab-debug.apk` |
 
-Pushing a tag such as `v0.1.0` also creates a GitHub Release with both files attached.
+When the version in `package.json` changes, CI creates the `vX.Y.Z` tag and a GitHub Release with both files attached, then deletes every older release and tag, so **Releases** always shows only the latest version.
 
 - **Windows:** the installers are not code-signed yet, so SmartScreen may warn. Choose *More info → Run anyway*.
 - **Android:** this is a debug-signed APK for sideloading. Allow installs from your browser or file manager when prompted. A release-signed APK or AAB for Google Play needs a keystore (see below).

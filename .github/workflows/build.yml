@@ -112,3 +112,20 @@ jobs:
           name: Green's Lab ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || needs.version.outputs.tag }}
           generate_release_notes: true
           files: out/**/*
+      - name: Keep only the latest release and tag
+        # Deletes every other GitHub release and every other v* tag, so the repository shows one release.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          KEEP: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || needs.version.outputs.tag }}
+        run: |
+          set -e
+          echo "Keeping $KEEP"
+          for t in $(gh release list --limit 1000 --json tagName --jq '.[].tagName'); do
+            if [ "$t" != "$KEEP" ]; then echo "Deleting release $t"; gh release delete "$t" --cleanup-tag --yes || true; fi
+          done
+          for t in $(gh api "repos/$GH_REPO/tags?per_page=100" --jq '.[].name'); do
+            if [ "$t" != "$KEEP" ]; then echo "Deleting tag $t"; gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$t" || true; fi
+          done
+          echo "Releases now:"; gh release list
+          echo "Tags now:"; gh api "repos/$GH_REPO/tags" --jq '.[].name'
