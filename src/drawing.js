@@ -90,6 +90,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
   const ex=S(0.9)+projMax+Ro+S(1.2),ey=S(1.6)-zg+projMax*0;const pj=view([1,0,0],[0,0,1],[ex,ey],'el');const X=x=>ex+x,Y=z=>ey+z;
   ln('CENTER',[X(0),Y(zg-S(.3))],[X(0),Y(TT+hb+projMax+S(.3))],'CENTER');
   [0,TT].forEach(z=>{ln('CENTER',[X(-Ro-S(.25)),Y(z)],[X(Ro+S(.25)),Y(z)],'CENTER');tx('TEXT',[X(Ro+S(.3)),Y(z)],TH,z?'T.L.':'B.T.L.','l','m')});
+  if(G.sf>0)[G.sf,TT-G.sf].forEach((z,i)=>{ln('NOZZLES',[X(-Ro),Y(z)],[X(Ro),Y(z)]);tx('TEXT',[X(-Ro-S(.12)),Y(z)+(i?-S(.04):S(.04))],TH*0.8,`${+G.sf.toFixed(2)}" S.F. / SEAM`,'r',i?'t':'b')});
   ln('OUTLINE',[X(-Ro-S(1.2)),Y(zg)],[X(Ro+S(1.2)),Y(zg)]);tx('TEXT',[X(Ro+S(.3)),Y(zg)+S(.06)],TH,'GRADE','l','b');
   (G.levels||[]).forEach((L,i)=>{ln('LEVELS',[X(-Ri),Y(L.el)],[X(Ri*0.35),Y(L.el)],'HIDDEN');tx('LEVELS',[X(-Ri+S(.06)+(i%2)*Ri*0.6),Y(L.el)+S(.03)],S(.075),`${L.k} ${L.el.toFixed(1)}`,'l','b',Ri*0.6)});
   G.nz.forEach(n=>{const f=n.face,d=n.d,c=pj(add(f,mul(d,S(.32))));const cc=[c[0]+(Math.abs(d[2])>0.5?S(.25)*(n.pl.fx<0?-1:1):0),c[1]];balloon(cc,n.t)});
@@ -116,6 +117,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
   const ex=S(2.0)+hb+projMax,ey=S(SH-1.6)-(Ro+projMax+S(.8));const pj=view([1,0,0],[0,0,1],[ex,ey],'el');const X=x=>ex+x,Y=z=>ey+z;
   ln('CENTER',[X(-hb-projMax-S(.3)),Y(0)],[X(TT+hb+projMax+S(.3)),Y(0)],'CENTER');
   [0,TT].forEach(x=>{ln('CENTER',[X(x),Y(-Ro-S(.25))],[X(x),Y(Ro+S(.25))],'CENTER');tx('TEXT',[X(x),Y(Ro+S(.3))],TH,'T.L.','c','b')});
+  if(G.sf>0)[G.sf,TT-G.sf].forEach((x,i)=>{ln('NOZZLES',[X(x),Y(-Ro)],[X(x),Y(Ro)]);tx('TEXT',[X(x)+(i?-S(.05):S(.05)),Y(Ro-S(.12))],TH*0.8,`${+G.sf.toFixed(2)}" S.F.`,i?'r':'l','t')});
   ln('OUTLINE',[X(-hb-S(.5)),Y(zg)],[X(TT+hb+S(.5)),Y(zg)]);tx('TEXT',[X(TT+hb+S(.55)),Y(zg)],TH,'GRADE','l','m');
   (G.levels||[]).forEach((L,i)=>{const z=-Ri+L.el;ln('LEVELS',[X(TT*0.04),Y(z)],[X(TT*0.6),Y(z)],'HIDDEN');tx('LEVELS',[X(TT*(0.05+0.11*i)),Y(z)+S(.03)],S(.075),`${L.k} ${L.el.toFixed(1)}`,'l','b',TT*0.1)});
   G.nz.forEach(n=>{const f=n.face,d=n.d,c=pj(add(f,mul(d,S(.32))));balloon(c,n.t)});

@@ -25,3 +25,6 @@ All requested work (calculation report, units) is complete as of v0.6.0. The ite
 ## v0.7.0 (done)
 - Elevation view redrawn: wall thickness, flanged nozzles, labels spread with leaders, tangent lines, head-depth / T/T / support dimension chains with arrows, saddle location dims, notes; zoom and pan (wheel, pinch, drag, Fit / − / +).
 - Green's Lab logo in the GA title block.
+
+## v0.7.1 (done)
+- Head straight flange as an input (Mechanical, default 2"): weights (shell = T/T − 2·SF), BOM, GA design data, seams in the app elevation and GA, CAD heads include the SF skirt; UG-32 thickness note.
