@@ -10,7 +10,7 @@ const norm=a=>{const l=Math.hypot(...a)||1;return mul(a,1/l)};
 const P=(p,r,z,ang=0)=>{const c=Math.cos(ang),s=Math.sin(ang),T=cross(p.A,p.R);return add(add(p.O,mul(p.A,z)),add(mul(p.R,r*c),mul(T,r*s)))};
 const onAx=v=>Math.abs(v[0])<1e-9;
 // sample the profile as a polyline (for STL and DXF)
-function profPts(p,n=24){const out=[];const pr=p.prof;for(let i=0;i<pr.length;i++){const[a0,z0,sg]=pr[i],[a1,z1]=pr[(i+1)%pr.length];
+export function profPts(p,n=24){const out=[];const pr=p.prof;for(let i=0;i<pr.length;i++){const[a0,z0,sg]=pr[i],[a1,z1]=pr[(i+1)%pr.length];
  if(sg&&sg.a){const t0=Math.atan2((z0-sg.zc)/sg.b,a0/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,a1/sg.a);for(let k=0;k<n;k++){const t=t0+(t1-t0)*k/n;out.push([sg.a*Math.cos(t),sg.zc+sg.b*Math.sin(t)])}}
  else out.push([a0,z0])}return out}
 
