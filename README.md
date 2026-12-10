@@ -1,5 +1,7 @@
 # Green's Lab
 
+![Green's Lab](src/assets/logo-green.png)
+
 NH₃ vessel design for industrial refrigeration, named for George Green, the Nottingham miller-mathematician.
 
 Green's Lab sizes seven ammonia vessel types:

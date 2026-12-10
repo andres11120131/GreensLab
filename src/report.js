@@ -1,7 +1,7 @@
 // Calculation report renderer (jsPDF): cover, status, contents, chapters with numbered equations, appendices.
 // The model is built in main.js (reportModel); this file only lays it out.
-const INK=[19,32,31],MUTE=[96,112,110],TEAL=[11,116,128],LINE=[211,221,219],SOFT=[243,247,246],AMBER=[176,110,0],RED=[178,34,34],GREEN=[21,128,61];
-const sanBase=s=>String(s).replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
+const INK=[19,32,31],MUTE=[96,112,110],TEAL=[13,74,42],LINE=[211,221,219],SOFT=[243,247,246],AMBER=[176,110,0],RED=[178,34,34],GREEN=[21,128,61];
+const sanBase=s=>String(s).replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
 const sanRaw=s=>sanBase(String(s??''));const san=s=>sanBase(String(CONV?CONV.toSI(s??''):s??''));
 const SYM={'α':'a','β':'b','γ':'g','δ':'d','Δ':'D','ε':'e','η':'h','θ':'q','λ':'l','μ':'m','ν':'n','π':'p','ρ':'r','σ':'s','τ':'t','φ':'f','ω':'w','√':'\xd6','≤':'\xa3','≥':'\xb3','∞':'\xa5','≈':'\xbb','→':'\xae'};
 let CONV=null;
@@ -44,8 +44,9 @@ export async function renderReport(M,jsPDF,autoTable){CONV=M.si?(await import('.
   else if(b.t==='ga'){doc.addPage('letter','landscape');b.draw(doc);y=BOT+1}};
  // ---------- cover ----------
  const C=M.company||{};let hx=X0;
+ if(!C.logo&&!C.name&&M.brandLogo){try{doc.addImage(M.brandLogo,'PNG',X0,38,34*1336/462,34);hx=-1}catch(e){}}
  if(C.logo){try{const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=C.logo});if(im.width){const h=34,w=Math.min(150,h*im.width/im.height);doc.addImage(C.logo,C.logo.startsWith('data:image/png')?'PNG':'JPEG',X0,40,w,h);hx=X0+w+12}}catch(e){}}
- font('bold',12,INK);doc.text(san(C.name||"Green's Lab"),hx,54);font('normal',8.5,MUTE);if(C.addr)doc.text(san(C.addr),hx,66);
+ if(hx>=0){font('bold',12,INK);doc.text(san(C.name||"Green's Lab"),hx,54)}font('normal',8.5,MUTE);if(C.addr&&hx>=0)doc.text(san(C.addr),hx,66);
  font('normal',9,MUTE);doc.text(san('Pressure vessel calculation report'),X0,104);
  font('bold',24,INK);doc.text(san(M.design),X0,130);
  font('normal',9,MUTE);let mx=X0;const meta=san(`${M.units} \xb7 ${M.date} \xb7 `);doc.text(meta,mx,150);mx+=doc.getTextWidth(meta)+2;
@@ -58,7 +59,8 @@ export async function renderReport(M,jsPDF,autoTable){CONV=M.si?(await import('.
  for(const g of M.cover.summary){font('bold',10.5,INK);doc.text(san(g.title),sx,sy+10);sy+=16;
   autoTable(doc,{startY:sy,margin:{left:sx,right:PW-sx-sw},theme:'plain',body:g.rows.map(r=>r.map(san)),styles:{fontSize:8,cellPadding:{top:3,bottom:3,left:3,right:3},textColor:INK,lineColor:LINE,lineWidth:{bottom:.4}},
    columnStyles:{0:{fontStyle:'bold',cellWidth:sw*0.34},1:{cellWidth:sw*0.52},2:{cellWidth:sw*0.14,halign:'right',textColor:TEAL,fontSize:7.2}},didDrawPage:()=>{}});sy=doc.lastAutoTable.finalY+12}
- // traceability box at the bottom of the cover
+ // maker mark and traceability at the bottom of the cover
+ if(M.brandLogo){try{const h=26,w=h*1336/462;font('normal',7.5,MUTE);doc.text('Prepared with',X0+CWD-w-6,BOT-12,{align:'right'});doc.addImage(M.brandLogo,'PNG',X0+CWD-w,BOT-28,w,h)}catch(e){}}
  font('normal',7.5,MUTE);doc.text(san(`Build ${M.version}   \xb7   Input digest ${M.digest}   \xb7   Generated ${M.generated}`),X0,BOT+2);
  // ---------- status, how to read, contents ----------
  newPage();H1('Run status');

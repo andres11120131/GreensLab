@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Green's Lab</title>
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="/icon.png"><meta name="theme-color" content="#0d4a2a">
 <style>
 /* VOICE: plant engineer's workbench — precise, calm, numbers first.
    IDEA: a vessel datasheet + GA drawing that redraws itself as you type.
    PICTURE: live elevation of the recirculator with levels, nozzles and pump.
    COLOUR/TYPE: frost cyan on charcoal (cold side of the plant), mill green for the brand, amber/coral for checks; Barlow Semi Condensed + Inter.
    LAYOUT: brand bar, step rail, inputs left, drawing right, KPI strip under the drawing. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#0d1315);--panel:light-dark(#ffffff,#141c1f);--panel2:light-dark(#eaf0ef,#1a2428);--ink:light-dark(#13201f,#e4eeec);--mute:light-dark(#566866,#8ea29f);--line:light-dark(#d3dddb,#25343a);--acc:light-dark(#0b7480,#6fd0dc);--mill:light-dark(#1f5f4a,#62b897);--warn:light-dark(#a35f00,#f2b544);--bad:light-dark(#c2381f,#ff6f59);--liq:light-dark(#c6e8ee,#1b4750);--steel:light-dark(#edf2f2,#223035);--hd:'Barlow Semi Condensed',system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#0d1315);--panel:light-dark(#ffffff,#141c1f);--panel2:light-dark(#eaf0ef,#1a2428);--ink:light-dark(#13201f,#e4eeec);--mute:light-dark(#566866,#8ea29f);--line:light-dark(#d3dddb,#25343a);--acc:light-dark(#0f5a36,#7fcf9f);--mill:light-dark(#1f6b45,#62b897);--brand:light-dark(#0d4a2a,#9fd6b3);--warn:light-dark(#a35f00,#f2b544);--bad:light-dark(#c2381f,#ff6f59);--liq:light-dark(#c6e8ee,#1b4750);--steel:light-dark(#edf2f2,#223035);--hd:'Barlow Semi Condensed',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{display:flex;align-items:center;gap:10px}
-.brand svg{width:34px;height:34px;flex:none}
+.brand .mark{width:38px;height:38px;flex:none;background:var(--brand);-webkit-mask:url('./src/assets/mark-green.png') center/contain no-repeat;mask:url('./src/assets/mark-green.png') center/contain no-repeat}
 .brand b{font-family:var(--hd);font-size:24px;font-weight:700;letter-spacing:.2px}
 .brand span{color:var(--mute);font-size:13px;display:block;line-height:1.2}
 .top .sp{flex:1}
@@ -55,7 +55,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 38 17 16h6l3 22z" fill="var(--mill)"/><g stroke="var(--acc)" stroke-width="3" stroke-linecap="round"><path d="M20 15 7 4M20 15 33 4M20 15 6 26M20 15 34 26"/></g><circle cx="20" cy="15" r="3" fill="var(--ink)"/></svg>
+    <span class="mark" role="img" aria-label="Green's Lab"></span>
     <div><b>Green's Lab</b><span id="sub">NH₃ Vessel Lab · Recirculator</span></div>
   </div>
   <button id="uSw" class="btn" aria-pressed="false" style="min-width:48px;font-weight:600">US</button><div class="mode" role="group" aria-label="Workspace"><button id="mV" aria-pressed="true">Vessels</button><button id="mP" aria-pressed="false">Piping</button></div>
