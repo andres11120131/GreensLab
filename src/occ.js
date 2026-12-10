@@ -33,11 +33,11 @@ function prep(p){if(p.kind==='rev')p={...p,prof:poleSplit(p.prof)};if(p.kind!=='
  return{...p,prof:p.prof.map(v=>Math.abs(v[0]-rmin)<1e-9?[pad?rmin*0.6:0,v[1],v[2]]:v)}}
 const solidOf=p0=>{const p=prep(p0);return p.kind==='rev'?revSolid(p):p.kind==='prism'?prismSolid(p):boxSolid(p)};
 // parts: from cadModel; cav: {O,A,R,prof} internal cavity; bores: [{O,d,r,L}]
-export async function fusedSTEP(parts,cav,bores,name){await init();
+export async function fusedSTEP(parts,cav,bores,name,unit='inch'){await init();
  const isSup=p=>p.layer==='SUPPORTS';let vessel=null,sup=null;
  for(const p of parts){const s=solidOf(p);if(isSup(p))sup=sup?sup.fuse(s):s;else vessel=vessel?vessel.fuse(s):s}
  vessel=vessel.cut(revSolid({...cav,prof:poleSplit(cav.prof)}));
  for(const b of bores)vessel=vessel.cut(R.makeCylinder(b.r,b.L,b.O,b.d));
  vessel=vessel.simplify?vessel.simplify():vessel;
  const shapes=[{shape:vessel,name:name||'Vessel',color:'#c9d3d6'}];if(sup)shapes.push({shape:sup,name:'Supports',color:'#8a9799'});
- const blob=R.exportSTEP(shapes,{unit:'inch',modelUnit:'inch'});return blob.arrayBuffer()}
+ const blob=R.exportSTEP(shapes,{unit,modelUnit:'inch'});return blob.arrayBuffer()}

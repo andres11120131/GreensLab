@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Capacitor} from '@capacitor/core';
 import pkgInfo from '../package.json';
+import {FIELD_SI,toSI,htmlToSI} from './units.js';
 import '@fontsource/inter/400.css';import '@fontsource/inter/500.css';import '@fontsource/inter/600.css';
 import '@fontsource/barlow-semi-condensed/500.css';import '@fontsource/barlow-semi-condensed/600.css';import '@fontsource/barlow-semi-condensed/700.css';
 
@@ -67,6 +68,10 @@ let PJ=[];try{PJ=JSON.parse(localStorage.getItem('greenmill.projects')||'[]')}ca
 let curPJ=null;try{curPJ=localStorage.getItem('greenmill.curpj')||null}catch(e){}
 const savePJ=()=>{try{localStorage.setItem('greenmill.projects',JSON.stringify(PJ));localStorage.setItem('greenmill.curpj',curPJ||'')}catch(e){toast('This browser blocked saving.')}};
 const pjOf=id=>PJ.find(p=>p.id===id)||null,pjItems=id=>LIB.filter(d=>d.pj===id).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+let UNITS='imp';try{UNITS=localStorage.getItem('greenmill.units')||'imp'}catch(e){}
+const SI=()=>UNITS==='si',siTxt=t=>SI()?toSI(t):t;
+// convert every text node under an element (attributes and input values are left alone)
+function siDom(el){if(!SI()||!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const t=toSI(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t})}
 const save=()=>{try{localStorage.setItem('greenmill.v1',JSON.stringify({S,step,name}))}catch(e){}};
 
 function sat(F){const a=TAB();if(F<=a[0][0])return row(a[0],a[0],0);if(F>=a[a.length-1][0])return row(a[a.length-1],a[a.length-1],0);
@@ -563,14 +568,14 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
 function sheetData(r){const parts=cadModel(r),H=r.ori==='h',Ri=r.D/2,Ro=Ri+r.tSn,low=S.mdmt<-20,up=x=>String(x).toUpperCase(),fd=FLD(),cl=FCL();
  const nz=r.nz.filter(z=>z._pl).map(z=>{const n=z.p[0],fl=fd[n]||fd[24],pl=z._pl;return{t:z.t,pl,face:z._face,d:z._d,od:z.p[1],flOD:fl[0],flT:fl[1],reach:8+(pl.k==='bot'&&!H&&z._face[2]<-(Ri/2+r.tHn+9)?6:0)}});
  const orient=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`${((90-pl.ang)%360+360)%360}°`;return pl.fx?`${pl.fx>0?90:270}°`:'C/L'}return pl.k==='top'?'0° (TOP)':pl.k==='bot'?'180° (BTM)':pl.k==='rh'?'RIGHT HEAD':'LEFT HEAD'};
- const loc=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`EL. ${fm(pl.el,1)}, FACE ${fm(Ro+8,1)} FR. C/L`;return`${pl.k==='top'?'TOP':'BTM'} HEAD${pl.fx?`, ${fm(Math.abs(pl.fx),1)} OFF C/L`:''}, FACE EL. ${fm(z._face[2],1)}`}
-  if(pl.k==='rh'||pl.k==='lh')return`${fm(pl.zc+Ri,1)} ABOVE BTM, FACE ${fm(Math.abs(z._face[0]-(pl.k==='rh'?r.TT:0)),1)} FR. T.L.`;return`${fm(pl.s,1)} FR. LEFT T.L., FACE ${fm(Ro+8,1)} FR. C/L`};
- const sched=r.nz.map(z=>[z.t,'1',nps(z.p[0]),`CL ${cl} RFWN`,z.p[3],up(z.sv),loc(z),orient(z)]);
+ const loc=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`EL. ${fm(pl.el,1)}", FACE ${fm(Ro+8,1)}" FR. C/L`;return`${pl.k==='top'?'TOP':'BTM'} HEAD${pl.fx?`, ${fm(Math.abs(pl.fx),1)}" OFF C/L`:''}, FACE EL. ${fm(z._face[2],1)}"`}
+  if(pl.k==='rh'||pl.k==='lh')return`${fm(pl.zc+Ri,1)}" ABOVE BTM, FACE ${fm(Math.abs(z._face[0]-(pl.k==='rh'?r.TT:0)),1)}" FR. T.L.`;return`${fm(pl.s,1)}" FR. LEFT T.L., FACE ${fm(Ro+8,1)}" FR. C/L`};
+ const sched=r.nz.map(z=>[z.t,'1',`NPS ${nps(z.p[0])}`,`CL ${cl} RFWN`,z.p[3],up(z.sv),loc(z),orient(z)]);
  const rv=r.rv,hyd=r.mawp*1.3;
  const data=[['DESIGN CODE','ASME SECTION VIII DIV. 1'],['SERVICE',up(r.svc||TYPES[r.typ].short)],['CONTENTS',`${NM()} (${RNO()})`],['DESIGN PRESSURE (INT.)',`${S.P} PSIG`],['DESIGN PRESSURE (EXT.)',r.ext&&r.ext.rated?(r.ext.fv?'FULL VACUUM':`${S.Pext} PSI`):'NONE'],['DESIGN TEMPERATURE',`${S.Tmax} °F`],['MDMT',`${S.mdmt} °F AT ${S.P} PSIG`],['MAWP (CORRODED, HOT)',`${fm(r.mawp)} PSIG`],['HYDROTEST (UG-99)',`${fm(hyd)} PSIG MIN. AT TOP`],['CORROSION ALLOWANCE',`${S.CA} IN`],['JOINT EFFICIENCY / RT',S.E===1?'1.0 / FULL RT':S.E===0.85?'0.85 / SPOT RT':`${S.E} / NONE`],['PWHT',r.q&&r.q.pwht?'REQUIRED (UCS-56)':'NOT REQUIRED'],['IMPACT TEST',low?'REQUIRED, CHARPY AT MDMT':'EXEMPT (UCS-66)'],
   ['SHELL',`SA-516-70${low?'N':''}, ${frac(r.tSn)} NOM.`],['HEADS',`2:1 SE, SA-516-70${low?'N':''}, ${frac(r.tHn)} NOM.`],['NOZZLE NECKS',low?'SA-333 GR 6 SMLS':'SA-106 B SMLS'],['FLANGES',`${low?'SA-350 LF2':'SA-105'}, B16.5 CL ${cl} RFWN`],['PADS / RINGS',`SA-516-70${low?'N':''}${r.ext&&r.ext.ring?` / ${up(r.ext.ring.name)} SA-36`:''}`],['SUPPORTS',up(r.sup?r.sup.desc:'')],
   ['RELIEF',rv?`${rv.dual?'2 x ':''}API ${rv.orf[0]}${rv.dual?' ON 3-WAY VALVE':''}, SET ${S.P} PSIG`:''],['VOLUME',`${fm(r.vol,1)} FT³`],['WEIGHT EMPTY / OPER. / WATER',`${fm(r.dry)} / ${fm(r.op)} / ${fm(r.hyd||r.dry+r.vol*62.4)} LB`],['INSULATION',S.ins==='yes'?'BY OTHERS, VAPOR-SEALED':'NONE'],['NAMEPLATE','UG-116, SS, ON BRACKET']];
- const notes=['ALL DIMENSIONS IN INCHES UNLESS NOTED. DO NOT SCALE.','ORIENTATION IN PLAN: 0° = PLANT NORTH, ANGLES CLOCKWISE.','NOZZLE FLANGE BOLT HOLES STRADDLE NATURAL CENTERLINES.','NOZZLE PROJECTIONS ARE MEASURED TO THE FLANGE FACE.',
+ const notes=[`ALL DIMENSIONS IN ${SI()?'MILLIMETRES':'INCHES'} UNLESS NOTED. DO NOT SCALE.`,'ORIENTATION IN PLAN: 0° = PLANT NORTH, ANGLES CLOCKWISE.','NOZZLE FLANGE BOLT HOLES STRADDLE NATURAL CENTERLINES.','NOZZLE PROJECTIONS ARE MEASURED TO THE FLANGE FACE.',
   'NOZZLE NECKS SET-IN WITH FULL PENETRATION WELDS PER UW-16. ALL ATTACHMENT WELDS CONTINUOUS.','REINFORCING PADS: 1/4" NPT TELL-TALE HOLE, PNEUMATIC TEST AT 15 PSIG WITH SOAP SOLUTION BEFORE HYDROTEST.',
   `HYDROSTATIC TEST PER UG-99. FOLLOW WITH DRY AIR OR NITROGEN BLOW-DOWN; ${RF()?'CO2':'NH3'} SERVICE, NO MOISTURE.`,'SURFACE PREP AND PRIMER PER PROJECT SPEC; NO PAINT UNDER INSULATION SUPPORTS.','PRELIMINARY - FOR REVIEW AND APPROVAL. NOT FOR FABRICATION UNTIL CHECKED BY A QUALIFIED ENGINEER.'];
  const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -669,20 +674,20 @@ async function exportReport(){const b=$('#calcpdf');if(b){b.disabled=true;b.text
   const kpx=r.kp||[['Vessel',''],['Vapor velocity',`${fm(r.ratio*100)} % of allowable`],['Pumped liquid',`${fm(r.gpm,1)} gpm`],['NPSH available',`${fm(r.npsha,2)} ft (${fm(S.npshr,1)} required)`]];
   const sum=[{title:'Process',rows:[['Service',r.svc||`${NM()} recirculator, ${S.n}:1`,'1'],['Duty',String(r.duty||`${fm(S.Q)} TR at ${fm(S.Te)} °F`),'2'],...kpx.slice(1,4).map(k=>[k[0],String(k[1]).replace(/<[^>]+>/g,''),'2']),['Volume / charge',`${fm(r.vol,1)} ft³ · ${fm(r.charge)} lb ${NM()}`,'2']]},
    {title:'Mechanical',rows:[['Size',`${r.D}" ID × ${r.TT}" T/T, ${H?'horizontal':'vertical'}`,'2'],['Shell / heads',`${frac(r.tSn)} / ${frac(r.tHn)} SA-516-70${S.mdmt<-20?'N':''}`,'4.1'],['Design',`${S.P} psig at ${S.Tmax} °F · MDMT ${S.mdmt} °F`,'1'],['MAWP',`${fm(r.mawp,1)} psig (${r.gov.toLowerCase()})`,'4.5'],['Hydrotest',`${fm(r.mawp*1.3)} psig`,'4.5'],['External',r.ext&&r.ext.rated?(r.ext.ok?(r.ext.fv?'Full vacuum':`${S.Pext} psi`):'Not met'):'Not rated','4'],['Relief',r.rv?`${r.rv.dual?'2 × ':''}API ${r.rv.orf[0]}`:'–','5.2'],['Supports',r.sup?r.sup.desc:'–','6'],['Local loads',r.loc?`${fm(r.loc.worst*100)} % of allowable`:'–','7'],['Weights',`${fm(r.dry)} / ${fm(r.op)} lb`,'9'],['Budget',usd(r.q.total),'9']]}];
-  const sh=dr.buildSheet(sheetData(r));appendices.push({no:'E',title:'General arrangement drawing',ga:doc=>{const sc=Math.min(692/(34*72),500/(22*72));dr.sheetPDF(sh,jsPDF,{doc,ox:50,oy:66,scale:sc});doc.setLineDashPattern([],0)}});
-  const d=new Date(),svc=r.svc||`${NM()} recirculator, ${fm(S.Q)} TR at ${fm(S.Te)} °F, ${S.n}:1 recirculation`,M={design:new RegExp(TYPES[r.typ].short,'i').test(name)?name:`${TYPES[r.typ].short} ${name}`,subtitle:`${svc}. ${r.D}" ID × ${r.TT}" T/T, ${H?'horizontal':'vertical'}. ASME VIII-1.`,units:'Imperial (US) units',date:d.toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'}),
+  const sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});appendices.push({no:'E',title:'General arrangement drawing',ga:doc=>{const sc=Math.min(692/(34*72),500/(22*72));dr.sheetPDF(sh,jsPDF,{doc,ox:50,oy:66,scale:sc});doc.setLineDashPattern([],0)}});
+  const d=new Date(),svc=r.svc||`${NM()} recirculator, ${fm(S.Q)} TR at ${fm(S.Te)} °F, ${S.n}:1 recirculation`,M={design:new RegExp(TYPES[r.typ].short,'i').test(name)?name:`${TYPES[r.typ].short} ${name}`,subtitle:`${svc}. ${r.D}" ID × ${r.TT}" T/T, ${H?'horizontal':'vertical'}. ASME VIII-1.`,units:SI()?'SI units':'Imperial (US) units',date:d.toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'}),
    statusOk:sev.length===0,nCheck:sev.length,nErr,company:{name:CO.name,addr:[CO.addr,CO.phone,CO.email].filter(Boolean).join(' · '),logo:CO.logo},cover:{img:im,caption:'Fig 1 · Preliminary elevation (not to scale)',summary:sum},checks,chapters,appendices,
-   version:'v'+pkgInfo.version,digest:await inputDigest(),generated:d.toISOString().slice(0,16).replace('T',' ')+' UTC'};
+   si:SI(),version:'v'+pkgInfo.version,digest:await inputDigest(),generated:d.toISOString().slice(0,16).replace('T',' ')+' UTC'};
   const doc=await rep.renderReport(M,jsPDF,autoTable);
   await saveFile(`${(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel')} calculation report.pdf`,doc.output('arraybuffer'),'application/pdf')}
  catch(e){console.error(e);toast('Report failed: '+(e&&e.message?e.message:e))}finally{const b2=$('#calcpdf');if(b2){b2.disabled=false;b2.textContent='Calculation report (PDF)'}}}
 async function exportCAD(kind){const b=$('#cad_'+kind);if(b){b.disabled=true}
  try{const cad=await import('./cad.js'),r=R,parts=cadModel(r),base=(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel');
-  if(kind==='step'){let buf=null;try{toast('Building the solid model…');const occ=await import('./occ.js');buf=await occ.fusedSTEP(parts,parts.cav,r.nz.filter(z=>z._bore).map(z=>z._bore),base)}catch(err){console.error(err);toast('Could not fuse the bodies; exporting separate solids instead.')}
+  if(kind==='step'){let buf=null;try{toast('Building the solid model…');const occ=await import('./occ.js');buf=await occ.fusedSTEP(parts,parts.cav,r.nz.filter(z=>z._bore).map(z=>z._bore),base,SI()?'mm':'inch')}catch(err){console.error(err);toast('Could not fuse the bodies; exporting separate solids instead.')}
    await saveFile(base+'.step',buf||new TextEncoder().encode(cad.toSTEP(parts,base)).buffer,'application/step')}
   else if(kind==='stl'){await saveFile(base+'.stl',cad.toSTL(parts),'model/stl')}
-  else if(kind==='dxf'||kind==='gapdf'){const dr=await import('./drawing.js'),sh=dr.buildSheet(sheetData(r));
-   if(kind==='dxf')await saveFile(base+' GA.dxf',new TextEncoder().encode(dr.sheetDXF(sh)).buffer,'application/dxf');
+  else if(kind==='dxf'||kind==='gapdf'){const dr=await import('./drawing.js'),sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});
+   if(kind==='dxf')await saveFile(base+' GA.dxf',new TextEncoder().encode(dr.sheetDXF(sh,SI()?25.4:1)).buffer,'application/dxf');
    else{const{jsPDF}=await import('jspdf');await saveFile(base+' GA.pdf',dr.sheetPDF(sh,jsPDF).output('arraybuffer'),'application/pdf')}}
   else{const H=r.ori==='h',Ri=r.D/2,texts=[];r.nz.forEach(z=>{if(!z._face)return;const f=z._face,d=z._d,lab=[f[0]+d[0]*2,f[2]+d[2]*2+(Math.abs(d[2])>0.5?1.5:0)];texts.push({s:`${z.t} ${nps(z.p[0])}`,at:lab,h:1.6,layer:'TEXT'})});
    const zmin=H?-(Ri+r.tSn+12):-(S.Hleg||0),xr=H?r.TT+Ri/2+40:Ri+40;
@@ -716,7 +721,7 @@ function bomCSV(r){const b=bomCalc(r),q=v=>`"${String(v).replace(/"/g,'""')}"`;r
 const usd=x=>'$'+fm(x);
 function field([k,lab,u,stp,hint]){const rt=t=>typeof t!=='string'?t:(RF()?t.replace(/NH₃/g,'CO₂').replace(/Ammonia/g,'Carbon dioxide').replace(/ammonia/g,'carbon dioxide'):t).replace(/Class 300/g,'Class '+FCL());lab=rt(lab);hint=rt(hint);
  let ctl;
- if(k==='Dsel')ctl=`<select id="i_${k}"><option value="auto">Auto</option>${(S.typ==='op'?OP_ID:STD_ID).map(d=>`<option value="${d}" ${+S.Dsel===d?'selected':''}>${d}</option>`).join('')}</select>`;
+ if(k==='Dsel'){if(SI())u='mm';}if(k==='Dsel')ctl=`<select id="i_${k}"><option value="auto">Auto</option>${(S.typ==='op'?OP_ID:STD_ID).map(d=>`<option value="${d}" ${+S.Dsel===d?'selected':''}>${SI()?Math.round(d*25.4):d}</option>`).join('')}</select>`;
  else if(k==='ref')ctl=`<select id="i_ref"><option value="nh3" ${S.ref!=='co2'?'selected':''}>NH₃ (R-717)</option><option value="co2" ${S.ref==='co2'?'selected':''}>CO₂ (R-744)</option></select>`;
  else if(k==='ori')ctl=`<select id="i_ori"><option value="v" ${S.ori==='v'?'selected':''}>Vertical</option><option value="h" ${S.ori==='h'?'selected':''}>Horizontal</option></select>`;
  else if(k==='ins')ctl=`<select id="i_ins"><option value="yes" ${S.ins==='yes'?'selected':''}>Included</option><option value="no" ${S.ins==='no'?'selected':''}>Excluded</option></select>`;
@@ -728,7 +733,8 @@ function field([k,lab,u,stp,hint]){const rt=t=>typeof t!=='string'?t:(RF()?t.rep
  else if(k==='co_excl'||k==='co_clar')ctl=`<textarea id="i_${k}" rows="${k==='co_excl'?8:4}" style="width:100%;font:inherit;font-size:13px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical">${esc(CO[k.slice(3)]||(k==='co_excl'?EXCL:CLAR).join('\n'))}</textarea>`;
  else if(k.startsWith('co_'))ctl=`<input id="i_${k}" type="text" style="text-align:left" value="${esc(CO[k.slice(3)]||'')}">`;
  else if(['npMfr','npSerial','npNB','prClient','prContact','prProject','prSite','prNo','prBy','prTitle','prTerms','prFOB','co_name','co_addr','co_phone','co_email','co_web'].includes(k))ctl=`<input id="i_${k}" type="text" style="text-align:left" value="${esc(S[k]||'')}" placeholder="${k.startsWith('np')?'To be assigned':''}">`;
- else ctl=`<input id="i_${k}" type="number" inputmode="decimal" step="${stp}" value="${S[k]}">`;
+ else{const cv=SI()&&FIELD_SI[u];if(cv){const v=cv[1](+S[k]),st=Math.abs(cv[1](stp||1)-cv[1](0))||1,dp=st>=1?(Math.abs(v)<10?2:1):Math.min(4,Math.ceil(-Math.log10(st))+1);ctl=`<input id="i_${k}" type="number" inputmode="decimal" data-si="${esc(u)}" step="any" value="${+v.toFixed(dp)}">`;u=cv[0]}
+  else ctl=`<input id="i_${k}" type="number" inputmode="decimal" step="${stp}" value="${S[k]}">`}
  return `<div class="f"><label for="i_${k}">${lab}${hint?`<small>${hint}</small>`:''}</label>${ctl}<span class="u">${u}</span></div>`}
 
 function rail(){stepsNow();if(!STEPS.some(x=>x[0]===step))step='process';const W=R.W;$('#rail').innerHTML=STEPS.map(([id,nm])=>{const w=W.filter(x=>x.st===id&&x.sev!=='i'),r=w.some(x=>x.sev==='r');const b=id==='report'?(W.filter(x=>x.sev!=='i').length?`<span class="badge">${W.filter(x=>x.sev!=='i').length}</span>`:''):(w.length?`<span class="badge ${r?'r':''}">${w.length}</span>`:`<span class="badge ok">✓</span>`);return `<button data-s="${id}" aria-current="${id===step}">${nm}${b}</button>`}).join('')}
@@ -863,7 +869,9 @@ function panel(){stepsNow();if(!STEPS.some(x=>x[0]===step))step='process';const 
  p.innerHTML=`<h2>${STEPS[idx][1]}</h2><p class="lede">${intro}</p><div id="chk">${chkCard()}</div>${FF()[step]?`<div class="card">${FF()[step].map(field).join('')}</div>`:''}<div id="res">${results()}</div><div class="nav2">${idx>0?`<button class="btn" data-s="${STEPS[idx-1][0]}">← ${STEPS[idx-1][1]}</button>`:'<span></span>'}${idx<STEPS.length-1?`<button class="btn pri" data-s="${STEPS[idx+1][0]}">Next: ${STEPS[idx+1][1]} →</button>`:''}</div>`}
 
 function kpis(){const r=R;const k=r.kp||[['Vessel',`${r.D}" × ${r.TT}"`,'ID × T/T'],[r.ori==='h'?'Separation':'Vapor velocity',`${fm(r.ratio*100)} %`,`${fm(r.vAct,2)} / ${fm(r.vAllow,2)} ft/s`,r.ratio>1],['Pumped liquid',`${fm(r.gpm,1)}`,'gpm'],[((NM())+' charge'),`${fm(r.charge)}`,'lb at NLL'],['MAWP',`${fm(r.mawp)}`,`psig · ${frac(r.tSn)} shell`],['Dry weight',`${fm(r.dry)}`,'lb']];
- $('#kpis').innerHTML=k.map(([a,b,c,bad])=>`<div class="kpi ${bad?'bad':''}"><small>${a}</small><b>${b}</b> <i>${c}</i></div>`).join('')}
+ // in SI, convert the value together with the first word of its unit line ("48.6" + "gpm")
+ const kv=(b,c)=>{if(!SI())return[b,c];if(toSI(String(b))!==String(b))return[toSI(String(b)),toSI(String(c))];const c0=String(c),m=c0.match(/^(\S+)(.*)$/),t=m?toSI(`${b} ${m[1]}`):null;if(t&&t!==`${b} ${m[1]}`){const q=t.match(/^(\S+)\s(.*)$/);return q?[q[1],q[2]+toSI(m[2])]:[b,c]}return[b,toSI(c0)]};
+ $('#kpis').innerHTML=k.map(([a,b,c,bad])=>{const[bb,cc]=kv(b,c);return`<div class="kpi ${bad?'bad':''}"><small>${a}</small><b>${bb}</b> <i>${cc}</i></div>`}).join('')}
 
 let svg=$('#svg');
 function txt(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||12}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}" ${o.r?`transform="rotate(-90 ${x} ${y})"`:''} font-family="Inter,sans-serif">${t}</text>`}
@@ -1163,7 +1171,7 @@ async function renderImg(fn,w,h){const tmp=document.createElementNS('http://www.
  tmp.removeAttribute('style');let str=new XMLSerializer().serializeToString(tmp).replace(/var\((--[a-z0-9]+)\)/g,(m,k)=>PAL[k]||'#13201f').replace(/Inter,sans-serif/g,'Helvetica,Arial,sans-serif');tmp.remove();
  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str)});
  const cv=document.createElement('canvas'),k=2;cv.width=w*k;cv.height=h*k;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.scale(k,k);cx.drawImage(img,0,0,w,h);return{data:cv.toDataURL('image/png'),w,h}}
-const san=t=>String(t??'').replace(/NH₃/g,((NMA()))).replace(/[−–]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x00-\xFF]/g,'');
+const san=t=>String(siTxt(t??'')).replace(/NH₃/g,((NMA()))).replace(/[−–]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x00-\xFF]/g,'');
 async function exportPDF(){const b=$('#pdf');if(b){b.disabled=true;b.textContent='Building PDF…'}
  try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);const r=R,hz=r.ori==='h';
  const el=await renderImg(hz?drawElH:drawEl,hz?1000:640,hz?560:960),pf=await renderImg(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[r.typ])||drawPf,1000,600);
@@ -1205,9 +1213,11 @@ async function saveFile(fname,buf,mime){const bytes=new Uint8Array(buf);
  const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(fname+' downloaded.')}
 function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3()}
 function chkCard(){const own=R.W.filter(w=>w.st===step);return step!=='report'&&own.length?`<div class="card"><h3>Check ${own.length} item${own.length>1?'s':''}</h3>${chkList(own)}</div>`:''}
-function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM())+' Vessel Lab · ')+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw()}
+function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM())+' Vessel Lab · ')+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw();if(SI())siDom(document.querySelector('main'))}
 
 $('#dname').value=name;libBtn();
+const uBtn=()=>{const b=$('#uSw');if(b){b.textContent=SI()?'SI':'US';b.title=SI()?'Showing SI units (tap for US customary)':'Showing US customary units (tap for SI)';b.setAttribute('aria-pressed',SI())}};uBtn();
+$('#uSw').addEventListener('click',()=>{UNITS=SI()?'imp':'si';try{localStorage.setItem('greenmill.units',UNITS)}catch(e){}uBtn();lastR3=null;all(true);toast(SI()?'SI units: results are converted for display; the code formulas still run in US customary units.':'US customary units.')});
 $('#vtype').addEventListener('change',e=>{const v=e.target.value;if(v===S.typ)return;const keepQ=Object.fromEntries(Object.entries(S).filter(([k])=>/^(pr|np)/.test(k)));['cPl','cHd','cNz','cSup','rate','hEng','cEng','cStamp','cPaint','ins','cIns','cFr','pCont','pMar'].forEach(k=>keepQ[k]=S[k]);S={...DEF,...TYPES[v].def,...keepQ};name=`${TYPES[v].short} ${TYPES[v].tag}-101`;$('#dname').value=name;step='process';save();lastR3=null;all(true);toast(`Switched to ${lcT(TYPES[v].short)}.`)});
 let COL=null;
 const syncNote=()=>{$('#libnote').textContent='Designs are kept on this device.'};
@@ -1244,7 +1254,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)
 $('#panel').addEventListener('change',e=>{if(e.target.id!=='i_co_logo'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0],rd=new FileReader();
  rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width,200/im.height),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);CO.logo=cv.toDataURL('image/png');saveCO();all(false);toast('Logo saved.')};im.src=rd.result};rd.readAsDataURL(f)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wl'))return;const n=t.dataset.n,k=t.dataset.k,v=parseFloat(t.value);S.nzL={...(S.nzL||{})};const u={...(S.nzL[n]||{})};if(isFinite(v))u[k]=v;else delete u[k];if(Object.keys(u).length)S.nzL[n]=u;else delete S.nzL[n];save();all(false)});
-$('#panel').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('i_'))return;const k=id.slice(2);const v=e.target.value;if(k==='co_logo')return;if(k.startsWith('co_')){CO[k.slice(3)]=v;saveCO();all(false);return}if(k==='ref'){S.ref=v;if(v==='co2'&&S.P<650){S.P=650;toast('Design pressure raised to 650 psig, a common CO₂ low-side rating; adjust as needed.')}save();lastR3=null;all(true);return}if(['Dsel','ori','ins','icMode','supType','prBreak',...['npMfr','npSerial','npNB','prClient','prContact','prProject','prSite','prNo','prBy','prTitle','prTerms','prFOB','co_name','co_addr','co_phone','co_email','co_web']].includes(k))S[k]=v;else{const n=parseFloat(v);if(!isFinite(n))return;S[k]=n}save();all(false)});
+$('#panel').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('i_'))return;const k=id.slice(2);const v=e.target.value;if(k==='co_logo')return;if(k.startsWith('co_')){CO[k.slice(3)]=v;saveCO();all(false);return}if(k==='ref'){S.ref=v;if(v==='co2'&&S.P<650){S.P=650;toast('Design pressure raised to 650 psig, a common CO₂ low-side rating; adjust as needed.')}save();lastR3=null;all(true);return}if(['Dsel','ori','ins','icMode','supType','prBreak',...['npMfr','npSerial','npNB','prClient','prContact','prProject','prSite','prNo','prBy','prTitle','prTerms','prFOB','co_name','co_addr','co_phone','co_email','co_web']].includes(k))S[k]=v;else{let n=parseFloat(v);if(!isFinite(n))return;const su=e.target.dataset&&e.target.dataset.si;if(su&&FIELD_SI[su])n=FIELD_SI[su][2](n);S[k]=n}save();all(false)});
 const setView=v=>{view=v;$('#vEl').setAttribute('aria-pressed',v==='el');$('#vPf').setAttribute('aria-pressed',v==='pf');$('#v3d').setAttribute('aria-pressed',v==='3d');$('#streams').hidden=v!=='pf';$('#svg').style.display=v==='3d'?'none':'';$('#c3').hidden=v!=='3d';$('#ov').hidden=v!=='3d'||!T3;if(v==='3d'&&!T3)init3().then(()=>{$('#ov').hidden=view!=='3d'||!T3});draw()};
 $('#vEl').addEventListener('click',()=>setView('el'));$('#v3d').addEventListener('click',()=>setView('3d'));
 $('#bSl').addEventListener('click',e=>{slice=!slice;e.target.setAttribute('aria-pressed',slice);lastR3=null;draw()});

@@ -153,7 +153,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
 // ---------- writers ----------
 const f6=v=>{const s=(Math.abs(v)<1e-9?0:v).toFixed(4);return s};
 const asc=s=>String(s).replace(/[^\x20-\x7e]/g,c=>({'°':'%%d','±':'%%p','Ø':'%%c','×':'x','½':'1/2','¼':'1/4','¾':'3/4','²':'2','³':'3','·':'-','–':'-','—':'-','₃':'3','₂':'2','≤':'<=','≥':'>=','′':"'",'″':'"','…':'...'})[c]||'?');
-export function sheetDXF({prims}){const E=[],ac=[];
+export function sheetDXF({prims},K=1){const E=[],ac=[];const f6=v=>{const x=v*K;return(Math.abs(x)<1e-9?0:x).toFixed(4)};
  const L={BORDER:[7,'CONTINUOUS'],OUTLINE:[7,'CONTINUOUS'],NOZZLES:[5,'CONTINUOUS'],SUPPORTS:[3,'CONTINUOUS'],CENTER:[1,'CENTER'],HIDDEN:[8,'HIDDEN'],DIM:[4,'CONTINUOUS'],TEXT:[7,'CONTINUOUS'],LEVELS:[6,'HIDDEN']};
  const lt=p=>p.lt?`\n6\n${p.lt}`:'';
  for(const p of prims){
@@ -167,7 +167,7 @@ export function sheetDXF({prims}){const E=[],ac=[];
  const lts=`0\nTABLE\n2\nLTYPE\n70\n3\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nLTYPE\n2\nCENTER\n70\n0\n3\nCenter ____ _ ____\n72\n65\n73\n4\n40\n2.0\n49\n1.25\n49\n-0.25\n49\n0.25\n49\n-0.25\n0\nLTYPE\n2\nHIDDEN\n70\n0\n3\nHidden __ __ __\n72\n65\n73\n2\n40\n0.375\n49\n0.25\n49\n-0.125\n0\nENDTAB`;
  const lys=`0\nTABLE\n2\nLAYER\n70\n${Object.keys(L).length}\n${Object.entries(L).map(([n,[c,t]])=>`0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\n${t}`).join('\n')}\n0\nENDTAB`;
  const sty=`0\nTABLE\n2\nSTYLE\n70\n1\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n0.2\n3\nromans.shx\n4\n\n0\nENDTAB`;
- void ac;return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n1\n9\n$LTSCALE\n40\n${f6(8)}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n${lts}\n${lys}\n${sty}\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
+ void ac;return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n${K===1?1:4}\n9\n$LTSCALE\n40\n${(8*K).toFixed(2)}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n${lts}\n${lys}\n${sty}\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
 
 // PDF: whole sheet on one ANSI D page (34 × 22 in), vector.
 export function sheetPDF({prims,N},jsPDF,into){const doc=into?into.doc:new jsPDF({unit:'pt',format:[34*72,22*72],orientation:'landscape'}),sc=into?into.scale:1,ox=into?into.ox:0,oy=into?into.oy:0,k=72/N*sc,PH=22*72*sc,X=x=>ox+x*k,Y=y=>oy+PH-y*k;

@@ -12,5 +12,9 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 ## Done in v0.5.0: calculation report
 `src/report.js` (renderer) and `reportModel()` / `exportReport()` in `src/main.js`. Report step button "Calculation report (PDF)": cover with status pills, elevation figure and summary with section references; run status; how to read; contents with page numbers; chapters 1-9 with numbered equations (formula, where, substitution, result, basis, validity, reference); appendices A nomenclature, B references, C check details, D disclaimer, E GA drawing; traceability footer (version, input digest, UTC time). Greek letters use the PDF Symbol font. All 14 presets export without errors.
 
-## In progress: units
-- Imperial / SI switch for UI, report, drawings (inputs stored in imperial internally; convert at display and entry).
+## Done in v0.6.0: units
+`src/units.js`. Header button US/SI (stored in localStorage `greenmill.units`). Calculations stay in US customary units (code formulas); SI is display: numeric inputs convert both ways (`FIELD_SI`), every displayed text under `main` is converted (`siDom`), KPIs convert value and unit together, PDFs (datasheet, proposal, calculation report, GA) convert text; report equation lines show the US value with SI in parentheses. GA DXF is written in millimetres in SI (geometry ×25.4, $INSUNITS 4); fused STEP is written in mm. NPS becomes DN.
+
+## Not done / ideas
+- Piping workspace (B31.5) is still US customary only.
+- Nozzle load inputs (Local loads step) stay in lb and lb·ft in SI mode.
