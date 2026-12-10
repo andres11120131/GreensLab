@@ -956,8 +956,8 @@ function drawEl(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retur
  const LL=levelList(r).map(([t,e,c])=>({t:nar?t:`${t} · ${fm(e,1)}"`,y:Y(e),c,w:600,lv:1}));
  if(!nar)LL.push({t:'N6',y:Y(bt),c:'var(--mute)',w:600},{t:'N7',y:Y(6),c:'var(--mute)',w:600});
  LL.forEach(L=>{if(L.lv)o+=`<line x1="${cx-rr}" y1="${L.y}" x2="${bx+8}" y2="${L.y}" stroke="${L.c}" stroke-width="1.2" stroke-dasharray="${L.t.startsWith('NLL')?'':'5 3'}"/>`});
- spread(LL.map(L=>Object.assign(L,{c:L.y,w:15})),1,yT-hh,yB+hh+30);
- LL.forEach(L=>{o+=lead(bx+(L.lv?8:3),L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.c,fs:nar?10.5:12,w:650,h:1})});
+ spread(LL.map(L=>Object.assign(L,{col:L.c,c:L.y,w:15})),1,yT-hh,yB+hh+30);
+ LL.forEach(L=>{o+=lead(bx+(L.lv?8:3),L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.col,fs:nar?10.5:12,w:650,h:1})});
  // top nozzle labels: one row, spread apart, leaders down to the flanges
  if(top.length){const two=!nar&&top.some(t=>t.n.lab),fl=Math.min(...top.map(t=>t.fy)),row=fl-(two?30:16);
   const its=top.map(t=>({c:t.x,w:Math.max(TW(t.n.z.t,12.5),two&&t.n.lab?TW(t.n.lab,10.5):0)}));spread(its,10,8,W-8);
@@ -1022,8 +1022,8 @@ function drawElH(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
  o+=`<rect x="${bx-3}" y="${Y(n6)}" width="6" height="${Y(n7)-Y(n6)}" fill="var(--panel2)" stroke="var(--ink)"/>`;
  const LL=levelList(r).map(([t,e,c])=>({t:nar?t:`${t} · ${fm(e,1)}"`,y:Y(e),c}));
  LL.forEach(L=>{o+=`<line clip-path="url(#cph)" x1="${x0-rx}" y1="${L.y}" x2="${x1+rx}" y2="${L.y}" stroke="${L.c}" stroke-width="1.2" stroke-dasharray="${L.t.startsWith('NLL')?'':'5 3'}"/><line x1="${hx(L.y)}" y1="${L.y}" x2="${bx+8}" y2="${L.y}" stroke="${L.c}" stroke-width="1" stroke-dasharray="2 2"/>`});
- spread(LL.map(L=>Object.assign(L,{c:L.y,w:15})),1,yT-20,yB+40);
- LL.forEach(L=>{o+=lead(bx+8,L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.c,fs:nar?10.5:12,w:650,h:1})});
+ spread(LL.map(L=>Object.assign(L,{col:L.c,c:L.y,w:15})),1,yT-20,yB+40);
+ LL.forEach(L=>{o+=lead(bx+8,L.y,bx+12,L.x)+txt(bx+14,L.x+4,L.t,{c:L.col,fs:nar?10.5:12,w:650,h:1})});
  // top labels
  if(top.length){const two=!nar&&top.some(t=>t.n.lab),fl=Math.min(...top.map(t=>t.fy)),row=fl-(two?30:16);
   const its=top.map(t=>({c:t.x,w:Math.max(TW(t.n.z.t,12.5),two&&t.n.lab?TW(t.n.lab,10.5):0)}));spread(its,10,8,W-8);
@@ -1306,6 +1306,13 @@ function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM()
 
 $('#dname').value=name;libBtn();
 const uBtn=()=>{const b=$('#uSw');if(b){b.textContent=SI()?'SI':'US';b.title=SI()?'Showing SI units (tap for US customary)':'Showing US customary units (tap for SI)';b.setAttribute('aria-pressed',SI())}};uBtn();
+let THEME=(()=>{try{return localStorage.getItem('greenmill.theme')||'auto'}catch(e){return 'auto'}})();
+const darkNow=()=>THEME==='dark'||(THEME==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+const thBtn=()=>{const b=$('#thSw');if(!b)return;const L={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'};b.textContent=L[THEME];b.title=`Theme: ${THEME==='auto'?'follows the system':THEME} (tap to change)`};
+function applyTheme(redraw){const el=document.documentElement;if(THEME==='auto')el.removeAttribute('data-theme');else el.dataset.theme=THEME;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=darkNow()?'#0d1315':'#0d4a2a';thBtn();if(redraw){lastR3=null;draw()}}
+applyTheme(false);
+$('#thSw').addEventListener('click',()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('greenmill.theme',THEME)}catch(e){}applyTheme(true);toast(THEME==='auto'?'Theme follows the system.':THEME==='light'?'Light theme.':'Dark theme.')});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(THEME==='auto')applyTheme(true)})}catch(e){}
 $('#uSw').addEventListener('click',()=>{UNITS=SI()?'imp':'si';try{localStorage.setItem('greenmill.units',UNITS)}catch(e){}uBtn();lastR3=null;all(true);toast(SI()?'SI units: results are converted for display; the code formulas still run in US customary units.':'US customary units.')});
 $('#vtype').addEventListener('change',e=>{const v=e.target.value;if(v===S.typ)return;const keepQ=Object.fromEntries(Object.entries(S).filter(([k])=>/^(pr|np)/.test(k)));['cPl','cHd','cNz','cSup','rate','hEng','cEng','cStamp','cPaint','ins','cIns','cFr','pCont','pMar'].forEach(k=>keepQ[k]=S[k]);S={...DEF,...TYPES[v].def,...keepQ};name=`${TYPES[v].short} ${TYPES[v].tag}-101`;$('#dname').value=name;step='process';save();lastR3=null;all(true);toast(`Switched to ${lcT(TYPES[v].short)}.`)});
 let COL=null;
