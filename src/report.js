@@ -68,7 +68,7 @@ export async function renderReport(M,jsPDF,autoTable){CONV=M.si?(await import('.
  P('Each row’s full wording is in Appendix C, under its number.',8.3,MUTE);
  H2('How to read this report');
  table(null,[['Eq. 4.1','A calculation: its formula, the values it reads (Where), the substitution and its result.'],['Table 2.1 \xb7 Fig 1','A table or a figure, numbered by chapter.'],['Ref 3','A reference in Appendix B.'],['! 4','Run status row 4: a warning (!), a requirement not met (x) or a note (i); full wording in Appendix C.'],['Units',`${M.units}. Pressures are gauge unless marked psia.`],['Input digest','A fingerprint of the inputs: it changes whenever any input changes, so two reports with the same digest come from the same design.']],{cols:{0:{cellWidth:90,fontStyle:'bold'}}});
- H2('Contents');const tocY=y,tocPage=doc.getNumberOfPages();y+=(M.chapters.length+M.appendices.length)*15+10;
+ need(40+(M.chapters.length+M.appendices.length)*15+10);H2('Contents');const tocY=y,tocPage=doc.getNumberOfPages();y+=(M.chapters.length+M.appendices.length)*15+10;
  // ---------- chapters ----------
  const pages=[];
  let first=true;for(const ch of M.chapters){if(first||y>TOP+(BOT-TOP)*0.55)newPage();else y+=18;first=false;pages.push(doc.getNumberOfPages());H1(`${ch.no}  ${ch.title}`);ch.blocks.forEach(block)}

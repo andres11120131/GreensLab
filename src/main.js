@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Capacitor} from '@capacitor/core';
 import pkgInfo from '../package.json';
+import { tr, LANG, setLang, startDom, pdfTr, atTr, noTr } from './i18n.js';
 import brandLogo from './assets/logo-green.png?inline';
 import {FIELD_SI,toSI,htmlToSI} from './units.js';
 import '@fontsource/inter/400.css';import '@fontsource/inter/500.css';import '@fontsource/inter/600.css';
@@ -671,14 +672,14 @@ function reportModel(r){const T=TYPES[r.typ],H=r.ori==='h',P=S.P,SE=S.S*S.E,CA=S
  ap.push({no:'D',title:'Disclaimer',blocks:[{t:'p',text:'This report is a preliminary design produced by Green’s Lab from the inputs listed in Chapter 1. Thicknesses, nozzle reinforcement, supports, relief and local stresses are calculated with the simplified methods stated next to each result. It is not a substitute for the manufacturer’s code calculations, and the vessel must not be fabricated until the design is reviewed by a qualified engineer and the manufacturer holding the ASME certificate.'}]});
  return{chapters:ch,appendices:ap}}
 async function exportReport(){const b=$('#calcpdf');if(b){b.disabled=true;b.textContent='Building…'}
- try{const[{jsPDF},{default:autoTable},rep,dr]=await Promise.all([import('jspdf'),import('jspdf-autotable'),import('./report.js'),import('./drawing.js')]);const r=R,H=r.ori==='h';
+ try{const[{jsPDF},{default:autoTable},rep,dr]=await Promise.all([import('jspdf').then(pdfTr),import('jspdf-autotable').then(atTr),import('./report.js'),import('./drawing.js')]);const r=R,H=r.ori==='h';
   const im=await renderImg(H?drawElH:drawEl,H?1000:640,H?560:960),{chapters,appendices}=reportModel(r);
   const sev=r.W.filter(w=>w.sev!=='i'),nErr=r.W.filter(w=>w.sev==='r').length;
   const checks=r.W.map((w,i)=>({no:`${w.sev==='r'?'x':w.sev==='a'?'!':'i'} ${i+1}`,sev:w.sev,sub:(ST2CH[w.st]||['','General'])[1],item:w.t.length>90?w.t.slice(0,88)+'…':w.t,where:(ST2CH[w.st]||['–'])[0]}));
   const kpx=r.kp||[['Vessel',''],['Vapor velocity',`${fm(r.ratio*100)} % of allowable`],['Pumped liquid',`${fm(r.gpm,1)} gpm`],['NPSH available',`${fm(r.npsha,2)} ft (${fm(S.npshr,1)} required)`]];
   const sum=[{title:'Process',rows:[['Service',r.svc||`${NM()} recirculator, ${S.n}:1`,'1'],['Duty',String(r.duty||`${fm(S.Q)} TR at ${fm(S.Te)} °F`),'2'],...kpx.slice(1,4).map(k=>[k[0],String(k[1]).replace(/<[^>]+>/g,''),'2']),['Volume / charge',`${fm(r.vol,1)} ft³ · ${fm(r.charge)} lb ${NM()}`,'2']]},
    {title:'Mechanical',rows:[['Size',`${r.D}" ID × ${r.TT}" T/T, ${H?'horizontal':'vertical'}`,'2'],['Shell / heads',`${frac(r.tSn)} / ${frac(r.tHn)} SA-516-70${S.mdmt<-20?'N':''}`,'4.1'],['Design',`${S.P} psig at ${S.Tmax} °F · MDMT ${S.mdmt} °F`,'1'],['MAWP',`${fm(r.mawp,1)} psig (${r.gov.toLowerCase()})`,'4.5'],['Hydrotest',`${fm(r.mawp*1.3)} psig`,'4.5'],['External',r.ext&&r.ext.rated?(r.ext.ok?(r.ext.fv?'Full vacuum':`${S.Pext} psi`):'Not met'):'Not rated','4'],['Relief',r.rv?`${r.rv.dual?'2 × ':''}API ${r.rv.orf[0]}`:'–','5.2'],['Supports',r.sup?r.sup.desc:'–','6'],['Local loads',r.loc?`${fm(r.loc.worst*100)} % of allowable`:'–','7'],['Weights',`${fm(r.dry)} / ${fm(r.op)} lb`,'9'],['Budget',usd(r.q.total),'9']]}];
-  const sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});appendices.push({no:'E',title:'General arrangement drawing',ga:doc=>{const sc=Math.min(692/(34*72),500/(22*72));dr.sheetPDF(sh,jsPDF,{doc,ox:50,oy:66,scale:sc});doc.setLineDashPattern([],0)}});
+  const sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});appendices.push({no:'E',title:'General arrangement drawing',ga:doc=>{const sc=Math.min(692/(34*72),500/(22*72));noTr(()=>dr.sheetPDF(sh,jsPDF,{doc,ox:50,oy:66,scale:sc}));doc.setLineDashPattern([],0)}});
   const d=new Date(),svc=r.svc||`${NM()} recirculator, ${fm(S.Q)} TR at ${fm(S.Te)} °F, ${S.n}:1 recirculation`,M={design:new RegExp(TYPES[r.typ].short,'i').test(name)?name:`${TYPES[r.typ].short} ${name}`,subtitle:`${svc}. ${r.D}" ID × ${r.TT}" T/T, ${H?'horizontal':'vertical'}. ASME VIII-1.`,units:SI()?'SI units':'Imperial (US) units',date:d.toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'}),
    statusOk:sev.length===0,nCheck:sev.length,nErr,company:{name:CO.name,addr:[CO.addr,CO.phone,CO.email].filter(Boolean).join(' · '),logo:CO.logo},cover:{img:im,caption:'Fig 1 · Preliminary elevation (not to scale)',summary:sum},checks,chapters,appendices,
    si:SI(),brandLogo,version:'v'+pkgInfo.version,digest:await inputDigest(),generated:d.toISOString().slice(0,16).replace('T',' ')+' UTC'};
@@ -768,7 +769,7 @@ async function exportCAD(kind){const b=$('#cad_'+kind);if(b){b.disabled=true}
   else if(kind==='stl'){await saveFile(base+'.stl',cad.toSTL(parts),'model/stl')}
   else if(kind==='dxf'||kind==='gapdf'){const dr=await import('./drawing.js'),sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});
    if(kind==='dxf')await saveFile(base+' GA.dxf',new TextEncoder().encode(dr.sheetDXF(sh,SI()?25.4:1)).buffer,'application/dxf');
-   else{const{jsPDF}=await import('jspdf');await saveFile(base+' GA.pdf',dr.sheetPDF(sh,jsPDF).output('arraybuffer'),'application/pdf')}}
+   else{const{jsPDF}=await import('jspdf').then(pdfTr);await saveFile(base+' GA.pdf',noTr(()=>dr.sheetPDF(sh,jsPDF).output('arraybuffer')),'application/pdf')}}
   else{const H=r.ori==='h',Ri=r.D/2,texts=[];r.nz.forEach(z=>{if(!z._face)return;const f=z._face,d=z._d,lab=[f[0]+d[0]*2,f[2]+d[2]*2+(Math.abs(d[2])>0.5?1.5:0)];texts.push({s:`${z.t} ${nps(z.p[0])}`,at:lab,h:1.6,layer:'TEXT'})});
    const zmin=H?-(Ri+r.tSn+12):-(S.Hleg||0),xr=H?r.TT+Ri/2+40:Ri+40;
    const notes=[`${name} - ${TYPES[r.typ].short}`,`${r.D}" ID x ${r.TT}" T/T, ${H?'horizontal':'vertical'}, 2:1 SE heads`,`Shell ${frac(r.tSn)}, heads ${frac(r.tHn)} nominal, SA-516-70${S.mdmt<-20?'N':''}`,`Design ${S.P} psig at ${S.Tmax} F, MDMT ${S.mdmt} F, CA ${S.CA}"`,`MAWP ${fm(r.mawp)} psig, hydrotest ${fm(r.mawp*1.3)} psig`,`Nozzles: ASME B16.5 ${`Class ${FCL()}`} RFWN, face 8" from vessel OD`,`Units: inches. Preliminary - not for fabrication.`];
@@ -867,7 +868,7 @@ function plateSVG(r){const d=plateData(r),W=600,H=400;let y=118,o=`<svg viewBox=
  y=128;d.extra.forEach(([k,v])=>{o+=`<text x="372" y="${y}" font-size="8.5" fill="#3b4a4c" font-family="Helvetica,Arial,sans-serif">${esc(k)}</text><text x="372" y="${y+11}" font-size="9.5" font-weight="700" fill="#1d2a2c" font-family="Helvetica,Arial,sans-serif">${esc(v)}</text>`;y+=34});
  return o+`<line x1="360" y1="114" x2="360" y2="${H-36}" stroke="#5d6a6e" stroke-width=".8"/></svg>`}
 async function exportPlate(){const b=$('#plate');if(b){b.disabled=true;b.textContent='Building…'}
- try{const{jsPDF}=await import('jspdf'),r=R,d=plateData(r),doc=new jsPDF({unit:'pt',format:'letter'}),x0=90,y0=110,W=432,H=288;
+ try{const{jsPDF}=await import('jspdf').then(pdfTr),r=R,d=plateData(r),doc=new jsPDF({unit:'pt',format:'letter'}),x0=90,y0=110,W=432,H=288;
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(san(`Nameplate · ${name}`),x0,70);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(86,104,102);
   doc.text('Actual size 6 in × 4 in. Stainless steel, about 0.031 in thick; characters stamped or etched at least 5/32 in high (UG-118).',x0,86);doc.setTextColor(19,32,31);
   doc.setDrawColor(93,106,110);doc.setLineWidth(1.2);doc.setFillColor(226,231,232);doc.roundedRect(x0,y0,W,H,10,10,'FD');[[16,16],[W-16,16],[16,H-16],[W-16,H-16]].forEach(([x,y])=>{doc.setFillColor(255,255,255);doc.circle(x0+x,y0+y,4.5,'FD')});
@@ -895,7 +896,7 @@ const EXCL=['Installation, rigging and setting',((FLC())+' charge, evacuation an
 // items: [{name,S}] — one or more designs. pj: project (client, contact, project, site) or null to use the Proposal step fields.
 async function exportProposal(items,pj){const b=$('#prop');if(b){b.disabled=true;b.textContent='Building…'}
  const S0=S,R0=R,N0=name;items=items&&items.length?items:[{name,S:{...S}}];const use=it=>{S={...DEF,...it.S};name=it.name;R=calc();return R},back=()=>{S=S0;R=R0;name=N0};
- try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);const doc=new jsPDF({unit:'pt',format:'letter'}),PW=612,PH=792,M=54,ink=[19,32,31],mute=[86,104,102],teal=[13,74,42];
+ try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf').then(pdfTr),import('jspdf-autotable').then(atTr)]);const doc=new jsPDF({unit:'pt',format:'letter'}),PW=612,PH=792,M=54,ink=[19,32,31],mute=[86,104,102],teal=[13,74,42];
  const multi=items.length>1,cl=pj?{client:pj.client,contact:pj.contact,project:pj.name,site:pj.site}:{client:S.prClient,contact:S.prContact,project:S.prProject,site:S.prSite};
  const today=new Date(),dstr=today.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),until=new Date(today.getTime()+S.prValid*864e5).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),no=propNo();
  const RS=items.map(it=>{const r=use(it);return{it,r,price:propPrice(r),ins:S.ins}});back();const total=RS.reduce((a,x)=>a+x.price,0);
@@ -1323,7 +1324,7 @@ async function renderImg(fn,w,h){const tmp=document.createElementNS('http://www.
  const cv=document.createElement('canvas'),k=2;cv.width=w*k;cv.height=h*k;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.scale(k,k);cx.drawImage(img,0,0,w,h);return{data:cv.toDataURL('image/png'),w,h}}
 const san=t=>String(siTxt(t??'')).replace(/NH₃/g,((NMA()))).replace(/[−–]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x00-\xFF]/g,'');
 async function exportPDF(){const b=$('#pdf');if(b){b.disabled=true;b.textContent='Building PDF…'}
- try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);const r=R,hz=r.ori==='h';
+ try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf').then(pdfTr),import('jspdf-autotable').then(atTr)]);const r=R,hz=r.ori==='h';
  const el=await renderImg(hz?drawElH:drawEl,hz?1000:640,hz?560:960),pf=await renderImg(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[r.typ])||drawPf,1000,600);
  const doc=new jsPDF({unit:'pt',format:'letter'}),PW=612,PH=792,M=36,teal=[13,74,42],ink=[19,32,31],mute=[86,104,102];
  const today=new Date(),ds=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -1388,6 +1389,8 @@ const thBtn=()=>{const b=$('#thSw');if(!b)return;const L={auto:'◐ Auto',light:
 function applyTheme(redraw){const el=document.documentElement;if(THEME==='auto')el.removeAttribute('data-theme');else el.dataset.theme=THEME;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=darkNow()?'#0d1315':'#0d4a2a';thBtn();if(redraw){lastR3=null;draw()}}
 applyTheme(false);
 $('#thSw').addEventListener('click',()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('greenmill.theme',THEME)}catch(e){}applyTheme(true);toast(THEME==='auto'?'Theme follows the system.':THEME==='light'?'Light theme.':'Dark theme.')});
+{const b=$('#lgSw');b.textContent=LANG==='es'?'ES':'EN';b.title=LANG==='es'?'Idioma: español (toque para inglés)':'Language: English (tap for Spanish)';b.addEventListener('click',()=>setLang(LANG==='es'?'en':'es'))}
+startDom();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(THEME==='auto')applyTheme(true)})}catch(e){}
 $('#uSw').addEventListener('click',()=>{UNITS=SI()?'imp':'si';try{localStorage.setItem('greenmill.units',UNITS)}catch(e){}uBtn();lastR3=null;all(true);toast(SI()?'SI units: results are converted for display; the code formulas still run in US customary units.':'US customary units.')});
 $('#vtype').addEventListener('change',e=>{const v=e.target.value;if(v===S.typ)return;const keepQ=Object.fromEntries(Object.entries(S).filter(([k])=>/^(pr|np)/.test(k)));['cPl','cHd','cNz','cSup','rate','hEng','cEng','cStamp','cPaint','ins','cIns','cFr','pCont','pMar'].forEach(k=>keepQ[k]=S[k]);S={...DEF,...TYPES[v].def,...keepQ};name=`${TYPES[v].short} ${TYPES[v].tag}-101`;$('#dname').value=name;step='process';save();lastR3=null;all(true);toast(`Switched to ${lcT(TYPES[v].short)}.`)});
@@ -1471,7 +1474,7 @@ function pipeList(){const sel=(i,v)=>`<select data-i="${i}" data-k="svc">${Objec
   return `<div class="lrow ${r.ok?'':'bad'}"><div class="lin"><input data-i="${i}" data-k="tag" value="${esc(l.tag)}" aria-label="Line tag">${sel(i,l.svc)}<label>Load<input data-i="${i}" data-k="Q" type="number" step="5" value="${l.Q}"><span>TR</span></label><label>Eq. length<input data-i="${i}" data-k="L" type="number" step="5" value="${l.L}"><span>ft</span></label>${szs(i,l.size)}<button class="btn danger" data-del="${i}" aria-label="Remove line ${esc(l.tag)}">✕</button></div>
   <div class="lout"><b>NPS ${nps(r.n)} Sch ${r.sch}</b><span>${fm(r.m)} lb/h</span><span>${fm(r.v*60)} fpm${r.ph==='2'?' vapor':''}</span><span>${fm(r.dp,2)} psi/100 ft</span><span>${fm(r.dpTot,2)} psi total</span>${suc?`<span>${fm(r.dTtot,2)} °F loss</span>`:''}<span class="${r.wallOK?'':'r'}">wall ${fm(r.w*0.875,3)} ≥ ${fm(r.tm,3)}"</span><span class="${r.ok?'okt':'r'}">${r.ok?'OK':(r.wallOK?'Exceeds criterion':'Wall too thin')}</span></div></div>`}).join('')||'<p class="lede">No lines yet.</p>'}
 function pipeMd(){return `# Line list · Green's Lab\nSuction ${PS.Te} °F, condensing ${PS.Tc} °F, discharge ${PS.Tdis} °F, recirculation ${PS.n}:1\n\n| Line | Service | Load TR | Eq. ft | Size | lb/h | fpm | psi/100 ft | psi total | °F loss | Status |\n|---|---|---:|---:|---|---:|---:|---:|---:|---:|---|\n${PS.lines.map(l=>{const r=lineCalc(l);return `| ${l.tag} | ${SVC[l.svc]} | ${l.Q} | ${l.L} | NPS ${nps(r.n)} Sch ${r.sch} | ${fm(r.m)} | ${fm(r.v*60)} | ${fm(r.dp,2)} | ${fm(r.dpTot,2)} | ${['ds','ws','hg'].includes(l.svc)?fm(r.dTtot,2):'–'} | ${r.ok?'OK':'Check'} |`}).join('\n')}\n`}
-async function pipePdf(){try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);const doc=new jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),PW=792,M=36;
+async function pipePdf(){try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf').then(pdfTr),import('jspdf-autotable').then(atTr)]);const doc=new jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),PW=792,M=36;
  doc.setFillColor(13,19,21);doc.rect(0,0,PW,50,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text("Green's Lab",M,31);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(((FLC())+' line list · ASME B31.5'),PW-M,31,{align:'right'});doc.setTextColor(19,32,31);
  doc.setFontSize(9);doc.text(san(`Suction ${PS.Te} °F · condensing ${PS.Tc} °F · discharge ${PS.Tdis} °F · recirculation ${PS.n}:1 · criteria: suction ${PS.dsT}/${PS.wsT} °F per 100 ft, discharge ${PS.hgT} °F per 100 ft, HP liquid ${PS.liqP} psi per 100 ft and ${PS.liqV} ft/s, pumped ${PS.pumpV} ft/s, drain ${PS.drainV} ft/s`),M,70,{maxWidth:PW-2*M});
  autoTable(doc,{startY:92,theme:'grid',styles:{fontSize:8,cellPadding:3},headStyles:{fillColor:[13,74,42],textColor:255},margin:{left:M,right:M},

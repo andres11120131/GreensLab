@@ -33,6 +33,7 @@ It covers:
 - Budget quote, saved designs and side-by-side comparison
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
 - CO₂ (R-744) as well as NH₃ (R-717): CoolProp property tables, standstill-pressure check, ASHRAE 15 relief factor f = 1.0, automatic B16.5 flange class (300/600/900 by design pressure and temperature), CO₂ recirculator and cascade receiver presets
+- English or Spanish (header button EN/ES; default from the device language): the whole interface, the drawings in the app, toasts and the datasheet, proposal, calculation report and nameplate PDFs. The GA drawing (PDF/DXF) and the copied Markdown stay in English
 - Light, dark or automatic theme (header button; Auto follows the system), saved on the device
 - US customary or SI units (header button): inputs, results, drawings, PDFs, DXF (mm) and STEP (mm); the code formulas run in US units and the report shows both
 - Calculation report (PDF): cover with status and summary, run status, contents, chapters with numbered equations showing formula, values, substitution, result, code paragraph and limits, appendices (nomenclature, references, check details, disclaimer, GA drawing), version and input digest on every page
