@@ -59,6 +59,9 @@ export async function renderReport(M,jsPDF,autoTable){CONV=M.si?(await import('.
  for(const g of M.cover.summary){font('bold',10.5,INK);doc.text(san(g.title),sx,sy+10);sy+=16;
   autoTable(doc,{startY:sy,margin:{left:sx,right:PW-sx-sw},theme:'plain',body:g.rows.map(r=>r.map(san)),styles:{fontSize:8,cellPadding:{top:3,bottom:3,left:3,right:3},textColor:INK,lineColor:LINE,lineWidth:{bottom:.4}},
    columnStyles:{0:{fontStyle:'bold',cellWidth:sw*0.34},1:{cellWidth:sw*0.52},2:{cellWidth:sw*0.14,halign:'right',textColor:TEAL,fontSize:7.2}},didDrawPage:()=>{}});sy=doc.lastAutoTable.finalY+12}
+ // sign-off block: prepared / checked / approved, with lines for signature and date
+ if(M.sign&&sy<BOT-74){const g=M.sign,cw=(CWD-150)/3,y0=BOT-66;font('normal',7.5,MUTE);doc.text(san(`Report ${g.dwg?g.dwg+' \xb7 ':''}rev. ${g.rev}${g.revD?' \xb7 '+g.revD:''}`),X0,y0-8);
+  [['Prepared',g.by],['Checked',g.chk],['Approved',g.app]].forEach(([k,v],i)=>{const x=X0+i*cw;doc.setDrawColor(...LINE);doc.setLineWidth(.6);doc.line(x,y0+30,x+cw-14,y0+30);font('bold',8,INK);doc.text(san(k),x,y0+6);font('normal',8.5,INK);doc.text(san(v||''),x,y0+20);font('normal',7,MUTE);doc.text(san('Signature / date'),x,y0+40)})}
  // maker mark and traceability at the bottom of the cover
  if(M.brandLogo){try{const h=26,w=h*1336/462;font('normal',7.5,MUTE);doc.text('Prepared with',X0+CWD-w-6,BOT-12,{align:'right'});doc.addImage(M.brandLogo,'PNG',X0+CWD-w,BOT-28,w,h)}catch(e){}}
  font('normal',7.5,MUTE);doc.text(san(`Build ${M.version}   \xb7   Input digest ${M.digest}   \xb7   Generated ${M.generated}`),X0,BOT+2);

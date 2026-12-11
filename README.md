@@ -43,6 +43,11 @@ It covers:
 - CAD export: STEP solids: the vessel is one fused body (shell, heads, rings, nozzle necks, WN flanges and pads, with the cavity and nozzle bores cut, nozzles flush inside) and the supports a second body, built with OpenCascade; if the kernel fails the export falls back to separate exact solids. Opens in SolidWorks, Inventor, NX, Solid Edge, Fusion and FreeCAD and STL mesh, all in inches
 - Simulation and 3D printing (Report step): FEA load and boundary-condition sheet (JSON and CSV: material, pressures, hydrotest, hydrostatic head, nozzle loads, support restraints, in the STEP frame and units) with the fused STEP solid; CFD fluid domain (inside volume with nozzle bores extended five diameters) in STEP and STL plus a JSON of named inlet/outlet patches; a watertight print model in binary STL and 3MF at 1:10, 1:20 or 1:50, hollow or solid, walls thickened to a printable minimum, optionally split in two halves lying flat
 - Recirculator pump step: duty point, total dynamic head, brake power, motor size and NPSH with suction-line friction
+- Weld seams (shell courses, circumferential and staggered longitudinal seams) with nozzle-to-seam clearance, close-opening checks (UG-42 / UG-36(c)(3)), project specification inputs (plate size, seam clearance, nozzle projection, flange clearance)
+- Drawing control (drawing number, revisions, prepared / checked / approved) on the GA and the report cover; GA in English or Spanish; data sheet for ASME Form U-1A
+- Digital signature of every exported PDF with the user's certificate (.p12/.pfx, CMS SHA-256, kept in memory only)
+- Mid-surface STEP (shell, heads and necks at mid-thickness, thickness in each surface name) for shell-element FEA
+- User manual in Spanish (`docs/MANUAL-es.md`, also behind the ? button)
 - Bill of materials with weights, CSV download and a page in the datasheet PDF
 - A customer proposal PDF (exclusions and clarifications editable and kept on the device): your company and logo, client and project, scope of supply, design basis, lump-sum price (optional breakdown), schedule, payment and delivery terms, warranty, exclusions, acceptance signatures and the preliminary drawing
 - A two-page PDF datasheet (elevation, design data, nozzle schedule, process flow, streams, checks and budget price) and a report you can copy as Markdown. Windows opens a Save dialog; Android opens the share sheet so you can save to Files or send by email.
@@ -116,6 +121,10 @@ The installer needs an Authenticode code-signing certificate to drop the "Unknow
 - **OV or EV certificate** from a certificate authority, often stored on a hardware token or in a cloud HSM.
 
 Once you have one, add its details as secrets and the workflow can sign the `.msi` and `.exe`.
+
+### Tests
+
+`npm run build && npm test` checks every preset against hand calculations written from the Code text (UG-27, UG-32, UG-37, UG-28, Zick, lugs, ASCE 7-22 seismic and wind) and against `tests/golden.json`. After an intended change, run `npm test -- --update` and commit the new golden file. CI runs the tests and the release waits for them. Needs Playwright with Chromium (`npm i --no-save playwright && npx playwright install chromium`).
 
 ### Releasing a new version
 

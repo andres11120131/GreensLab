@@ -1,0 +1,74 @@
+// Green's Lab regression and hand-calculation tests.
+// Usage: npm run build && npm test            (compare)
+//        npm run build && npm test -- --update (rewrite tests/golden.json after an intended change)
+// Needs Playwright with Chromium (npx playwright install chromium). Serves dist/ on a free port, opens the app with the debug hook
+// (localStorage greenmill.debug = 1 exposes window.__gl) and checks every preset.
+// Part 1, hand calculations written here independently of src/main.js from the Code text: UG-27(c)(1), UG-32(d), UG-37, UG-28 (Pa from B),
+// Zick (Megyesy constants), lifting-lug plate checks, ASCE 7-22 seismic Cs (§15.4.1/15.4.2/12.8.1.1), leg period, wind (Ch. 26/29).
+// Part 2, golden values: the main results of every preset must match tests/golden.json (relative 1e-6).
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+import { props, chartB } from '../src/materials.js';
+const require = createRequire(import.meta.url);
+let pw; try { pw = require('playwright') } catch (e) { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')) }
+const ROOT = path.resolve('dist'), UPDATE = process.argv.includes('--update'), GOLD = path.resolve('tests/golden.json');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
+await new Promise(ok => srv.listen(0, ok)); const URL = `http://127.0.0.1:${srv.address().port}/`;
+let fails = 0, checks = 0; const fail = (m) => { fails++; console.log('  FAIL ' + m) };
+const near = (name, got, exp, tol = 0.005) => { checks++; const d = Math.abs(got - exp), s = Math.max(Math.abs(exp), 1e-9); if (!(d <= tol * s || d < 1e-9)) fail(`${name}: got ${got}, expected ${exp}`) };
+const truth = (name, c) => { checks++; if (!c) fail(name) };
+const b = await pw.chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+await ctx.addInitScript(() => { localStorage.clear(); localStorage.setItem('greenmill.debug', '1'); localStorage.setItem('greenmill.lang', 'en'); localStorage.setItem('greenmill.units', 'imp') });
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto(URL); await p.waitForFunction(() => window.__gl && window.__gl.R());
+const nPre = await p.$$eval('#preset option', o => o.length);
+const gold = UPDATE ? {} : JSON.parse(fs.readFileSync(GOLD, 'utf8'));
+const pick = (r) => ({ D: r.D, TT: r.TT, tSn: r.tSn, tHn: r.tHn, mawp: r.mawp, dry: r.dry, op: r.op, hyd: r.hyd,
+  rf: (r.rf || []).map(x => [x.t, x.A ?? 0, x.Av ?? 0, x.pad ? x.pad.te : 0]), sup: [r.sup.type, r.sup.ratio, r.sup.F, r.sup.lat && r.sup.lat.T || 0],
+  lug: r.lug ? [r.lug.mode || '', r.lug.t || 0, r.lug.W || 0, r.lug.ratio] : null, tail: r.tail ? [r.tail.t || 0, r.tail.W || 0, r.tail.ratio] : null,
+  loc: r.loc ? r.loc.worst : 0, ext: r.ext && r.ext.rated ? [r.ext.sh.A, r.ext.sh.B, r.ext.sh.Pa] : null, total: r.q ? r.q.total : 0, warn: r.W.length });
+const cmp = (pre, a, g, k = '') => { if (typeof a === 'number' && typeof g === 'number') return near(`preset ${pre} golden ${k}`, a, g, 1e-6); if (Array.isArray(a) && Array.isArray(g)) { checks++; if (a.length !== g.length) return fail(`preset ${pre} golden ${k} length ${a.length} vs ${g.length}`); a.forEach((x, i) => cmp(pre, x, g[i], `${k}[${i}]`)); return } if (a && g && typeof a === 'object') { for (const kk of new Set([...Object.keys(a), ...Object.keys(g)])) cmp(pre, a[kk], g[kk], k ? `${k}.${kk}` : kk); return } checks++; if (a !== g) fail(`preset ${pre} golden ${k}: ${JSON.stringify(a)} vs ${JSON.stringify(g)}`) };
+for (let i = 0; i < nPre; i++) {
+  await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, String(i)); await p.waitForTimeout(150);
+  const { r, S } = await p.evaluate(() => ({ r: JSON.parse(JSON.stringify(__gl.R(), (k, v) => typeof v === 'function' ? undefined : v)), S: JSON.parse(JSON.stringify(__gl.S())) }));
+  console.log(`preset ${i}: ${r.typ} ${r.ori} D ${r.D} T/T ${r.TT}`);
+  const P = S.P, Sv = S.S, E = S.E, CA = S.CA, D = r.D, Rc = D / 2 + CA, Dc = D + 2 * CA, mp = props(S.mat, S.Tmax);
+  // UG-27(c)(1) and UG-32(d)
+  near(`p${i} UG-27 t`, r.tS, P * Rc / (Sv * E - 0.6 * P)); truth(`p${i} shell plate ≥ t + CA`, r.tSn + 1e-9 >= r.tS + CA);
+  near(`p${i} UG-27 MAWP shell`, r.mS, Sv * E * (r.tSn - CA) / (Rc + 0.6 * (r.tSn - CA)));
+  near(`p${i} UG-32(d) t`, r.tH, P * Dc / (2 * Sv * E - 0.2 * P)); near(`p${i} UG-32(d) MAWP head`, r.mH, 2 * Sv * E * (r.tHf - CA) / (Dc + 0.2 * (r.tHf - CA)));
+  // UG-37 area replacement (set-in nozzle, F = 1, E = 1, fillet A41 only)
+  const fr = Math.min(1, mp.Sn / Sv), trS = P * Rc / (Sv - 0.6 * P), trH = P * 0.9 * Dc / (2 * Sv - 0.2 * P);
+  for (const x of r.rf || []) { if (x.exempt) continue; const z = r.nz.find(q => q.t === x.t), head = /head/i.test(z.on), tr = head ? trH : trS, t = head ? r.tHf - CA : r.tSn - CA, od = z.p[1], id = z.p[2], d = id + 2 * CA, tn = (od - id) / 2 * 0.875 - CA, trn = P * (d / 2) / (mp.Sn - 0.6 * P);
+    const A = d * tr + 2 * tn * tr * (1 - fr), e = t - tr, A1 = Math.max(d * e - 2 * tn * e * (1 - fr), 2 * (t + tn) * e - 2 * tn * e * (1 - fr)), A2 = Math.max(0, Math.min(5 * (tn - trn) * fr * t, 5 * (tn - trn) * fr * tn)), leg = Math.max(0.25, 0.7 * Math.min(tn + CA, t + CA));
+    near(`p${i} UG-37 ${x.t} A`, x.A, A); near(`p${i} UG-37 ${x.t} Av`, x.Av, A1 + A2 + leg * leg * fr) }
+  // UG-28: Pa = 4B / (3 Do/t), B from the material chart at the design temperature
+  if (r.ext && r.ext.rated) { const ch = { cs: 'CS-2', cs333: 'CS-2', ss304: 'HA-1', ss316l: 'HA-4' }[S.mat]; near(`p${i} UG-28 B`, r.ext.sh.B, chartB(ch, r.ext.sh.A, S.Tmax), 0.002); near(`p${i} UG-28 Pa`, r.ext.sh.Pa, 4 * r.ext.sh.B / (3 * (r.ext.Do / r.ext.t)), 0.002) }
+  // Zick, Megyesy constants (120° saddles)
+  if (r.sup.zick) { const z = r.sup.zick, H = D / 4, L = r.TT, A = 0.2 * L, Rm = z.Rm, t = z.t, Q = Math.max(r.op, r.hyd) / 2, den = 1 + 4 * H / (3 * L);
+    const M1 = Q * A * (1 - (1 - A / L + (Rm * Rm - H * H) / (2 * A * L)) / den), M2 = Q * L / 4 * ((1 + 2 * (Rm * Rm - H * H) / (L * L)) / den - 4 * A / L), K1 = A <= Rm / 2 ? 0.335 : 0.107, K2 = A <= Rm / 2 ? 0.880 : 1.171;
+    near(`p${i} Zick M1`, z.M1, M1); near(`p${i} Zick M2`, z.M2, M2); near(`p${i} Zick S1 midspan`, z.S1m, M2 / (Math.PI * Rm * Rm * t)); near(`p${i} Zick S1 saddle`, z.S1s, Math.abs(M1) / (K1 * Math.PI * Rm * Rm * t)); near(`p${i} Zick S2 shear`, z.S2, K2 * Q / (Rm * t)) }
+  // lifting lugs: plate checks at the governing load
+  if (r.lug && r.lug.ok) { const L = r.lug; near(`p${i} lug net tension`, L.ft, L.Tm / ((L.W - L.dh) * L.t)); near(`p${i} lug tear-out`, L.fv, L.Tm / (2 * (L.R - L.dh / 2) * L.t)); near(`p${i} lug bearing`, L.fp, L.Tm / (L.dp * L.t)); truth(`p${i} lug ratio ≤ 1`, L.ratio <= 1 + 1e-9);
+    const th = (S.lugAng || 60) * Math.PI / 180, Pv = (S.lugImp || 1.5) * r.dry / 2; near(`p${i} lug sling tension`, L.T, Pv / Math.sin(th)) }
+  // seismic Cs (ASCE 7-22 §15.4): R 2 legs/skirt, 3 saddles; plateau, SD1/T, minimums, rigid
+  if (S.latM === 'asce' && S.SDS > 0) { const lat = r.sup.lat, H = r.ori === 'h', R = H ? 3 : 2, Ie = S.Ie, T = lat.T || 0; let Cs;
+    if (T && T < 0.06) Cs = 0.30 * S.SDS * Ie; else { Cs = S.SDS * Ie / R; if (T && S.SD1 > 0) Cs = Math.min(Cs, T <= S.TL ? S.SD1 * Ie / (T * R) : S.SD1 * S.TL * Ie / (T * T * R)); Cs = Math.max(Cs, 0.044 * S.SDS * Ie, 0.03, S.S1 >= 0.6 ? 0.8 * S.S1 * Ie / R : 0) }
+    const c = lat.cases.find(q => q.n === 'seismic'); near(`p${i} seismic 0.7E`, c.F, 0.7 * Cs * r.op);
+    if (r.sup.type === 'legs' && r.sup.leg) { const g = 386.1, Ls = S.Hleg, I = r.sup.leg.I; near(`p${i} leg period`, T, 2 * Math.PI * Math.sqrt(r.op / (g * 4 * 3 * 29e6 * I / Ls ** 3))) } }
+  // the GA sheet, the calculation report model and the BOM build without errors
+  { const ok = await p.evaluate(async () => { try { __gl.sheet(); await __gl.report(); __gl.bom(); return '' } catch (e) { return String(e && e.stack || e) } }); truth(`p${i} GA sheet, report and BOM build${ok ? ': ' + ok.slice(0, 200) : ''}`, !ok) }
+  const pk = pick(r); if (UPDATE) gold[i] = pk; else if (gold[i]) cmp(i, pk, gold[i]); else fail(`preset ${i} has no golden values (run with --update)`);
+}
+// wind on preset 0 outdoors, independent integration (Eq. 26.10-1, Table 26.11-1 exposure C, Fig. 29.4-1, Kd 0.95 legs, G 0.85)
+await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+{ const { r, S } = await p.evaluate(() => { const S = __gl.S(); S.wLoc = 'out'; const r = __gl.calc(); return { r: JSON.parse(JSON.stringify(r, (k, v) => typeof v === 'function' ? undefined : v)), S: JSON.parse(JSON.stringify(S)) } });
+  const al = 9.8, zg = 2460, Kz = z => 2.41 * Math.pow(Math.max(z, 15) / zg, 2 / al), q = z => 0.00256 * Kz(z) * S.Kzt * S.Vw ** 2, Ro = r.D / 2 + r.tSn, hd = r.D / 4 + r.tHn, Deff = (2 * Ro + (S.ins === 'yes' ? 2 * S.tIns : 0)) / 12, hb = S.Hleg;
+  const z0 = (hb - hd) / 12, ztop = (hb + r.TT + hd) / 12, hD = ztop / Deff, dq = Deff * Math.sqrt(q(ztop)), tab = dq > 2.5 ? [0.5, 0.6, 0.7] : [0.7, 0.8, 1.2], Cf = hD <= 1 ? tab[0] : hD >= 25 ? tab[2] : hD < 7 ? tab[0] + (tab[1] - tab[0]) * (hD - 1) / 6 : tab[1] + (tab[2] - tab[1]) * (hD - 7) / 18;
+  let F = 0; const n = 2000; for (let k = 0; k < n; k++) { const za = z0 + (ztop - z0) * (k + 0.5) / n; F += q(za) * 0.95 * 0.85 * Cf * Deff * (ztop - z0) / n }
+  F += q(hb / 24) * 0.95 * 0.85 * 1.2 * 4 * (r.sup.leg.od / 12) * (hb / 12);
+  const c = r.sup.lat.cases.find(x => x.n === 'wind'); truth('wind case present outdoors', !!c); if (c) near('p0 wind 0.6W (integrated by hand)', c.F, 0.6 * F, 0.01) }
+truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
+if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
+await b.close(); srv.close();
+console.log(`${checks} checks, ${fails} failed`); process.exit(fails ? 1 : 0);

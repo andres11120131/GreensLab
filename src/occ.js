@@ -77,3 +77,25 @@ export async function printModel(parts,cav,bores,{k,hollow,split}){await init();
  // put the model on the build plate (z = 0) near the origin
  const all=objs.map(o=>o.shape.boundingBox.bounds),mn=[0,1,2].map(i=>Math.min(...all.map(b=>b[0][i])));
  return objs.map(o=>{const sh=o.shape.translate([-mn[0],-mn[1],-mn[2]]),mesh=meshOf(sh,sizeOf(sh)),bx=sh.boundingBox.bounds;return{name:o.name,mesh,check:edgeCheck(mesh.triangles),bounds:bx}})}
+
+// ---------- Mid-surface model for shell elements ----------
+// Shell, both 2:1 heads and every nozzle neck as surfaces at mid-thickness (separate named faces that share their edges), with the
+// holes cut where the necks enter. g: {H, Ri, TT, tS, tH, nz:[{t, r, tn, B, d, face}]}, model frame and units of cadModel (inches).
+// Flanges, pads and supports are left out: apply them in the FEA model as rigid ends, local thickness or springs.
+export async function midSTEP(g,name,unit='inch'){const oc=await init();
+ const Rm=g.Ri+g.tS/2,bm=g.Ri/2+g.tH/2,TT=g.TT,ax=R.makeAx1([0,0,0],[0,0,1]);
+ const revW=dr=>{const sk=dr.sketchOnPlane('XZ'),mk=new oc.BRepPrimAPI_MakeRevol(sk.wire.wrapped,ax,false);return R.cast(mk.Shape())};
+ // the revolution seam (canonical +X) is turned away from the nozzles: booleans across the seam do not survive the STEP round trip
+ let phi=135;if(!g.H){const an=g.nz.map(n=>Math.atan2(n.B[1],n.B[0])*180/Math.PI).filter((a,i)=>Math.hypot(g.nz[i].B[0],g.nz[i].B[1])>1);let best=-1;for(let a=0;a<360;a+=7.5){const m=Math.min(180,...an.map(b=>Math.abs(((a-b)%360+540)%360-180)));if(m>best){best=m;phi=a}}}
+ // build in the canonical frame (axis +Z), cut and add the necks there, turn the horizontal vessel onto +X at the end
+ const place=s=>s.rotate(phi,[0,0,0],[0,0,1]),toC=v=>g.H?[-v[2],v[1],v[0]]:v,fin=s=>g.H?s.rotate(90,[0,0,0],[0,1,0]):s;
+ let bot=place(revW(R.draw([0,-bm]).ellipseTo([Rm,0],Rm,bm,0,false,true).done())),cyl=place(revW(R.draw([Rm,0]).lineTo([Rm,TT]).done())),top=place(revW(R.draw([Rm,TT]).ellipseTo([0,TT+bm],Rm,bm,0,false,true).done()));
+ const inner=place(R.draw([0,-bm]).ellipseTo([Rm,0],Rm,bm,0,false,true).lineTo([Rm,TT]).ellipseTo([0,TT+bm],Rm,bm,0,false,true).close().sketchOnPlane('XZ').revolve([0,0,1]));
+ const necks=[];let holes=null;
+ for(const n0 of g.nz){const n={...n0,B:toC(n0.B),d:toC(n0.d),face:toC(n0.face)},dep=g.tS+g.tH+2,st=[n.B[0]-n.d[0]*dep,n.B[1]-n.d[1]*dep,n.B[2]-n.d[2]*dep],L=(n.face[0]-st[0])*n.d[0]+(n.face[1]-st[1])*n.d[1]+(n.face[2]-st[2])*n.d[2];
+  const hole=R.makeCylinder(n.r,2*dep,st,n.d);holes=holes?holes.fuse(hole):hole;
+  const f=R.makeCylinder(n.r,L,st,n.d).faces.find(x=>x.geomType==='CYLINDRE');if(f){const ct=new oc.BRepAlgoAPI_Cut(f.wrapped,inner.wrapped);necks.push({shape:R.cast(ct.Shape()),name:`${n.t} neck t ${n.tn.toFixed(4)} in`,color:'#9fb3b8'})}}
+ if(holes){bot=bot.cut(holes);cyl=cyl.cut(holes);top=top.cut(holes)}
+ bot=fin(bot);cyl=fin(cyl);top=fin(top);necks.forEach(x=>{x.shape=fin(x.shape)});
+ const shapes=[{shape:cyl,name:`Shell t ${g.tS.toFixed(4)} in`,color:'#c9d3d6'},{shape:bot,name:`${g.H?'Left':'Bottom'} head t ${g.tH.toFixed(4)} in`,color:'#b8c4c7'},{shape:top,name:`${g.H?'Right':'Top'} head t ${g.tH.toFixed(4)} in`,color:'#b8c4c7'},...necks];
+ const blob=R.exportSTEP(shapes,{unit,modelUnit:'inch'});return blob.arrayBuffer()}

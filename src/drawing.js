@@ -70,10 +70,10 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
  const cell=(x0,x1,y0,y1,lab,val,vh=.12)=>{pl('BORDER',[pp(x0,y0),pp(x1,y0),pp(x1,y1),pp(x0,y1)]);tx('TEXT',pp(x0+.06,y1-.12),S(.07),lab,'l','b',S(x1-x0-.12));tx('TEXT',pp(x0+.06,y0+.08),S(vh),val,'l','b',S(x1-x0-.12))};
  const r1=tby+1.62,r2=tby+1.08,r3=tby+.54,r4=tby;
  cell(tbx,tbx+3.6,r2,r1,'CLIENT',T.client);cell(tbx+3.6,tbx+7.2,r2,r1,'PROJECT',T.project);cell(tbx+7.2,SW-.5,r2,r1,'SIZE','D');
- cell(tbx,tbx+2.4,r3,r2,'DRAWN',T.drawn);cell(tbx+2.4,tbx+4.8,r3,r2,'CHECKED','');cell(tbx+4.8,tbx+7.2,r3,r2,'APPROVED','');cell(tbx+7.2,SW-.5,r3,r2,'SCALE',`1:${N}`);
+ cell(tbx,tbx+2.4,r3,r2,'DRAWN',T.drawn);cell(tbx+2.4,tbx+4.8,r3,r2,'CHECKED',T.chk||'');cell(tbx+4.8,tbx+7.2,r3,r2,'APPROVED',T.app||'');cell(tbx+7.2,SW-.5,r3,r2,'SCALE',`1:${N}`);
  cell(tbx,tbx+2.4,r4,r3,'DATE',T.date);cell(tbx+2.4,tbx+7.2,r4,r3,'DRAWING NO.',T.dwg,.14);cell(tbx+7.2,tbx+8.6,r4,r3,'REV',T.rev);cell(tbx+8.6,SW-.5,r4,r3,'SHEET','1 OF 1');
  // revision block (top right)
- let y=table(tbx,SH-.5,[.6,5.2,2.2,2],[[T.rev,T.revDesc||'ISSUED FOR APPROVAL',T.date,T.drawn]],{head:['REV','DESCRIPTION','DATE','BY'],h:.09,rowH:.2});
+ let y=table(tbx,SH-.5,[.6,5.2,2.2,2],[...(T.revHist||[]).map(h=>[h[0]||'',h[2]||'',h[1]||'',h[3]||'']),[T.rev,T.revDesc||'ISSUED FOR APPROVAL',T.date,T.drawn]],{head:['REV','DESCRIPTION','DATE','BY'],h:.09,rowH:.2});
  // design data
  y=table(tbx,y-.45,[3.6,6.4],G.data,{title:'DESIGN DATA',h:.085,rowH:.19});
  // nozzle schedule
@@ -155,7 +155,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
 
 // ---------- writers ----------
 const f6=v=>{const s=(Math.abs(v)<1e-9?0:v).toFixed(4);return s};
-const asc=s=>String(s).replace(/[^\x20-\x7e]/g,c=>({'°':'%%d','±':'%%p','Ø':'%%c','×':'x','½':'1/2','¼':'1/4','¾':'3/4','²':'2','³':'3','·':'-','–':'-','—':'-','₃':'3','₂':'2','≤':'<=','≥':'>=','′':"'",'″':'"','…':'...'})[c]||'?');
+const asc=s=>String(s).replace(/[^\x20-\x7e]/g,c=>/[À-ÿ¡¿]/.test(c)&&!'×½¼¾²³·°±Ø'.includes(c)?'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'):({'°':'%%d','±':'%%p','Ø':'%%c','×':'x','½':'1/2','¼':'1/4','¾':'3/4','²':'2','³':'3','·':'-','–':'-','—':'-','₃':'3','₂':'2','≤':'<=','≥':'>=','′':"'",'″':'"','…':'...'})[c]||'?');
 export function sheetDXF({prims},K=1){const E=[],ac=[];const f6=v=>{const x=v*K;return(Math.abs(x)<1e-9?0:x).toFixed(4)};
  const L={BORDER:[7,'CONTINUOUS'],OUTLINE:[7,'CONTINUOUS'],NOZZLES:[5,'CONTINUOUS'],SUPPORTS:[3,'CONTINUOUS'],CENTER:[1,'CENTER'],HIDDEN:[8,'HIDDEN'],DIM:[4,'CONTINUOUS'],TEXT:[7,'CONTINUOUS'],LEVELS:[6,'HIDDEN']};
  const lt=p=>p.lt?`\n6\n${p.lt}`:'';
