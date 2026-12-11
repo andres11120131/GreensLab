@@ -72,24 +72,28 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.16.0 (done 2026-12-11): materials verified against II-D 2025
+See the table under the rule below. External pressure now uses the Code tables of CS-2, HA-1 and HA-4 at the design temperature (log-log between points, linear between temperature curves); the stainless approximation warning is gone.
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
-Verification done 2026-12-11 with legitimate public sources only (II-D 2025 is paid and was not available; a Sonnet agent searched, results re-checked):
-| Data | Status | Source |
-|---|---|---|
-| Room-temperature S, all four materials | Verified (Appendix 1 criteria with ASTM minimum Su/Sy) | ASTM A240-20, A333-24 samples (iteh.ai); ATI 316L datasheet |
-| S at 650 °F, 304 (12.0) and 316L (10.2) | Verified | engineersedge.com allowable-stress table |
-| S of 304/316L at 200–600 °F | **Not verified** (no public reproduction of Table 1A found) | – |
-| 516-70 yield 100–650 °F | Verified; **650 °F corrected 28.7 → 28.2 ksi in v0.11.1** | Holtec HI-STORM FSAR Table 3.3.2 (NRC ML15071A461, "from ASME II-D"); mechcodex.com |
-| 304 yield | Partly: an unnamed austenitic "Alloy X" in the same FSAR (Table 3.3.1) has our values at 100–500 °F, 18.3 vs our 18.4 at 600 °F; not changed | NRC ML15071A461 |
-| 316L and SA-333 Gr 6 yield at temperature | **Not verified** | – |
-| E, carbon steel and austenitic stainless, −325 to 700 °F | Verified (CS at 70 °F: 29.4 here vs 29.5 in B31.1-1995) | engineeringtoolbox.com (ASME B31.1-1995 table) |
-| TE-1 at 70–600 °F, both groups; 100 °F (6.5 / 8.6) | Verified | ASME B31.1-2001 Table B-1 (NRC ML031470601); Holtec FSAR |
-| TE-1 at −100 °F (5.9 / 8.2) | **Not verified** | – |
-| 316L minimum tensile/yield 70/25 ksi; SA-333 Gr 6 60/35 ksi | Verified | ATI 316L datasheet; ASTM A333-24 sample |
-Pending: Carlos to provide the II-D 2025 pages (Tables 1A, Y-1, TM-1, TE-1 for these materials) so the rest can be checked.
-Page numbers in II-D 2025 (Customary), from the table of contents Carlos sent (the 30-page preview has no data): material locating guideline p. 3; Table 1A pp. 8–175; Y-1 pp. 814–1149; TE-1 p. 1152; TM-1 p. 1184; PRD p. 1190; Fig. CS-2 p. 1196 and its table p. 1275; Fig. HA-1 (304) p. 1203, table p. 1279; Fig. HA-4 (316L) p. 1206, table p. 1281.
+Verification against II-D 2025 (Customary), the full PDF provided by Carlos on 2026-12-11 (pages as numbered in the book):
+| Data | Result |
+|---|---|
+| Table 1A, SA-516 70 plate (K02700) | **Corrected**: 20.0 ksi to 500 °F, 19.4 at 600, 18.8 at 650 (was 20.0 flat) |
+| Table 1A, SA-106 B, SA-333 6 (K03006) | 17.1 ksi to 650 °F: matches |
+| Table 1A, SA-240 304 / SA-312 TP304 (S30400), SA-240 316L / SA-312 TP316L (S31603), lower values (no note G5) | Match |
+| Table 1A chart numbers | CS-2 (carbon steel), HA-1 (304), HA-4 (316L) |
+| Table Y-1, SA-516 70 and SA-240 304 | Match |
+| Table Y-1, SA-333 6 | **Corrected**: 200 °F 32.1 (was 32.0), 650 °F 25.9 (was 26.4) |
+| Table Y-1, SA-240 316L | **Corrected**: 300 °F 19.0 (was 19.2), 600 °F 15.6 (15.5), 650 °F 15.3 (15.1) |
+| Table TM-1, carbon steel C ≤ 0.30 % | **Corrected** −100 °F 30.3, 400 °F 27.9, 600 °F 26.5 |
+| Table TM-1, Group G (austenitic) | **Corrected** −100 °F 29.2, 200 °F 27.5, 400 °F 26.4, 500 °F 25.9 |
+| Table TE-1, coefficient B, Group 1 and Group 3 | CS matches; austenitic 600 °F **corrected** 9.8 → 9.9. TE-1 starts at 70 °F: the −100 °F values (not from the Code) were removed, the 70 °F value is used below 70 °F |
+| Table PRD | ν 0.30 / 0.31, density 0.280 / 0.290 lb/in³ in the FEA sheet; weights keep 0.2836 lb/in³ for carbon steel (fabrication practice), 0.290 for stainless |
+| Subpart 3 Tables CS-2, HA-1, HA-4 | Now used directly (`CHARTS` in `src/materials.js`), replacing the CS-2 approximation and the scaled-CS-2 approximation for stainless |
+All values in `src/materials.js` are now checked against II-D 2025.
 
 ## Status
 All five tasks approved on 2026-12-10 are done (v0.7.2 → v0.10.0). Next work needs Carlos's go-ahead; see "Not done / ideas". Work in Spanish with Carlos. Ideas under "Not done / ideas" still need his go-ahead.

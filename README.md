@@ -22,7 +22,7 @@ It covers:
 - Diameter by vapor velocity (Souders-Brown) or, for receivers, by pump-down volume
 - Control levels (LALL, NLL, LAH, LAHH) and NPSH available
 - Nozzle sizing by velocity limits
-- Shell and head materials: SA-516-70 (70N below −20 °F), SA-333 Gr 6, SA-240 304 and SA-240 316L, with allowable stress, yield, E and expansion from ASME II-D at the design temperature (`src/materials.js`); matching nozzle necks (SA-106 B, SA-333 Gr 6, SA-312 TP304/TP316L), flanges, impact-test rules (UCS-66, UHA-51) and price factor
+- Shell and head materials: SA-516-70 (70N below −20 °F), SA-333 Gr 6, SA-240 304 and SA-240 316L, with allowable stress, yield, E, expansion, Poisson's ratio and the external-pressure charts (CS-2, HA-1, HA-4) from ASME II-D 2025 at the design temperature, checked against the 2025 edition (`src/materials.js`); matching nozzle necks (SA-106 B, SA-333 Gr 6, SA-312 TP304/TP316L), flanges, impact-test rules (UCS-66, UHA-51) and price factor
 - ASME VIII-1 shell and 2:1 head thickness, MAWP and hydrotest pressure
 - Nozzle neck schedule by UG-45 and reinforcement by UG-37 area replacement (reinforcing pads sized when needed)
 - Vessel nameplate (UG-116 data plus refrigeration data) as a preview and an actual-size PDF
