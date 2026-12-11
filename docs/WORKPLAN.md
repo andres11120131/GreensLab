@@ -23,6 +23,22 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 - **Materials**: Mechanical step "Shell and head material": SA-516-70 (N), SA-333 Gr 6 (pipe; warning above 24" ID), SA-240 304, SA-240 316L. Sets S at the design temperature (re-set when Tmax changes unless S was edited), necks/flanges/pads/lugs in BOM, GA, nameplate, datasheet, proposal and report; UG-37 uses the neck allowable; weights use the density; quote multiplies plate/heads/pads by a price factor (304 ×3.5, 316L ×4.5, SA-333 ×1.4); UCS-66 / SA-333 (−50 °F) / UHA-51(d) impact checks; external pressure for stainless approximates HA-1 by scaling CS-2 by the yield ratio and using E of stainless (flagged in the checks).
 - Values in `src/materials.js` are rounded from II-D and must be checked against the Code edition in force.
 
+## Rule for `src/materials.js` (Carlos, 2026-12-11)
+Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
+
+Verification done 2026-12-11 with public sources only (II-D 2025 is paid and was not available):
+| Data | Status | Source |
+|---|---|---|
+| Room-temperature S, all four materials | Verified (Appendix 1 criteria with ASTM minimum Su/Sy) | ASTM A240-20 (304: 75/30 ksi); A516-70 70/38 ksi |
+| S at 650 °F, 304 (12.0) and 316L (10.2) | Verified | engineersedge.com allowable-stress table |
+| S of 304/316L at 200–600 °F | **Not verified** | – |
+| 516-70 yield 38.0 (100 °F), 32.5 (400 °F) | Verified | mechcodex.com SA-516-70 page |
+| Other Y-1 values (516-70 at 200/300/500/600 °F; 304; 316L; SA-333 Gr 6) | **Not verified** | – |
+| E, carbon steel and austenitic stainless, −325 to 700 °F | Verified (CS at 70 °F: 29.4 here vs 29.5 in B31.1-1995) | engineeringtoolbox.com (ASME B31.1-1995 table) |
+| TE-1 coefficients | **Not verified** (secondary sources disagree by a few %) | – |
+| 316L minimum tensile 70 ksi | **Not verified** (one source says 75) | – |
+Pending: Carlos to provide the II-D 2025 pages (Tables 1A, Y-1, TM-1, TE-1 for these materials) so the rest can be checked.
+
 ## Status
 All five tasks approved on 2026-12-10 are done (v0.7.2 → v0.10.0). Next work needs Carlos's go-ahead; see "Not done / ideas". Work in Spanish with Carlos. Ideas under "Not done / ideas" still need his go-ahead.
 

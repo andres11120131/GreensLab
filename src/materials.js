@@ -1,8 +1,16 @@
 // Shell and head materials with ASME Section II, Part D data, interpolated linearly in temperature (°F).
 // S: maximum allowable stress (Table 1A; for austenitic stainless the lower values, without the footnote allowing
 // slight permanent strain). Sy: yield strength (Table Y-1). E: modulus of elasticity (Table TM-1). TE: mean coefficient
-// of thermal expansion from 70 °F (Table TE-1). Values are rounded from the tables and must be checked against the
-// edition of the Code that governs the job.
+// of thermal expansion from 70 °F (Table TE-1).
+// Verification status (2026-12-11). The governing edition is ASME BPVC 2025, Section II Part D; it is paid and was not
+// available to check, so values were compared with public secondary sources only:
+//  - Verified: room-temperature S of all four materials (Appendix 1 criteria min(Su/3.5, 2/3 Sy) with ASTM minimums:
+//    516-70 20.0, 304 20.0, 316L 16.7, SA-333 Gr 6 17.1 ksi); S at 650 °F for 304 (12.0) and 316L (10.2); 516-70 yield
+//    38.0 ksi at 100 °F and 32.5 ksi at 400 °F; E for carbon steel and austenitic stainless from −325 to 700 °F
+//    (matches the TM data reproduced in B31.1; carbon steel at 70 °F is 29.4 here, 29.5 in B31.1-1995).
+//  - Not verified: S of 304/316L between 200 and 600 °F, Y-1 of 304, 316L and SA-333 Gr 6, Y-1 of 516-70 at 200, 300,
+//    500 and 600 °F, all TE-1 coefficients, 316L minimum tensile (70 ksi used).
+// Check the unverified values against II-D 2025 before using them for a design; see docs/WORKPLAN.md.
 const E_CS = [[-325, 31.4e6], [-200, 30.8e6], [-100, 30.2e6], [70, 29.4e6], [200, 28.8e6], [300, 28.3e6], [400, 27.7e6], [500, 27.3e6], [600, 26.7e6], [700, 25.5e6]];
 const E_SS = [[-325, 30.3e6], [-200, 29.7e6], [-100, 29.1e6], [70, 28.3e6], [200, 27.6e6], [300, 27.0e6], [400, 26.5e6], [500, 25.8e6], [600, 25.3e6], [700, 24.8e6]];
 const TE_CS = [[-100, 5.9e-6], [70, 6.4e-6], [100, 6.5e-6], [200, 6.7e-6], [300, 6.9e-6], [400, 7.1e-6], [500, 7.3e-6], [600, 7.4e-6], [700, 7.6e-6]];
