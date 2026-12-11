@@ -32,6 +32,7 @@ for (let i = 0; i < nPre; i++) {
   await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, String(i)); await p.waitForTimeout(150);
   const { r, S } = await p.evaluate(() => ({ r: JSON.parse(JSON.stringify(__gl.R(), (k, v) => typeof v === 'function' ? undefined : v)), S: JSON.parse(JSON.stringify(__gl.S())) }));
   console.log(`preset ${i}: ${r.typ} ${r.ori} D ${r.D} T/T ${r.TT}`);
+  truth(`p${i} example has no failing check (gallery)`, r.W.filter(w => w.sev === 'r').length === 0);
   const P = S.P, Sv = S.S, E = S.E, CA = S.CA, D = r.D, Rc = D / 2 + CA, Dc = D + 2 * CA, mp = props(S.mat, S.Tmax);
   // UG-27(c)(1) and UG-32(d)
   near(`p${i} UG-27 t`, r.tS, P * Rc / (Sv * E - 0.6 * P)); truth(`p${i} shell plate ≥ t + CA`, r.tSn + 1e-9 >= r.tS + CA);

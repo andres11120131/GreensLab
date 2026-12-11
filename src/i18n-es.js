@@ -2533,7 +2533,13 @@ export const ES = {
 "# % of allowable, worst Tailing lug (default nozzle loads)": "# % del admisible, peor: oreja de cola (cargas de boquilla por defecto)",
 "# % of allowable, worst Upending lugs (default nozzle loads)": "# % del admisible, peor: orejas de volteo (cargas de boquilla por defecto)",
 "# % of allowable, worst Legs (default nozzle loads)": "# % del admisible, peor: patas (cargas de boquilla por defecto)",
-"SA##N plate": "Placa SA##N"
+"SA##N plate": "Placa SA##N",
+"Examples": "Ejemplos",
+"Complete designs to start from: pick one and change what your plant needs. Your company, client and project data are kept.": "Diseños completos para empezar: elija uno y cambie lo que su planta necesite. Se conservan los datos de su empresa, cliente y proyecto.",
+"All": "Todos",
+"Empty weight": "Peso vacío",
+"Use this example": "Usar este ejemplo",
+"Filter": "Filtro"
 };
 // Rules for text that contains names: [regex, (match, tr) => Spanish]
 // phrase table for the v0.14 rows (longest first where one contains another)
@@ -2582,6 +2588,7 @@ const PH = [
 ];
 
 export const ES_RX = [
+  [/^Loaded example: (.+)$/, (m, tr) => `Ejemplo cargado: ${tr(m[1], true)}`],
   [/^Sloshing \((.+)\)$/, (m) => `Oleaje (${m[1].replace('Eq.', 'Ec.')})`],
   [/^Signing as (.+)\.$/, (m) => `Firmando como ${m[1]}.`],
   [/^Could not sign the PDF: (.*)$/, (m) => `No se pudo firmar el PDF: ${m[1]}`],

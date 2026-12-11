@@ -13,6 +13,7 @@ Green's Lab dimensiona y revisa recipientes a presión para refrigeración indus
 ## 2. Pantalla principal
 
 - **Barra superior:** tipo de recipiente, nombre del diseño, unidades (US / SI), tema (claro / oscuro / automático), idioma (EN / ES), espacio de trabajo (Recipientes / Tuberías), guardar y abrir diseños.
+- **Ejemplos:** el botón *Ejemplos* abre una galería con todos los diseños de ejemplo: imagen 3D, tipo, refrigerante, tamaño, MAWP, peso y presupuesto. Se pueden filtrar por tipo de recipiente; *Usar este ejemplo* lo carga como punto de partida y conserva los datos de su empresa, cliente y proyecto. Todos los ejemplos cumplen todas las revisiones.
 - **Pasos (barra izquierda):** Proceso → Recipiente y niveles → Boquillas → Bomba → Mecánico → Soportes → Cargas locales → Costo → Propuesta → Reporte. Cada paso muestra sus datos a la izquierda y los resultados a la derecha.
 - **Vistas del dibujo:** elevación, diagrama de proceso y modelo 3D (girar, corte de sección, restablecer vista).
 - **Lista de revisión:** los avisos en ámbar piden revisar algo; los rojos indican que un requisito no se cumple. Cada aviso dice en qué paso se corrige.
