@@ -45,6 +45,7 @@ It covers:
 - Recirculator pump step: duty point, total dynamic head, brake power, motor size and NPSH with suction-line friction
 - Weld seams (shell courses, circumferential and staggered longitudinal seams) with nozzle-to-seam clearance, close-opening checks (UG-42 / UG-36(c)(3)), project specification inputs (plate size, seam clearance, nozzle projection, flange clearance)
 - Drawing control (drawing number, revisions, prepared / checked / approved) on the GA and the report cover; GA in English or Spanish; data sheet for ASME Form U-1A
+- Every PDF is PDF/A-2b (Liberation Sans embedded, sRGB output intent, XMP), validated with veraPDF in CI, signed or not
 - Digital signature of every exported PDF with the user's certificate (.p12/.pfx, CMS SHA-256, kept in memory only)
 - Mid-surface STEP (shell, heads and necks at mid-thickness, thickness in each surface name) for shell-element FEA
 - User manual in Spanish (`docs/MANUAL-es.md`, also behind the ? button)

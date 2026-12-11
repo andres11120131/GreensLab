@@ -110,8 +110,10 @@ Cada versión pasa pruebas automáticas antes de publicarse:
 
 Si un cambio altera un resultado, la versión no se publica hasta revisarlo.
 
+Todos los PDF (memoria de cálculo, hoja de datos, placa, datos U-1A, plano y propuesta) se generan como **PDF/A-2b**, el formato de archivo a largo plazo: fuentes incrustadas (Liberation Sans), perfil de color sRGB y metadatos. Cada versión se publica solo si veraPDF los valida, firmados o sin firmar.
+
 ## 10. Límites conocidos
 - Cabezales 2:1 semielípticos solamente; boquillas insertadas con soldadura de filete exterior.
 - Silletas consideradas rígidas para el período; el oleaje se reporta pero el líquido se toma como masa rígida (conservador).
-- El PDF no es PDF/A (las fuentes estándar no van incrustadas). La firma digital es válida, pero sin sello de tiempo de una autoridad.
+- La firma digital es válida, pero sin sello de tiempo de una autoridad.
 - Otras normas sísmicas o de viento: use el coeficiente manual.

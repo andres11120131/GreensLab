@@ -24,6 +24,14 @@ for (const lang of ['en', 'es']) {
       }
     }
   }
+  if (lang === 'en') { // signed copy: a throw-away self-signed certificate, the signature must keep PDF/A-2b
+    const key = path.join(OUT, 'k.pem'), crt = path.join(OUT, 'c.pem'), p12 = path.join(OUT, 'test.p12');
+    execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${key} -out ${crt} -days 2 -subj "/CN=Green's Lab test" 2>/dev/null && openssl pkcs12 -export -inkey ${key} -in ${crt} -out ${p12} -passout pass:test`);
+    await p.click('#rail button[data-s="report"]'); await p.waitForTimeout(300);
+    await p.setInputFiles('#signFile', p12); await p.fill('#signPass', 'test'); await p.evaluate(() => document.getElementById('signOn').click()); await p.waitForTimeout(1500);
+    for (const id of ['calcpdf', 'cad_gapdf']) { try { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), p.evaluate(i => document.getElementById(i).click(), id)]); await d.saveAs(path.join(OUT, `signed-${id}.pdf`)); console.log('wrote signed', id) } catch (e) { bad++; console.log('FAIL signed', id, e.message.slice(0, 160)) } }
+    for (const f of [key, crt, p12]) fs.rmSync(f, { force: true });
+  }
   if (errs.length) { bad++; console.log('page errors', errs.slice(0, 5)) }
   await ctx.close();
 }

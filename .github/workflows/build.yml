@@ -41,7 +41,6 @@ jobs:
   pdfa:
     name: PDF/A-2b check (veraPDF)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -146,7 +145,7 @@ jobs:
     name: GitHub release
     # Runs on a pushed v* tag, or on main when package.json has a version that has no tag yet (the release creates the tag)
     if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && needs.version.outputs.new == 'true')
-    needs: [version, test, windows, android]
+    needs: [version, test, pdfa, windows, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
