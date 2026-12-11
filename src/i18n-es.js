@@ -2251,7 +2251,34 @@ export const ES = {
 "#/#\" × #\" × #\" plate, hole Ø #/#\", #/#\" fillet both sides, on the shell": "placa de #/#\" × #\" × #\", barreno Ø #/#\", filete de #/#\" por ambos lados, en el casco",
 "# mm × # mm × # mm plate, hole Ø # mm, # mm fillet both sides, on the shell": "placa de # mm × # mm × # mm, barreno Ø # mm, filete de # mm por ambos lados, en el casco",
 "#/#\" × #\" × #\" plate, hole Ø #/#\", #/#\" fillet both sides, on the skirt": "placa de #/#\" × #\" × #\", barreno Ø #/#\", filete de #/#\" por ambos lados, en el faldón",
-"# mm × # mm × # mm plate, hole Ø # mm, # mm fillet both sides, on the skirt": "placa de # mm × # mm × # mm, barreno Ø # mm, filete de # mm por ambos lados, en el faldón"
+"# mm × # mm × # mm plate, hole Ø # mm, # mm fillet both sides, on the skirt": "placa de # mm × # mm × # mm, barreno Ø # mm, filete de # mm por ambos lados, en el faldón",
+"Lifting lug location": "Ubicación de las orejas de izaje",
+"Vertical vessels. Head + shell: head lugs to lift it vertical, shell lugs to upend it": "Recipientes verticales. Cabezal + casco: las orejas del cabezal para izarlo vertical y las del casco para voltearlo",
+"Automatic": "Automática",
+"Upper shell": "Casco superior",
+"Head + shell (lift and upend)": "Cabezal + casco (izaje y volteo)",
+"Upending lugs": "Orejas de volteo",
+"Upending load": "Carga de volteo",
+"Table #  Upending lugs": "Tabla #  Orejas de volteo",
+"Lay the vessel with these lugs facing up. They carry the top of the vessel through the whole upending; the top-head lugs are then for lifting it vertical.": "Acueste el recipiente con estas orejas hacia arriba. Cargan la parte superior del recipiente durante todo el volteo; las orejas del cabezal quedan para izarlo ya vertical.",
+"Upending lugs: no plate lug up to #\" × #\" carries the upending load; use trunnions or a lifting beam.": "Orejas de volteo: ninguna oreja de placa de hasta #\" × #\" soporta la carga de volteo; use muñones o una viga de izaje.",
+"Upending lugs: no orientation on the upper shell clears the shell nozzles; change the nozzle orientation.": "Orejas de volteo: ninguna orientación en el casco superior libra las boquillas del casco; cambie la orientación de las boquillas.",
+"Lifting lugs: the top head has no position clear of the nozzle flanges; choose Automatic or Upper shell, or change the nozzle orientation.": "Orejas de izaje: el cabezal superior no tiene una posición libre de las bridas de las boquillas; elija Automática o Casco superior, o cambie la orientación de las boquillas.",
+"No plate up to #\" × #\" passes: use trunnions or a lifting beam": "Ninguna placa de hasta #\" × #\" pasa: use muñones o una viga de izaje",
+"NH# liquid transfer vessel, # lb/h from # °F to the high side. #\" ID × #\" T/T, vertical. ASME VIII#.": "Recipiente de transferencia de NH# líquido, # lb/h desde # °F al lado de alta. #\" ID × #\" T/T, vertical. ASME VIII#.",
+"NH# liquid transfer vessel, # lb/h from # °F to the high side. #\" ID × #\" T/T, vertical, #:# semi-elliptical heads, NH# (R#) service. Design to ASME BPVC Section VIII, Division #.": "Recipiente de transferencia de NH# líquido, # lb/h desde # °F al lado de alta. #\" ID × #\" T/T, vertical, cabezales semielípticos #:#, servicio NH# (R#). Diseño según ASME BPVC Sección VIII, División #.",
+"NH# liquid transfer vessel, # lb/h from # °F to the high side": "Recipiente de transferencia de NH# líquido, # lb/h desde # °F al lado de alta",
+"# lb/h, # cycles/h": "# lb/h, # ciclos/h",
+"NH# liquid transfer vessel, # kg/h from # °C to the high side. # mm ID × # mm T/T, vertical. ASME VIII#.": "Recipiente de transferencia de NH# líquido, # kg/h desde # °C al lado de alta. # mm ID × # mm T/T, vertical. ASME VIII#.",
+"NH# liquid transfer vessel, # kg/h from # °C to the high side. # mm ID × # mm T/T, vertical, #:# semi-elliptical heads, NH# (R#) service. Design to ASME BPVC Section VIII, Division #.": "Recipiente de transferencia de NH# líquido, # kg/h desde # °C al lado de alta. # mm ID × # mm T/T, vertical, cabezales semielípticos #:#, servicio NH# (R#). Diseño según ASME BPVC Sección VIII, División #.",
+"NH# liquid transfer vessel, # kg/h from # °C to the high side": "Recipiente de transferencia de NH# líquido, # kg/h desde # °C al lado de alta",
+"# kg/h, # cycles/h": "# kg/h, # ciclos/h",
+"Transfer vessel TV#": "Recipiente de transferencia TV#",
+"Table #  Cycle": "Tabla #  Ciclo",
+"Table #  Hot gas": "Tabla #  Gas caliente",
+"Table #  Volume": "Tabla #  Volumen",
+"Table #  Levels by volume": "Tabla #  Niveles por volumen",
+"· Velocity in N# (liquid inlet from source (check valve))": "· Velocidad en N# (entrada de líquido desde la fuente (válvula de retención))"
 };
 // Rules for text that contains names: [regex, (match, tr) => Spanish]
 // phrase table for the v0.14 rows (longest first where one contains another)
@@ -2274,6 +2301,9 @@ const PH = [
   ['(lift, empty)', '(izaje, vacío)'], ['(start of upending, empty)', '(inicio del volteo, vacío)'], ['(upending, start)', '(volteo, inicio)'], ['(upending, near vertical)', '(volteo, cerca de la vertical)'], ['(upending, ', '(volteo, '],
   ['Lugs · ', 'Orejas · '], ['Tailing lug · ', 'Oreja de cola · '], ['local stress', 'esfuerzo local'], ['membrane + bending', 'membrana + flexión'], ['membrane', 'membrana'], ['Add a doubler plate under the lugs, use trunnions or a spreader beam.', 'Agregue una placa de refuerzo bajo las orejas, use muñones o un balancín.'],
   [' plate, hole Ø ', ' placa, agujero Ø '], ['fillet both sides, on the shell', 'filete en ambos lados, en el casco'], ['fillet both sides, on the skirt', 'filete en ambos lados, en el faldón'],
+  ['upper shell at ', 'casco superior a '], ['two parallel plates', 'dos placas paralelas'], ['" apart', '" entre sí'], [' mm apart', ' mm entre sí'], ['under the upending lugs', 'bajo las orejas de volteo'],
+  ['on the pair at the start', 'en el par al inicio'], ['per lug, out of the shell)', 'por oreja, hacia afuera del casco)'], ['on the pair when vertical (along the plates); the tailing lug takes', 'en el par ya vertical (a lo largo de las placas); la oreja de cola toma'],
+  ['Upending lug to upper shell', 'Oreja de volteo al casco superior'], ['(start)', '(inicio)'], ['(near vertical)', '(cerca de la vertical)'], ['Upending lugs · ', 'Orejas de volteo · '],
   [' at ', ' a '],
 ];
 
@@ -2281,8 +2311,8 @@ export const ES_RX = [
   // v0.14: long dynamic rows of the supports, lugs and vortex checks (phrase substitution keeps the numbers as they are)
   ...[
     /^SDS .+ g · SD1 /, /^T = \S+ s · f = /, /^critical wind Vc = /, /^.+ per leg \(uplift .+\); seismic uplift with /, /^.+ bolt circle, .+ tension per bolt/,
-    /^.+ \(ASD\): anchor bolts take .+ shear per saddle \(seismic with /, /^\d+ plate lugs? · /, /^(top head|upper shell|bottom shell|skirt|top of shell)[ ,].+(C\/L|T\.L\.|top lug|\))$/,
-    /^.+ (impact|on the upper lug|per lug at the start).+/, /^(· )?(Lifting|Tailing) lug to /, /^.+ plate, hole Ø .+ fillet both sides, on the (shell|skirt)$/, /^(\[check\] )?(Lugs|Tailing lug) · /, /^(\[check\] )?Vortex shedding: /,
+    /^.+ \(ASD\): anchor bolts take .+ shear per saddle \(seismic with /, /^\d+ plate lugs? · /, /^(top head|upper shell|bottom shell|skirt|top of shell)[ ,].+(C\/L|T\.L\.|top lug|lugs|\))$/,
+    /^.+ (impact|on the upper lug|per lug at the start|on the pair at the start).+/, /^(· )?Upending lug to /, /^(· )?(Lifting|Tailing) lug to /, /^.+ plate, hole Ø .+ fillet both sides, on the (shell|skirt)$/, /^(\[check\] )?(Lugs|Tailing lug) · /, /^(\[check\] )?Vortex shedding: /,
   ].map(re => [re, (m) => PH.reduce((a, [f, t]) => a.split(f).join(t), m.input)]),
   [/^(\[check\] )?Flanges of (.+) do not clear each other on the (top|bottom)( of the shell| head): change the orientation in the Nozzles step, move a nozzle to the shell or use a larger diameter\.$/, (m) => `${m[1]||''}Las bridas de ${m[2]} no tienen espacio entre sí en ${m[4]===' head'?(m[3]==='top'?'el cabezal superior':'el cabezal inferior'):(m[3]==='top'?'la parte superior del casco':'la parte inferior del casco')}: cambie la orientación en el paso Boquillas, pase una boquilla al casco o use un diámetro mayor.`],
   [/^(\[check\] )?Shell nozzles (N\d+) and (N\d+) are too close \(orientation (.+?) \/ (.+?), EL (.+?) \/ (.+?)\): change the orientation or elevation in the Nozzles step\.$/, (m) => `${m[1]||''}Las boquillas del casco ${m[2]} y ${m[3]} están muy cerca (orientación ${m[4]} / ${m[5]}, EL ${m[6]} / ${m[7]}): cambie la orientación o la elevación en el paso Boquillas.`],

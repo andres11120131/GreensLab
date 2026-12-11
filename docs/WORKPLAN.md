@@ -66,6 +66,12 @@ Carlos asked on 2026-12-11 (3D screenshots of the 24" CO2 LPR: lugs floating nex
 - Fixes found on the way: Sling row printed the vertical component without a unit (SI showed the lb value); PDF dropped Ω (now "Omega").
 - Not done: horizontal-vessel period (saddle flexibility), skirt stiffness different from the shell, dynamic (Scruton/STS-1) vortex response, trunnions.
 
+## v0.15.0 (done 2026-12-11): lug location choice and head + shell lugs
+Carlos asked for both options on 2026-12-11.
+- Supports input "Lifting lug location" (vertical vessels): Automatic (v0.14 behaviour), Top head (kept on the head; when no position clears the flanges the best one is used with a warning), Upper shell, Head + shell.
+- Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
+- Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
