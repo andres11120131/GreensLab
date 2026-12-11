@@ -1033,7 +1033,7 @@ function drawEl(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retur
  o+=`<rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.NLL)}" width="${2*rr}" height="${yB+hh-Y(r.L.NLL)}" fill="var(--liq)"/><rect clip-path="url(#cp)" x="${cx-rr}" y="${Y(r.L.LAH)}" width="${2*rr}" height="${Y(r.L.NLL)-Y(r.L.LAH)}" fill="var(--acc)" opacity=".10"/>`;
  if(r.ext&&r.ext.ring)r.ext.pos.forEach(e=>{const y=Y(e),hp=Math.max(r.ext.ring.h*sc,3),bp=Math.max(r.ext.ring.b*sc,2);o+=`<line x1="${cx-rr}" y1="${y}" x2="${cx+rr}" y2="${y}" stroke="var(--ink)" stroke-width=".6" opacity=".35"/>`;[-1,1].forEach(d=>{o+=`<rect x="${d<0?cx-ro-hp:cx+ro}" y="${y-bp/2}" width="${hp}" height="${bp}" fill="var(--steel)" stroke="var(--ink)" stroke-width=".8"/>`})});
  // head-to-shell seams at the end of each straight flange
- if(S.sf>0){const sfp=S.sf*sc;[[yT+sfp,yT+sfp+13],[yB-sfp,yB-sfp-5]].forEach(([y,ty])=>{o+=`<line x1="${cx-ro}" y1="${y}" x2="${cx+ro}" y2="${y}" stroke="var(--ink)" stroke-width=".8" opacity=".55"/>`+(nar||sfp<2?'':txt(cx-rr+6,ty,`${fm(S.sf,2)}" SF`,{fs:10,c:'var(--mute)',h:1}))})}
+ if(S.sf>0){const sfp=S.sf*sc;[[yT+sfp,yT+sfp+13],[yB-sfp,yB-sfp-5]].forEach(([y,ty])=>{const ydI=lpr?(yT+Y(r.zIn))/2:(yT+Y(r.L.LAHH))/2;o+=`<line x1="${cx-ro}" y1="${y}" x2="${cx+ro}" y2="${y}" stroke="var(--ink)" stroke-width=".8" opacity=".55"/>`+(nar||sfp<2||Math.abs(ty-ydI)<20?'':txt(cx-rr+6,ty,`${fm(S.sf,2)}" SF`,{fs:10,c:'var(--mute)',h:1}))})}
  // internals
  if(it.dip){const x=cx+it.dip.x*rr;o+=`<line x1="${x}" y1="${yT-hh*Math.sqrt(Math.max(0,1-it.dip.x**2))}" x2="${x}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="3"/><line x1="${x-rr*.3}" y1="${Y(it.dip.el)}" x2="${x+rr*.3}" y2="${Y(it.dip.el)}" stroke="var(--mute)" stroke-width="4" stroke-dasharray="2 5"/>`}
  if(it.weir){const x=cx+it.weir.x*rr;o+=`<line x1="${x}" y1="${yB+hh*Math.sqrt(Math.max(0,1-it.weir.x**2))}" x2="${x}" y2="${Y(it.weir.el)}" stroke="var(--mute)" stroke-width="4"/>`+(nar?'':txt(x-6,Y(it.weir.el)-4,'overflow weir',{a:'end',fs:10.5,c:'var(--mute)',h:1}))}
@@ -1381,10 +1381,40 @@ async function saveFile(fname,buf,mime){const bytes=new Uint8Array(buf);
  const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(fname+' downloaded.')}
 
 // zoom and pan for the 2D drawings: wheel or pinch to zoom, drag to pan, Fit to reset
-let ZV=null,ZW=0;
-function applyZoom(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(ZV&&ZW!==W)ZV=null;ZW=W;svg.setAttribute('viewBox',(ZV||[0,0,W,H]).join(' '));svg.style.touchAction=ZV?'none':'';svg.style.cursor=ZV?'grab':'';const f=$('#zFit');if(f)f.setAttribute('aria-pressed',String(!ZV))}
-function zoomAt(f,px,py){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;let[x,y,w,h]=ZV||[0,0,W,H];const nw=Math.min(W,Math.max(W/10,w/f)),k=nw/w,nh=h*k,ax=x+px/W*w,ay=y+py/H*h;
- x=Math.max(0,Math.min(W-nw,ax-(ax-x)*k));y=Math.max(0,Math.min(H-nh,ay-(ay-y)*k));ZV=nw>=W-.5?null:[x,y,nw,nh];applyZoom()}
+let ZV=null,ZW=0,BASE=null;
+// the "Fit" view: the drawing frame, grown to the content when labels fall outside it (process flows on narrow screens)
+const BV=()=>BASE||[0,0,svg.clientWidth,svg.clientHeight];
+// Process flows: move labels off lines, other labels and equipment (small steps around the original spot), and give them a halo.
+function declutter(){const segs=[],shapes=[],T=[];
+ const num=v=>+v;svg.querySelectorAll('polyline,line,path').forEach(el=>{if(el.closest('defs,marker,clipPath'))return;let pts=[];
+  if(el.tagName==='line')pts=[[num(el.getAttribute('x1')),num(el.getAttribute('y1'))],[num(el.getAttribute('x2')),num(el.getAttribute('y2'))]];
+  else if(el.tagName==='polyline')pts=(el.getAttribute('points')||'').trim().split(/\s+/).map(q=>q.split(',').map(Number));
+  else{const d=el.getAttribute('d')||'';if(/[aAcCqQsStT]/.test(d))return;const tk=d.match(/[MLHVmlhvZz]|-?[\d.]+/g)||[];let x=0,y=0,c='M',i=0,sx=0,sy=0;const out=[];while(i<tk.length){const t=tk[i];if(/[A-Za-z]/.test(t)){c=t;i++;if(/[zZ]/.test(c)){out.push([sx,sy]);}continue}
+    if(c==='M'||c==='L'){x=+tk[i];y=+tk[i+1];i+=2}else if(c==='m'||c==='l'){x+=+tk[i];y+=+tk[i+1];i+=2}else if(c==='h'){x+=+tk[i];i++}else if(c==='H'){x=+tk[i];i++}else if(c==='v'){y+=+tk[i];i++}else if(c==='V'){y=+tk[i];i++}else{i++;continue}
+    if(c==='M'||c==='m'){out.push(null);sx=x;sy=y}out.push([x,y])}pts=out;if(el.getAttribute('fill')&&el.getAttribute('fill')!=='none'){const xs=pts.filter(Boolean).map(q=>q[0]),ys=pts.filter(Boolean).map(q=>q[1]);if(xs.length)shapes.push({l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)})}}
+  for(let i=1;i<pts.length;i++)if(pts[i-1]&&pts[i])segs.push([pts[i-1],pts[i]])});
+ svg.querySelectorAll('rect,circle,ellipse').forEach(el=>{if(el.closest('defs,marker,clipPath')||el.getAttribute('transform'))return;try{const b=el.getBBox();if(b.width>12&&b.height>12)shapes.push({l:b.x,r:b.x+b.width,t:b.y,b:b.y+b.height})}catch(e){}});
+ svg.querySelectorAll('text').forEach(el=>{if(el.closest('g'))return;const t=el.textContent.trim();if(!t)return;el.setAttribute('paint-order','stroke');el.setAttribute('stroke','var(--panel)');el.setAttribute('stroke-width','4');el.setAttribute('stroke-linejoin','round');try{const b=el.getBBox();T.push({el,x:+el.getAttribute('x'),y:+el.getAttribute('y'),bb:{l:b.x,r:b.x+b.width,t:b.y,b:b.y+b.height}})}catch(e){}});
+ svg.querySelectorAll('g rect').forEach(el=>{try{const b=el.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,h=b.width*0.72;shapes.push({l:cx-h,r:cx+h,t:cy-h,b:cy+h,dia:1})}catch(e){}});
+ const ovl=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+ const hitSeg=([a,b],r)=>{const ins=q=>q[0]>r.l&&q[0]<r.r&&q[1]>r.t&&q[1]<r.b;if(ins(a)||ins(b))return true;const X=(p1,p2,p3,p4)=>{const d=(p2[0]-p1[0])*(p4[1]-p3[1])-(p2[1]-p1[1])*(p4[0]-p3[0]);if(!d)return false;const u=((p3[0]-p1[0])*(p4[1]-p3[1])-(p3[1]-p1[1])*(p4[0]-p3[0]))/d,v=((p3[0]-p1[0])*(p2[1]-p1[1])-(p3[1]-p1[1])*(p2[0]-p1[0]))/d;return u>0&&u<1&&v>0&&v<1};const c=[[r.l,r.t],[r.r,r.t],[r.r,r.b],[r.l,r.b]];return[0,1,2,3].some(k=>X(a,b,c[k],c[(k+1)%4]))};
+ const W=svg.clientWidth,H=svg.clientHeight;
+ T.forEach((L,i)=>{const mx=(L.bb.l+L.bb.r)/2,my=(L.bb.t+L.bb.b)/2,own=shapes.filter(s=>!s.dia&&mx>s.l&&mx<s.r&&my>s.t&&my<s.b);// a label that starts on a shape (inside a vessel or box) may stay there
+  const cost=(dx,dy)=>{const r={l:L.bb.l+dx-2,r:L.bb.r+dx+2,t:L.bb.t+dy-1,b:L.bb.b+dy+1};let c=0;for(const sg of segs)if(hitSeg(sg,r))c+=3;for(const s of shapes)if(!own.includes(s)&&ovl(s,r))c+=s.dia?3:4;T.forEach((M,j)=>{if(j!==i&&ovl(M.bb,r))c+=5});if(r.l<2||r.r>W-2||r.t<2||r.b>H-2)c+=1;return c};
+  if(!cost(0,0))return;const C=[];const lw=L.bb.r-L.bb.l;for(const dy of[0,-6,6,-12,12,-18,18,-24,24,-32,32,-40,40,-48,48])for(const dx of[0,-12,12,-24,24,-40,40,-60,60,-90,90,-lw-28,lw+28,-lw/2-20,lw/2+20])C.push([dx,dy]);C.sort((a,b)=>Math.hypot(a[0],a[1]*1.5)-Math.hypot(b[0],b[1]*1.5));
+  let best=[0,0],bc=cost(0,0);for(const[dx,dy]of C){const c=cost(dx,dy);if(c<bc){bc=c;best=[dx,dy];if(!c)break}}
+  try{if(localStorage.getItem('greenmill.debug'))(window.__dc=window.__dc||[]).push([L.el.textContent,bc,best,cost(0,0)])}catch(e){}
+  if(best[0]||best[1]){L.el.setAttribute('x',L.x+best[0]);L.el.setAttribute('y',L.y+best[1]);L.bb={l:L.bb.l+best[0],r:L.bb.r+best[0],t:L.bb.t+best[1],b:L.bb.b+best[1]}}})}
+// the drawing's text in its final form (SI and Spanish are applied after drawing elsewhere), so the layout below measures what is shown; every label gets a halo over lines
+function finishText(){if(SI())siDom(svg);svg.querySelectorAll('text').forEach(t=>{if(LANG==='es'){const v=tr(t.textContent);if(v!==t.textContent)t.textContent=v}if(!t.getAttribute('stroke')){t.setAttribute('paint-order','stroke');t.setAttribute('stroke','var(--panel)');t.setAttribute('stroke-width','3');t.setAttribute('stroke-linejoin','round')}})}
+function fitBase(){BASE=null;finishText();if(view!=='pf')return;declutter();const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;let b;try{b=svg.getBBox()}catch(e){return}if(!b||!b.width)return;
+ const p=6,x0=Math.min(0,b.x-p),y0=Math.min(0,b.y-p),x1=Math.max(W,b.x+b.width+p),y1=Math.max(H,b.y+b.height+p);BASE=[x0,y0,x1-x0,y1-y0];applyZoom();
+ // keep the zoom buttons clear of the drawing: if anything sits under them, add a band at the bottom
+ const zb=$('#zb');if(!zb||zb.hidden)return;const z=zb.getBoundingClientRect();let hit=false;svg.querySelectorAll('text,rect,polyline,path,circle,ellipse,line,polygon').forEach(el=>{if(hit||el.closest('defs,clipPath,marker'))return;const r=el.getBoundingClientRect();if(r.width||r.height){if(!(r.right<z.left||r.left>z.right||r.bottom<z.top-4||r.top>z.bottom))hit=true}});
+ if(hit){const sc=Math.max(BASE[2]/W,BASE[3]/H);BASE[3]+=(z.height+12)*sc;applyZoom()}}
+function applyZoom(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(ZV&&ZW!==W)ZV=null;ZW=W;svg.setAttribute('viewBox',(ZV||BV()).join(' '));svg.style.touchAction=ZV?'none':'';svg.style.cursor=ZV?'grab':'';const f=$('#zFit');if(f)f.setAttribute('aria-pressed',String(!ZV))}
+function zoomAt(f,px,py){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const[bx,by,bw,bh]=BV();let[x,y,w,h]=ZV||BV();const nw=Math.min(bw,Math.max(bw/10,w/f)),k=nw/w,nh=h*k,ax=x+px/W*w,ay=y+py/H*h;
+ x=Math.max(bx,Math.min(bx+bw-nw,ax-(ax-x)*k));y=Math.max(by,Math.min(by+bh-nh,ay-(ay-y)*k));ZV=nw>=bw-.5?null:[x,y,nw,nh];applyZoom()}
 {const pts=new Map();let last=null,pd=0;
  const loc=e=>{const b=svg.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  svg.addEventListener('wheel',e=>{if(view==='3d')return;e.preventDefault();const[x,y]=loc(e);zoomAt(Math.exp(-e.deltaY*0.0016),x,y)},{passive:false});
@@ -1392,11 +1422,11 @@ function zoomAt(f,px,py){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)re
  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,loc(e));if(pts.size===1)last=loc(e);if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}if(ZV||pts.size===2)svg.setPointerCapture(e.pointerId)});
  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,loc(e));const W=svg.clientWidth,H=svg.clientHeight;
   if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0)zoomAt(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;return}
-  if(!ZV||!last)return;const p=loc(e),[x,y,w,h]=ZV;ZV=[Math.max(0,Math.min(W-w,x-(p[0]-last[0])*w/W)),Math.max(0,Math.min(H-h,y-(p[1]-last[1])*h/H)),w,h];last=p;applyZoom()});
+  if(!ZV||!last)return;const p=loc(e),[x,y,w,h]=ZV,[bx,by,bw,bh]=BV();ZV=[Math.max(bx,Math.min(bx+bw-w,x-(p[0]-last[0])*w/W)),Math.max(by,Math.min(by+bh-h,y-(p[1]-last[1])*h/H)),w,h];last=p;applyZoom()});
  const up=e=>{pts.delete(e.pointerId);last=pts.size===1?[...pts.values()][0]:null;pd=0};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
-function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3();if(view!=='3d')applyZoom()}
+function draw(){view==='el'?(R.ori==='h'?drawElH():drawEl()):view==='pf'?(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[R.typ])||drawPf)():draw3();if(view!=='3d'){svg.querySelectorAll(':scope > text').forEach(t=>svg.appendChild(t));fitBase();applyZoom()}}
 function chkCard(){const own=R.W.filter(w=>w.st===step);return step!=='report'&&own.length?`<div class="card"><h3>Check ${own.length} item${own.length>1?'s':''}</h3>${chkList(own)}</div>`:''}
-function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM())+' Vessel Lab · ')+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw();if(SI())siDom(document.querySelector('main'))}
+function all(full){R=calc();$('#vtype').value=S.typ;$('#sub').textContent=((NM())+' Vessel Lab · ')+TYPES[S.typ].short;document.querySelector('.draw').classList.toggle('hz',R.ori==='h');rail();if(full)panel();else{const res=$('#res');if(res)res.innerHTML=results();const c=$('#chk');if(c)c.innerHTML=chkCard()}kpis();streamsTbl();draw();if(SI()){siDom(document.querySelector('main'));document.querySelectorAll('#kpis b').forEach(b=>{const t=b.textContent.replace(/^([\d,.]+) mm × ([\d,.]+) mm$/,'$1 × $2 mm');if(t!==b.textContent)b.textContent=t})}}
 
 $('#dname').value=name;libBtn();
 const uBtn=()=>{const b=$('#uSw');if(b){b.textContent=SI()?'SI':'US';b.title=SI()?'Showing SI units (tap for US customary)':'Showing US customary units (tap for SI)';b.setAttribute('aria-pressed',SI())}};uBtn();

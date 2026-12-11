@@ -23,6 +23,14 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 - **Materials**: Mechanical step "Shell and head material": SA-516-70 (N), SA-333 Gr 6 (pipe; warning above 24" ID), SA-240 304, SA-240 316L. Sets S at the design temperature (re-set when Tmax changes unless S was edited), necks/flanges/pads/lugs in BOM, GA, nameplate, datasheet, proposal and report; UG-37 uses the neck allowable; weights use the density; quote multiplies plate/heads/pads by a price factor (304 ×3.5, 316L ×4.5, SA-333 ×1.4); UCS-66 / SA-333 (−50 °F) / UHA-51(d) impact checks; external pressure for stainless approximates HA-1 by scaling CS-2 by the yield ratio and using E of stainless (flagged in the checks).
 - Values in `src/materials.js` are rounded from II-D and must be checked against the Code edition in force.
 
+## v0.11.2 (done 2026-12-11): overlapping text on phones
+Carlos reported, from his phone (360 px), the KPI "1,067 mm × 3,048 mm" running into the next cell and process-flow labels cut off or under lines and the zoom buttons.
+- KPI values wrap; in SI the vessel size reads "1,067 × 3,048 mm".
+- Drawings: `finishText()` applies SI and Spanish to the drawing text before layout (they used to be applied after, so longer Spanish/SI labels were measured short) and gives every label a halo; text is drawn on top of lines.
+- Process flows: `declutter()` moves each label to the nearest free spot (off lines, other labels, diamonds and equipment); `fitBase()` grows the Fit view to the content and adds a band at the bottom when anything would sit under the zoom buttons. Zoom and pan use that base.
+- Elevation: the top "SF" label is hidden when it would hit the Ø ID dimension on small vessels.
+- Checked with an automatic overlap detector (text outside the drawing, text over text, text over lines, text under the zoom buttons, HTML text overflowing its cell or the page, numeric inputs too narrow) over all 14 presets × steps × Elevation/Process flow at 360, 390 and 1400 px in EN/ES and US/SI. Left: elevation labels that sit on their own dimension or leader lines (by design, now with halo).
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
