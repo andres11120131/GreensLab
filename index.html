@@ -42,6 +42,17 @@ button,input,select{font:inherit;color:inherit}
 .top [hidden]{display:none}
 .lib{position:fixed;inset:0;background:rgba(5,12,14,.55);display:grid;place-items:start center;padding:6vh 12px;z-index:20;overflow:auto}
 .lib[hidden]{display:none}
+.optc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.optc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);min-width:150px}.optc input,.optc select{height:38px}.optc .m{font-size:12.5px;color:var(--mute)}.optm{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.optc .optm label{flex-direction:row;align-items:center;gap:6px;min-width:0;color:var(--ink);font-size:13.5px}.optc .optm input{height:auto;width:18px}
+.optbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.optbar i{display:block;height:100%;background:var(--acc);transition:width .15s}
+.optax{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 6px;font-size:12.5px;color:var(--mute)}.optax label{display:flex;gap:6px;align-items:center}.optax select{height:32px}.optax .lg{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.optax .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px}
+.optsc{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.optsc text{font-size:11px;fill:var(--mute)}.optsc .gl{stroke:var(--line);stroke-width:1}.optsc .pf{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 3}
+.optsc .px,.optax .lg i.px{fill:var(--mute);background:var(--mute);opacity:.35}.optsc .po,.optax .lg i.po{fill:var(--acc);background:var(--acc);opacity:.45}.optsc .pp,.optax .lg i.pp{fill:var(--acc);background:var(--acc);stroke:var(--ink);stroke-width:1}.optsc .pc,.optax .lg i.pc{fill:none;stroke:var(--warn);stroke-width:2.5;background:var(--warn)}
+.opttbl tr.par td:first-child{box-shadow:inset 3px 0 var(--acc)}.opttbl td{white-space:nowrap}
+.tour{position:fixed;inset:0;z-index:40}.tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(5,12,14,.62);outline:2px solid var(--acc);transition:all .22s ease;pointer-events:none}
+.tour .hole.c{left:50%;top:40%;width:0;height:0;outline:none}
+.tcard{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:left .22s ease,top .22s ease}
+.tcard h3{margin:2px 0 6px;font-size:17px}.tcard p{margin:0 0 12px;color:var(--ink);font-size:14px;line-height:1.45}.tcard .tp{font-size:12px;color:var(--mute);font-weight:600}.tbt{display:flex;gap:8px;align-items:center}.tbt span{flex:1}
+@media(max-width:600px){.tcard{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}
 .galf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.galf button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-weight:600;font-size:13px}.galf button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .gcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
@@ -76,6 +87,7 @@ button,input,select{font:inherit;color:inherit}
   <button class="btn" id="bSave">Save</button>
   <button class="btn" id="bLib">Designs</button>
   <button class="btn" id="bGal">Examples</button>
+  <button class="btn" id="bOpt">Optimize</button>
   <select id="preset" aria-label="Preset">
     <option value="">Load preset…</option>
     <option value="0">Single-stage, −20 °F, 200 TR</option>
@@ -114,7 +126,12 @@ button,input,select{font:inherit;color:inherit}
   <p class="lede">Complete designs to start from: pick one and change what your plant needs. Your company, client and project data are kept.</p>
   <div id="galF" class="galf" role="group" aria-label="Filter"></div><div id="galGrid" class="galg"></div>
 </div></div>
-<div class="lib" id="manual" hidden role="dialog" aria-modal="true" aria-label="User manual"><div><header><h2>User manual</h2><button class="btn" id="manClose">Close</button></header><div id="manBody" class="scroll man notr"></div></div></div>
+<div class="lib" id="opt" hidden role="dialog" aria-modal="true" aria-label="Optimizer"><div><header><h2>Optimizer</h2><button class="btn" id="optClose">Close</button></header>
+  <p class="lede">Tries every combination of diameter, orientation, length-to-diameter ratio, material and support type for the current duty, runs the complete design for each one and ranks the feasible ones. The process inputs, nozzles and project data are not changed.</p>
+  <div id="optCtl"></div><div id="optBody"></div>
+</div></div>
+<div class="lib" id="manual" hidden role="dialog" aria-modal="true" aria-label="User manual"><div><header><h2>User manual</h2><button class="btn pri" id="tourB">Guided tour</button><button class="btn" id="manClose">Close</button></header><div id="manBody" class="scroll man notr"></div></div></div>
+<div class="tour" id="tour" hidden><div class="hole"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourH"><div class="tp" id="tourN"></div><h3 id="tourH"></h3><p id="tourP"></p><div class="tbt"><button class="btn" data-t="skip">Close</button><span></span><button class="btn" data-t="back">Back</button><button class="btn pri" data-t="next">Next</button></div></div></div>
 <p class="toast" id="toast" hidden></p>
 
 <style>

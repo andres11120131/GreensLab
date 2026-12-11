@@ -71,5 +71,10 @@ await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('chan
   const c = r.sup.lat.cases.find(x => x.n === 'wind'); truth('wind case present outdoors', !!c); if (c) near('p0 wind 0.6W (integrated by hand)', c.F, 0.6 * F, 0.01) }
 truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
 if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
+// optimizer on preset 0: the best feasible budget is never above the current design, feasible trials have no failing check, and
+// the run leaves the design as it was
+await p.$eval('#preset', e => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+{ const s0 = await p.evaluate(() => JSON.stringify(__gl.S())), o = await p.evaluate(() => __gl.opt());
+  truth('optimizer evaluated designs', o.n > 20 && o.ok > 0); truth('optimizer best ≤ current', o.best <= o.cur + 1e-6); truth('optimizer feasible = no failing check', o.okClean); truth('optimizer leaves the design unchanged', o.S === s0); console.log(`optimizer: ${o.n} designs, ${o.ok} feasible`) }
 await b.close(); srv.close();
 console.log(`${checks} checks, ${fails} failed`); process.exit(fails ? 1 : 0);

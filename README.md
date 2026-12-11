@@ -33,6 +33,8 @@ It covers:
 - Lifting lugs (two plate lugs on the top head, or on the upper shell when the head has no room clear of the nozzle flanges, or where you choose; head + shell gives a lifting pair on the head and an upending pair on the shell; on top of the shell for horizontal vessels) and a tailing lug for upending vertical vessels from horizontal: plate, weld and shackle checks plus WRC 107 local stress
 - Live elevation drawing, process flow diagram and 3D model
 - Examples gallery: every preset with a 3D thumbnail, its key figures and a filter by vessel type
+- Guided tour of the screen on first launch (replay from the user manual)
+- Optimizer: every combination of diameter, orientation, L/D, material and supports run through the full design; minimize price, charge, weight, height or length under height/length/diameter limits; trials scatter with the Pareto front, best-12 table with Apply, CSV
 - Budget quote, saved designs and side-by-side comparison
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
 - CO₂ (R-744) as well as NH₃ (R-717): CoolProp property tables, standstill-pressure check, ASHRAE 15 relief factor f = 1.0, automatic B16.5 flange class (300/600/900 by design pressure and temperature), CO₂ recirculator and cascade receiver presets
