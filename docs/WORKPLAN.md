@@ -31,6 +31,14 @@ Carlos reported, from his phone (360 px), the KPI "1,067 mm × 3,048 mm" running
 - Elevation: the top "SF" label is hidden when it would hit the Ø ID dimension on small vessels.
 - Checked with an automatic overlap detector (text outside the drawing, text over text, text over lines, text under the zoom buttons, HTML text overflowing its cell or the page, numeric inputs too narrow) over all 14 presets × steps × Elevation/Process flow at 360, 390 and 1400 px in EN/ES and US/SI. Left: elevation labels that sit on their own dimension or leader lines (by design, now with halo).
 
+## v0.11.3 (done 2026-12-11): nozzle flanges clashing
+Carlos showed, in the 3D view, flanges cutting through neighbouring nozzles on the top head.
+- `nzLayout(o)` (run right after reinforcement, so pads are known) spreads the nozzles that share a head (vertical) or the top/bottom line of the shell (horizontal) so flanges and pads clear by 2" (flange OD from B16.5 tables, pad OD from UG-37). If a head cannot take them in one line (intercoolers, transfer vessel), the central nozzle stays on the axis and the others go on a ring around it (plan angle stored in `z.pos.vy`); if even that fails, all go on one ring; only then a check is raised. The dip pipe follows its nozzle.
+- Elevation, 3D (now with true flange OD and thickness), CAD (STEP/STL/3MF/CFD) and the GA plan and nozzle schedule (orientation and offset from C/L) all read the same positions.
+- The fused STEP now turns the revolve seam into the widest gap between nozzles (`seamAway`), which fixed a failed boolean on the intercooler (it used to fall back to separate solids). All 14 presets: fused STEP = 1 vessel solid + supports, valid in OCP; print 3MF watertight.
+- 3D camera frames the model for the screen's aspect ratio (phones in portrait).
+- In the elevation, nozzles on different sides of a head are projected and can appear superimposed; the GA plan view shows their real orientation.
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 

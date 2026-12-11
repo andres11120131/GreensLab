@@ -434,6 +434,27 @@ function wrcCheck(Rm,T,c1,c2,ld,Pint){const L=8*Rm,rP=bij(Rm,T,c1,c2,'P',L),rC=b
  return{pm,pt,at,beta:c1/Rm,gam:Rm/T}}
 // Axial position of a shell nozzle from the bottom (vertical) or left (horizontal) tangent; null for head nozzles
 const LPRH={N1:.1,N2:.9,N3:.7,N4:.38,N5:.6,N8:.35};
+// Nozzles that share the top or bottom of the vessel (heads of a vertical vessel, top or bottom line of a horizontal shell) are spread,
+// in their original order, so that flanges and reinforcing pads clear each other by 2". The result is written to z.pos, which the
+// elevation, the 3D view, the GA and the CAD model all read.
+function nzLayout(o){const H=o.ori==='h',Ri=o.D/2,pads={},gap=2;(o.rf||[]).forEach(x=>{if(x.pad)pads[x.t]=x.pad.Dp});
+ const wid=z=>{const fl=FLD()[z.p[0]]||FLD()[24];return Math.max(fl[0],pads[z.t]||0,z.p[1])};const G={};
+ o.nz.forEach(z=>{if(!H){const v=z.pos&&z.pos.v?z.pos.v:(o.typ==='lpr'?LPRV[z.t]:null);if(!v||!['top','bot','out'].includes(v[0]))return;z.pos={...(z.pos||{}),v:[...v]};const sd=v[0]==='top'?'top':'bot';(G[sd]=G[sd]||[]).push({z,x:v[1]*Ri,w:wid(z),lim:0.8*Ri,set:x=>{z.pos.v[1]=x/Ri}})}
+  else{if(!/of shell/i.test(z.on||''))return;const h=z.pos&&z.pos.h?z.pos.h:(o.typ==='lpr'&&LPRH[z.t]!=null?[/bottom/i.test(z.on)?'bot':'top',LPRH[z.t]]:null);if(!h)return;z.pos={...(z.pos||{}),h:[...h]};const sd=/bottom/i.test(z.on)?'bot':'top';(G[sd]=G[sd]||[]).push({z,x:h[1]*o.TT,w:wid(z),set:x=>{z.pos.h[1]=x/o.TT}})}});
+ Object.entries(G).forEach(([sd,g])=>{if(g.length<2)return;g.sort((a,b)=>a.x-b.x);const lo=k=>H?g[k].w/2+gap:-g[k].lim,hi=k=>H?o.TT-g[k].w/2-gap:g[k].lim;
+  for(let it=0;it<300;it++){let mv=false;for(let i=0;i<g.length-1;i++){const need=(g[i].w+g[i+1].w)/2+gap,d=g[i+1].x-g[i].x;if(d<need-1e-6){const p=(need-d)/2;g[i].x=Math.max(lo(i),g[i].x-p);g[i+1].x=Math.min(hi(i+1),g[i+1].x+p);mv=true}}if(!mv)break}
+  let bad=[];for(let i=0;i<g.length-1;i++)if(g[i+1].x-g[i].x<(g[i].w+g[i+1].w)/2+gap-0.5)bad.push(`${g[i].z.t}/${g[i+1].z.t}`);
+  // a head that cannot take its nozzles in one line: keep the central nozzle and set the others on a ring around it (plan orientation)
+  if(bad.length&&!H){const lim=g[0].lim,c0=g.reduce((a,q)=>Math.abs(q.z.pos.v[1])<Math.abs(a.z.pos.v[1])?q:a,g[0]);
+   const need=(a,b,r)=>2*Math.asin(Math.min(1,((a.w+b.w)/2+gap)/(2*r)));
+   const tryRing=cen=>{const ring=g.filter(q=>q!==cen).sort((a,b)=>a.z.pos.v[1]-b.z.pos.v[1]);if(!ring.length)return false;const tot=r=>ring.length<2?0:ring.reduce((a,q,i)=>a+need(q,ring[(i+1)%ring.length],r),0);
+    let rho=cen?Math.max(...ring.map(q=>(q.w+cen.w)/2+gap)):Math.max(...ring.map(q=>q.w/2+gap),ring.length>1?0:0);while(tot(rho)>2*Math.PI&&rho<lim)rho+=0.25;if(rho>lim+1e-6||tot(rho)>2*Math.PI+1e-6)return false;
+    const spare=(2*Math.PI-tot(rho))/ring.length;let a=Math.PI;ring.forEach((q,i)=>{q.x=rho*Math.cos(a);q.y=rho*Math.sin(a);a-=need(q,ring[(i+1)%ring.length],rho)+spare});if(cen){cen.x=0;cen.y=0}return true};
+   // keep the central nozzle on the axis if possible, otherwise set all of them on one ring
+   if((Math.abs(c0.z.pos.v[1])<0.05&&tryRing(c0))||tryRing(null))bad=[]}
+  g.forEach(q=>{q.set(q.x);if(!H){if(q.y)q.z.pos.vy=q.y/Ri;else delete q.z.pos.vy}});
+  if(!H&&o.intern&&o.intern.dip&&sd==='top'){const q=g.find(q=>/dip pipe/i.test(q.z.sv||''));if(q){o.intern.dip={...o.intern.dip,x:q.x/Ri,y:(q.y||0)/Ri}}}
+  if(bad.length)o.W.push({st:'nozzles',sev:'a',t:`Flanges of ${bad.join(', ')} do not clear each other on the ${sd==='top'?'top':'bottom'}${H?' of the shell':' head'}: move a nozzle to the shell, use a larger diameter or check the layout.`})})}
 function axOf(o,z){if(o.ori!=='h')return /^shell/i.test(z.on)&&z.el!=null?z.el:null;if(!/of shell/i.test(z.on))return null;const f=z.pos&&z.pos.h?z.pos.h[1]:(o.typ==='lpr'||!o.typ)?LPRH[z.t]:null;return f==null?null:f*o.TT}
 function nzLoad(z){const n=z.p[0],u=(S.nzL||{})[z.t]||{};return{P:u.P??S.kP*n,Mc:(u.Mc??S.kM*n*n)*12,ML:(u.ML??S.kM*n*n)*12,VC:u.VC??0,VL:u.VL??0,MT:(u.MT??0)*12,user:Object.keys(u).length>0}}
 function localCalc(o){const H=o.ori==='h',t=o.tSn-S.CA,Rm=o.D/2+S.CA+t/2,Sa=S.S,rows=[],pads={};(o.rf||[]).forEach(x=>{if(x.pad)pads[x.t]=x.pad});
@@ -460,7 +481,7 @@ function calc(){const o=({rec:calcREC,ic:calcIC,tsr:calcTSR,op:calcOP,tv:calcTV,
  o.ext=extCalc(o);if(o.ext.rated){if(!o.ext.headOK)o.W.push({st:'mech',sev:'r',t:`Heads fail ${S.Pext} psi external pressure (UG-33): allowable ${fm(o.ext.Pah,1)} psi. Thicken the heads.`});if(o.ext.ringFail)o.W.push({st:'mech',sev:'r',t:`No flat bar, angle up to L8 × 8 or built-up tee up to 12" deep meets UG-29 for ${o.ext.rings} rings at ${fm(o.ext.Ls,1)}"; thicken the shell or use structural-shape rings.`});else if(!o.ext.shellOK)o.W.push({st:'mech',sev:'r',t:`Shell fails ${S.Pext} psi external pressure even with 12 stiffening rings; thicken the shell.`});else if(o.ext.rings){const g=o.ext.ring;o.W.push({st:'mech',sev:'a',t:`Shell needs ${o.ext.rings} stiffening ring${o.ext.rings>1?'s':''} at ≤ ${fm(o.ext.Ls,1)}" spacing for ${S.Pext} psi external pressure: ${g.name} outside the shell (UG-29), ${fm(o.ext.ringW)} lb total.`});o.dry+=o.ext.ringW;o.op+=o.ext.ringW;if(o.hyd)o.hyd+=o.ext.ringW;o.W.push({st:'mech',sev:'i',t:o.ext.moved.length?`Rings shifted to clear shell nozzles (${[...new Set(o.ext.moved)].join('; ')}); all spacings stay at or below Ls.`:'Rings placed at equal spacing; keep later nozzles and supports clear of them, or treat the ring as interrupted per UG-29(c).'})}if(S.Tmax>300)o.W.push({st:'mech',sev:'a',t:'External-pressure chart approximation is for 300 °F and below.'})}
  if(rv.dual)o.W.push({st:'mech',sev:'i',t:`Volume ${fm(o.vol,1)} ft³ is 10 ft³ or more: dual relief valves on a three-way valve are commonly required (ASHRAE 15 / IIAR 2) — verify the current edition.`});
  if(rv.over)o.W.push({st:'mech',sev:'r',t:'Required relief area exceeds a single P orifice; use multiple valves.'});
- o.rf=reinfCalc(o);o.rf.filter(x=>!x.neckOK).forEach(x=>o.W.push({st:'nozzles',sev:'r',t:`${x.t}: nozzle neck thinner than UG-45 requires; use a heavier schedule.`}));const pads=o.rf.filter(x=>x.pad);if(pads.length)o.W.push({st:'nozzles',sev:'a',t:`Reinforcing pads needed on ${pads.map(x=>x.t).join(', ')} (UG-37).`});
+ o.rf=reinfCalc(o);nzLayout(o);o.rf.filter(x=>!x.neckOK).forEach(x=>o.W.push({st:'nozzles',sev:'r',t:`${x.t}: nozzle neck thinner than UG-45 requires; use a heavier schedule.`}));const pads=o.rf.filter(x=>x.pad);if(pads.length)o.W.push({st:'nozzles',sev:'a',t:`Reinforcing pads needed on ${pads.map(x=>x.t).join(', ')} (UG-37).`});
  o.sup=supCalc(o);if(!o.sup.ok)o.W.push({st:'sup',sev:'r',t:`Support check fails (${fm(o.sup.ratio*100)} % of allowable). ${o.sup.type==='legs'?'Use a skirt or shorter legs.':o.sup.type==='saddles'?'Widen the saddles, add wear plates or stiffening rings.':'Thicken the skirt.'}`});
  o.loc=localCalc(o);o.loc.rows.filter(x=>x.ratio>1).forEach(x=>o.W.push({st:'local',sev:'r',t:`${x.name} · ${x.where}: local stress ${fm(x.ratio*100)} % of allowable (${x.rm>=x.rt?'membrane, 1.5 S':'membrane + bending, 3 S'}). ${x.name==='Legs'?'Add a pad under the leg or use a skirt.':'Add or enlarge the pad, thicken the shell, or ask for lower piping loads.'}`}));if(o.loc.rows.some(x=>x.out))o.W.push({st:'local',sev:'a',t:'Some local-load checks are outside the WRC 107 range (β ≤ 0.5, 5 ≤ γ ≤ 300); use FEA for those.'});
  o.W.push({st:'sup',sev:'i',t:'Simplified checks: AISC ASD legs, Zick saddles (Megyesy constants), skirt by axial plus bending stress. Local shell stresses at the attachments are in the Local loads step.'});
@@ -556,8 +577,8 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
  r.nz.forEach(z=>{const[n,od,id]=z.p,ro=od/2,ri=id/2,fl=FLD()[n]||FLD()[24];let B,d,start,face;
   const vk=z.pos&&z.pos.v?z.pos.v:(r.typ==='lpr'?LPRV[z.t]:null),on=z.on||'';
   if(!H){let kind=vk?vk[0]:/top/i.test(on)?'top':/bottom/i.test(on)?'bot':'side';const fx=(vk?vk[1]:0)*Ri;
-   if(kind==='top'||kind==='bot'||kind==='out'){const up=kind==='top',zi=Ri/2*Math.sqrt(Math.max(0,1-(fx/Ri)**2)),zo=(Ri/2+th)*Math.sqrt(Math.max(0,1-(fx/(Ri+th))**2));d=up?[0,0,1]:[0,0,-1];
-    B=[fx,0,up?TT+zo:-zo];start=[fx,0,up?TT+zi-1:-zi+1];face=[fx,0,up?TT+Ri/2+th+PROJ:-(Ri/2+th+PROJ+(kind==='out'?6:0))];z._pl={k:up?'top':'bot',fx}}
+   if(kind==='top'||kind==='bot'||kind==='out'){const up=kind==='top',fy=(z.pos&&z.pos.vy||0)*Ri,rh=Math.hypot(fx,fy),zi=Ri/2*Math.sqrt(Math.max(0,1-(rh/Ri)**2)),zo=(Ri/2+th)*Math.sqrt(Math.max(0,1-(rh/(Ri+th))**2));d=up?[0,0,1]:[0,0,-1];
+    B=[fx,fy,up?TT+zo:-zo];start=[fx,fy,up?TT+zi-1:-zi+1];face=[fx,fy,up?TT+Ri/2+th+PROJ:-(Ri/2+th+PROJ+(kind==='out'?6:0))];z._pl={k:up?'top':'bot',fx,fy}}
    else{const lvl=/level column/i.test(z.sv||''),a=(lvl?0:ANG[side++%ANG.length])*Math.PI/180,el=z.el??(z.t==='N1'&&r.zIn!=null?r.zIn:TT/2);d=[Math.cos(a),Math.sin(a),0];
     B=[d[0]*Ro,d[1]*Ro,el];start=[d[0]*Math.sqrt(Ri*Ri-ro*ro)*.98,d[1]*Math.sqrt(Ri*Ri-ro*ro)*.98,el];face=[d[0]*(Ro+PROJ),d[1]*(Ro+PROJ),el];z._pl={k:'side',ang:Math.round(a*180/Math.PI),el}}}
   else{if(/outlet head|inlet head/i.test(on)){const right=/outlet/i.test(on),zc=(z.el??Ri)-Ri,xi=Ri/2*Math.sqrt(Math.max(0,1-(zc/Ri)**2)),xo=(Ri/2+th)*Math.sqrt(Math.max(0,1-(zc/(Ri+th))**2));d=right?[1,0,0]:[-1,0,0];
@@ -585,8 +606,8 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
 // Data for the general-arrangement sheet
 function sheetData(r){const parts=cadModel(r),H=r.ori==='h',Ri=r.D/2,Ro=Ri+r.tSn,low=S.mdmt<-20,up=x=>String(x).toUpperCase(),fd=FLD(),cl=FCL();
  const nz=r.nz.filter(z=>z._pl).map(z=>{const n=z.p[0],fl=fd[n]||fd[24],pl=z._pl;return{t:z.t,pl,face:z._face,d:z._d,od:z.p[1],flOD:fl[0],flT:fl[1],reach:8+(pl.k==='bot'&&!H&&z._face[2]<-(Ri/2+r.tHn+9)?6:0)}});
- const orient=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`${((90-pl.ang)%360+360)%360}°`;return pl.fx?`${pl.fx>0?90:270}°`:'C/L'}return pl.k==='top'?'0° (TOP)':pl.k==='bot'?'180° (BTM)':pl.k==='rh'?'RIGHT HEAD':'LEFT HEAD'};
- const loc=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`EL. ${fm(pl.el,1)}", FACE ${fm(Ro+8,1)}" FR. C/L`;return`${pl.k==='top'?'TOP':'BTM'} HEAD${pl.fx?`, ${fm(Math.abs(pl.fx),1)}" OFF C/L`:''}, FACE EL. ${fm(z._face[2],1)}"`}
+ const orient=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`${((90-pl.ang)%360+360)%360}°`;if(!pl.fx&&!pl.fy)return'C/L';const an=Math.atan2(pl.fy||0,pl.fx||0)*180/Math.PI;return`${Math.round(((90-an)%360+360)%360)%360}°`}return pl.k==='top'?'0° (TOP)':pl.k==='bot'?'180° (BTM)':pl.k==='rh'?'RIGHT HEAD':'LEFT HEAD'};
+ const loc=z=>{const pl=z._pl;if(!pl)return'';if(!H){if(pl.k==='side')return`EL. ${fm(pl.el,1)}", FACE ${fm(Ro+8,1)}" FR. C/L`;return`${pl.k==='top'?'TOP':'BTM'} HEAD${pl.fx||pl.fy?`, ${fm(Math.hypot(pl.fx||0,pl.fy||0),1)}" OFF C/L`:''}, FACE EL. ${fm(z._face[2],1)}"`}
   if(pl.k==='rh'||pl.k==='lh')return`${fm(pl.zc+Ri,1)}" ABOVE BTM, FACE ${fm(Math.abs(z._face[0]-(pl.k==='rh'?r.TT:0)),1)}" FR. T.L.`;return`${fm(pl.s,1)}" FR. LEFT T.L., FACE ${fm(Ro+8,1)}" FR. C/L`};
  const sched=r.nz.map(z=>[z.t,'1',`NPS ${nps(z.p[0])}`,`CL ${cl} RFWN`,z.p[3],up(z.sv),loc(z),orient(z)]);
  const rv=r.rv,hyd=r.mawp*1.3;
@@ -766,10 +787,13 @@ async function exportSim(kind){const b=$('#sim_'+kind),msg=$('#simmsg');if(b)b.d
    if(msg)msg.textContent=`${dims.map(v=>fm(v)).join(' × ')} mm · ${bad.length?`${bad.length} body not watertight`:'watertight ✓'}${note}`;return}}
  catch(e){console.error(e);toast('Export failed: '+(e&&e.message?e.message:e))}finally{if(b)b.disabled=false}}
 // Move the seam of the revolved shell, heads and rings away from the nozzles (vertical: 20° off +X; horizontal: the +Y side), since a boolean through a seam meshes badly.
-function seamAway(parts,r){const R2=r.ori==='h'?[0,1,0]:[Math.cos(Math.PI/9),Math.sin(Math.PI/9),0];parts.forEach(p=>{if(p.kind==='rev'&&p.layer==='VESSEL')p.seamR=R2});if(parts.cav)parts.cav={...parts.cav,seamR:R2};return parts}
+function seamAway(parts,r){let R2=[0,1,0];if(r.ori!=='h'){// vertical: middle of the widest gap between nozzle plan angles
+  const A=[];r.nz.forEach(z=>{const pl=z._pl;if(!pl)return;if(pl.k==='side')A.push(pl.ang*Math.PI/180);else if(pl.fx||pl.fy)A.push(Math.atan2(pl.fy||0,pl.fx||0))});
+  (r.sup&&r.sup.type==='legs'?[45,135,225,315]:[]).forEach(a=>A.push(a*Math.PI/180));
+  let best=Math.PI/9;if(A.length){const a=A.map(x=>(x+2*Math.PI)%(2*Math.PI)).sort((p,q)=>p-q);let gap=-1;a.forEach((x,i)=>{const nx=i<a.length-1?a[i+1]:a[0]+2*Math.PI,g=nx-x;if(g>gap){gap=g;best=x+g/2}})}R2=[Math.cos(best),Math.sin(best),0]}parts.forEach(p=>{if(p.kind==='rev'&&p.layer==='VESSEL')p.seamR=R2});if(parts.cav)parts.cav={...parts.cav,seamR:R2};return parts}
 // Parts for printing: walls, plates and pipes thickened to tmin (inches, model scale), supports overlapped into the shell so they fuse.
 function printParts(r,tmin){const r2={...r,tSn:Math.max(r.tSn,tmin),tHn:Math.max(r.tHn,tmin),nz:r.nz.map(z=>({...z}))};const parts=cadModel(r2);r.nz.forEach((z,i)=>{z._bore=r2.nz[i]._bore;z._face=r2.nz[i]._face;z._d=r2.nz[i]._d});
- seamAway(parts,r);parts.forEach(p=>{if(p.kind==='box')p.L=p.L.map(v=>Math.max(v,tmin));
+ seamAway(parts,r2);parts.forEach(p=>{if(p.kind==='box')p.L=p.L.map(v=>Math.max(v,tmin));
   if(p.kind==='prism'){p.t=Math.max(p.t,tmin);const rr=p.poly.map(q=>Math.hypot(q[0],q[1])),rin=Math.min(...rr);if(/plate/.test(p.name))p.poly=p.poly.map((q,i)=>rr[i]>rin+1e-6&&rr[i]<rin+tmin?[q[0]*(rin+tmin)/rr[i],q[1]*(rin+tmin)/rr[i]]:q)}
   if(p.kind==='rev'&&p.prof.length===4&&!p.prof.some(v=>v[2])){const rs=p.prof.map(v=>v[0]),zs=p.prof.map(v=>v[1]),r0=Math.min(...rs),r1=Math.max(...rs),z0=Math.min(...zs),z1=Math.max(...zs);
    let nr0=r1-r0<tmin?Math.max(0,r1-tmin):r0,nz0=z0,nz1=z1;if(z1-z0<tmin){const m=(z0+z1)/2;nz0=m-tmin/2;nz1=m+tmin/2}if(/^Skirt$/.test(p.name))nz1=z1+Math.min(tmin,1);
@@ -777,10 +801,10 @@ function printParts(r,tmin){const r2={...r,tSn:Math.max(r.tSn,tmin),tHn:Math.max
   if(p.layer==='SUPPORTS'&&/^Leg \d/.test(p.name)){const od=r.sup.leg.od,h=Math.hypot(p.O[0],p.O[1])||1,dx=-p.O[0]/h*od*0.3,dy=-p.O[1]/h*od*0.3;p.O=[p.O[0]+dx,p.O[1]+dy,p.O[2]]}
   if(p.layer==='SUPPORTS'&&/^Saddle/.test(p.name))p.O=[p.O[0],p.O[1],p.O[2]+0.15]});
  return parts}
-try{if(localStorage.getItem('greenmill.debug'))window.__gl={R:()=>R,cadModel,printParts,cfdPatches,S:()=>S}}catch(e){}
+try{if(localStorage.getItem('greenmill.debug'))window.__gl={R:()=>R,cadModel,printParts,cfdPatches,S:()=>S,T3:()=>T3}}catch(e){}
 async function exportCAD(kind){const b=$('#cad_'+kind);if(b){b.disabled=true}
  try{const cad=await import('./cad.js'),r=R,parts=cadModel(r),base=(name.replace(/[^A-Za-z0-9 _.-]/g,'').trim()||'Vessel');
-  if(kind==='step'){let buf=null;try{toast('Building the solid model…');const occ=await import('./occ.js');buf=await occ.fusedSTEP(parts,parts.cav,r.nz.filter(z=>z._bore).map(z=>z._bore),base,SI()?'mm':'inch')}catch(err){console.error(err);toast('Could not fuse the bodies; exporting separate solids instead.')}
+  if(kind==='step'){let buf=null;try{toast('Building the solid model…');const occ=await import('./occ.js');buf=await occ.fusedSTEP(seamAway(parts,r),parts.cav,r.nz.filter(z=>z._bore).map(z=>z._bore),base,SI()?'mm':'inch')}catch(err){console.error(err);toast('Could not fuse the bodies; exporting separate solids instead.')}
    await saveFile(base+'.step',buf||new TextEncoder().encode(cad.toSTEP(parts,base)).buffer,'application/step')}
   else if(kind==='stl'){await saveFile(base+'.stl',cad.toSTL(parts),'model/stl')}
   else if(kind==='dxf'||kind==='gapdf'){const dr=await import('./drawing.js'),sh=dr.buildSheet(sheetData(r));if(SI())sh.prims.forEach(p=>{if(p.t==='text')p.s=toSI(p.s)});
@@ -1004,7 +1028,7 @@ function drawEl(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retur
  const supT=r.sup&&r.sup.type,Hs=(supT==='legs'||supT==='skirt')?S.Hleg:0,pdep=lpr?(r.pd??S.pd):0;
  // nozzles in drawing terms
  const NZ=[];
- if(lpr){NZ.push({z:N('N2'),loc:'top',fr:0,lab:'to comp.'},{z:N('N4'),loc:'top',fr:-.55,lab:''},{z:N('N5'),loc:'top',fr:.55,lab:''},{z:N('N1'),loc:'side',el:r.zIn,lab:'wet return'},{z:N('N3'),loc:'out',fr:0,pump:1},{z:N('N8')||{t:'N8',p:[1,1.315]},loc:'bot',fr:-.6,lab:'oil'})}
+ if(lpr){const FR=(t,d)=>{const z=N(t);return z&&z.pos&&z.pos.v?z.pos.v[1]:d};NZ.push({z:N('N2'),loc:'top',fr:FR('N2',0),lab:'to comp.'},{z:N('N4'),loc:'top',fr:FR('N4',-.55),lab:''},{z:N('N5'),loc:'top',fr:FR('N5',.55),lab:''},{z:N('N1'),loc:'side',el:r.zIn,lab:'wet return'},{z:N('N3'),loc:'out',fr:FR('N3',0),pump:1},{z:N('N8')||{t:'N8',p:[1,1.315]},loc:'bot',fr:FR('N8',-.6),lab:'oil'})}
  else r.nz.forEach(z=>{const p=z.pos&&z.pos.v;if(p)NZ.push({z,loc:p[0],fr:p[1],lab:p[2],el:z.el})});
  const sides=NZ.filter(n=>n.loc==='side');
  const sideTxt=n=>`${n.z.t} · EL ${fm(n.el,1)}"`;
@@ -1264,24 +1288,24 @@ function build3(){const r=R,T=T3;if(T.grp){T.sc.remove(T.grp);T.grp.traverse(o=>
  add(new THREE.SphereGeometry(rad,72,24,0,2*P,P/2,P/2),M(st)).scale.y=.5;
  const nl=r.L.NLL*f,lm=M(liq,{m:0,r:.15,t:.55});add(new THREE.CylinderGeometry(rad*.985,rad*.985,nl,64),lm,0,nl/2);add(new THREE.SphereGeometry(rad*.985,64,16,0,2*P,P/2,P/2),lm).scale.y=.5;
  [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const t=add(new THREE.TorusGeometry(rad*1.004,.03,8,120),M(col(v),{m:.1,r:.5}),0,r.L[k]*f);t.rotation.x=P/2});
- const pipe=(x,y,z,od,len,axis,sign)=>{const ro=od*f/2,c=add(new THREE.CylinderGeometry(ro,ro,len,28),M(st));const fl=add(new THREE.CylinderGeometry(ro*1.9,ro*1.9,.09,32),M(dark,{m:.5,r:.5}));
+ const flOf=od=>{const q=PIPE.find(p=>Math.abs(p[1]-od)<1e-6),fl=q&&(FLD()[q[0]]);return fl?{r:fl[0]*f/2,t:fl[1]*f}:{r:od*f/2*1.9,t:.09}};const pipe=(x,y,z,od,len,axis,sign)=>{const ro=od*f/2,F=flOf(od),c=add(new THREE.CylinderGeometry(ro,ro,len,28),M(st));const fl=add(new THREE.CylinderGeometry(F.r,F.r,F.t,32),M(dark,{m:.5,r:.5}));
   const e=len/2*sign;if(axis==='y'){c.position.set(x,y+e,z);fl.position.set(x,y+2*e,z)}else{c.rotation.z=P/2;fl.rotation.z=P/2;c.position.set(x+e,y,z);fl.position.set(x+2*e,y,z)}};
  const N=t=>r.nz.find(z=>z.t===t).p[1],hy=dx=>TT+rad/2*Math.sqrt(Math.max(0,1-(dx/rad)**2));
- const REC=r.typ!=='lpr';if(REC){r.nz.forEach(z=>{const p=z.pos&&z.pos.v;if(!p||z.t==='N8')return;const fx=p[1]*rad;
-  if(p[0]==='top')pipe(fx,hy(Math.abs(fx))-.05,0,z.p[1],.7,'y',1);else if(p[0]==='bot'||p[0]==='out')pipe(fx,-rad/2*Math.sqrt(Math.max(0,1-p[1]**2))+.05,0,z.p[1],p[0]==='out'?1.2:.5,'y',-1);else if(p[0]==='side')pipe(-rad+.05,z.el*f,0,z.p[1],.8,'x',-1)});
+ const REC=r.typ!=='lpr';if(REC){r.nz.forEach(z=>{const p=z.pos&&z.pos.v;if(!p||z.t==='N8')return;const fx=p[1]*rad,fz=-(z.pos.vy||0)*rad,rh=Math.hypot(fx,fz);
+  if(p[0]==='top')pipe(fx,hy(rh)-.05,fz,z.p[1],.7,'y',1);else if(p[0]==='bot'||p[0]==='out')pipe(fx,-rad/2*Math.sqrt(Math.max(0,1-(rh/rad)**2))+.05,fz,z.p[1],p[0]==='out'?1.2:.5,'y',-1);else if(p[0]==='side')pipe(-rad+.05,z.el*f,0,z.p[1],.8,'x',-1)});
   const it=r.intern||{},ip=M(st,{m:.3,r:.5});
-  if(it.dip){const x=it.dip.x*rad,y0=it.dip.el*f,y1=hy(Math.abs(x));add(new THREE.CylinderGeometry(.08,.08,y1-y0,16),ip,x,(y0+y1)/2);add(new THREE.CylinderGeometry(rad*.3,rad*.3,.05,24),ip,x,y0)}
+  if(it.dip){const x=it.dip.x*rad,dz=-(it.dip.y||0)*rad,y0=it.dip.el*f,y1=hy(Math.hypot(x,dz));add(new THREE.CylinderGeometry(.08,.08,y1-y0,16),ip,x,(y0+y1)/2,dz);add(new THREE.CylinderGeometry(Math.min(rad*.3,rad-Math.hypot(x,dz)-.05),Math.min(rad*.3,rad-Math.hypot(x,dz)-.05),.05,24),ip,x,y0,dz)}
   if(it.weir){const x=it.weir.x*rad,y0=-rad/2*Math.sqrt(Math.max(0,1-it.weir.x**2)),y1=it.weir.el*f;add(new THREE.CylinderGeometry(.09,.09,y1-y0,16),ip,x,(y0+y1)/2)}
   if(it.coil){const k=it.coil,n=Math.max(2,Math.min(14,Math.round(k.turns)));for(let q=0;q<n;q++){const t=add(new THREE.TorusGeometry(k.dh/2*f,.06,8,64),M(col('--warn'),{m:.4,r:.4}),0,(k.bot+(k.top-k.bot)*q/(n-1))*f);t.rotation.x=P/2}}
  }else{
- pipe(0,TT+rad/2-.05,0,N('N2'),.8,'y',1);pipe(-.55*rad,hy(.55*rad)-.05,0,N('N4'),.7,'y',1);pipe(.55*rad,hy(.55*rad)-.05,0,N('N5'),.7,'y',1);
+ const FR=(t,d)=>{const z=r.nz.find(q=>q.t===t);return(z&&z.pos&&z.pos.v?z.pos.v[1]:d)*rad};[['N2',0,.8],['N4',-.55,.7],['N5',.55,.7]].forEach(([t,d,l])=>{const x=FR(t,d),zz=r.nz.find(q=>q.t===t),fz=-((zz&&zz.pos&&zz.pos.vy)||0)*rad;pipe(x,hy(Math.hypot(x,fz))-.05,fz,N(t),l,'y',1)});
  pipe(-rad+.05,r.zIn*f,0,N('N1'),.8,'x',-1)}
  const bx=rad+.55,y6=6*f,yT=Math.min(r.L.LAHH+10,r.TT)*f,br=1.2*f;add(new THREE.CylinderGeometry(br,br,yT-y6+.3,20),M(st),bx,(yT+y6)/2);
  [y6,yT].forEach(y=>{const h=add(new THREE.CylinderGeometry(br*.8,br*.8,.6,16),M(st),rad+.27,y);h.rotation.z=P/2});
  const yp=-(r.pd??S.pd)*f;if(!REC){add(new THREE.CylinderGeometry(N('N3')*f/2,N('N3')*f/2,rad/2+(-yp)-.35,24),M(st),0,(-rad/2+yp+.35)/2);
  const pc=add(new THREE.CylinderGeometry(.42,.42,.5,32),M(col('--mill'),{m:.3,r:.5}),0,yp);pc.rotation.x=P/2;
  const mo=add(new THREE.CylinderGeometry(.3,.3,.9,32),M(dark,{m:.4,r:.45}),.75,yp);mo.rotation.z=P/2}
- pipe(-.6*rad,-rad/2*Math.sqrt(1-.36)+.05,0,N('N8'),.5,'y',-1);
+ {const z8=r.nz.find(q=>q.t==='N8'),x8=(z8&&z8.pos&&z8.pos.v?z8.pos.v[1]:-.6);pipe(x8*rad,-rad/2*Math.sqrt(Math.max(0,1-x8*x8))+.05,0,N('N8'),.5,'y',-1)}
  const yg=-S.Hleg*f;if(r.sup&&r.sup.type==='legs'){const lr=r.sup.leg.od*f/2,rr0=rad+lr;[1,3,5,7].forEach(k=>{const a=k*P/4;add(new THREE.CylinderGeometry(lr,lr,1+(-yg),20),M(col('--mill'),{m:.3,r:.5}),Math.cos(a)*rr0,(1+yg)/2,Math.sin(a)*rr0)})}
  if(r.sup&&r.sup.type==='skirt')add(new THREE.CylinderGeometry(rad,rad,-yg,64,1,true),M(col('--mill'),{m:.3,r:.5}),0,yg/2);
  const grid=new THREE.GridHelper(Math.max(10,r.D*f*4),20,0x5b6b69,0x5b6b69);grid.position.y=Math.min(yp-.45,yg);grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
@@ -1299,22 +1323,27 @@ function build3H(g,f,rad,TT,clip,P){const r=R,T=T3;
  add(new THREE.CylinderGeometry(rl,rl,TT,64),lm,0,yc).rotation.z=P/2;
  add(new THREE.SphereGeometry(rl,48,24,P/2,P,0,P),lm,TT/2,yc).scale.x=.5;add(new THREE.SphereGeometry(rl,48,24,-P/2,P,0,P),lm,-TT/2,yc).scale.x=.5;
  [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const h=r.L[k]*f,zc=Math.sqrt(Math.max(0,rad*rad-(rad-h)**2))*1.004;[zc,-zc].forEach(z=>add(new THREE.BoxGeometry(TT,.04,.04),M(col(v),{m:.1,r:.5}),0,yb+h,z))});
- const pipe=(x,y,z,od,len,sign)=>{const ro=od*f/2;add(new THREE.CylinderGeometry(ro,ro,len,28),M(st),x,y+len/2*sign,z);add(new THREE.CylinderGeometry(ro*1.9,ro*1.9,.09,32),M(dark,{m:.5,r:.5}),x,y+len*sign,z)};
+ const flOf=od=>{const q=PIPE.find(p=>Math.abs(p[1]-od)<1e-6),fl=q&&(FLD()[q[0]]);return fl?{r:fl[0]*f/2,t:fl[1]*f}:{r:od*f/2*1.9,t:.09}};const pipe=(x,y,z,od,len,sign)=>{const ro=od*f/2,F=flOf(od);add(new THREE.CylinderGeometry(ro,ro,len,28),M(st),x,y+len/2*sign,z);add(new THREE.CylinderGeometry(F.r,F.r,F.t,32),M(dark,{m:.5,r:.5}),x,y+len*sign,z)};
  const N=t=>r.nz.find(z=>z.t===t).p[1],top=yc+rad-.05;
+ const XH=(t,d)=>{const z=r.nz.find(q=>q.t===t);return((z&&z.pos&&z.pos.h?z.pos.h[1]:d)-.5)*TT};
  const REC=r.typ!=='lpr';if(REC){r.nz.forEach(z=>{const p=z.pos&&z.pos.h;if(!p||z.t==='N8')return;const x=(p[1]-.5)*TT;if(p[0]==='top')pipe(x,top,0,z.p[1],.7,1);else pipe(x,yb+.05,0,z.p[1],p[0]==='out'?1.2:.5,-1)});
   const it=r.intern||{},ip=M(st,{m:.3,r:.5});if(it.weir){const x=(it.weir.x-.5)*TT,h=it.weir.el*f;add(new THREE.CylinderGeometry(.09,.09,h,16),ip,x,yb+h/2)}
  }else{
- pipe(-.4*TT,top,0,N('N1'),.8,1);pipe(.4*TT,top,0,N('N2'),.8,1);pipe(-.12*TT,top,0,N('N4'),.7,1);pipe(.1*TT,top,0,N('N5'),.7,1)}
- const x3=.2*TT,yp=yb-S.pd*f;if(!REC){add(new THREE.CylinderGeometry(N('N3')*f/2,N('N3')*f/2,yb-yp-.35,24),M(st),x3,(yb+yp+.35)/2);
+ pipe(XH('N1',.1),top,0,N('N1'),.8,1);pipe(XH('N2',.9),top,0,N('N2'),.8,1);pipe(XH('N4',.38),top,0,N('N4'),.7,1);pipe(XH('N5',.6),top,0,N('N5'),.7,1)}
+ const x3=XH('N3',.7),yp=yb-S.pd*f;if(!REC){add(new THREE.CylinderGeometry(N('N3')*f/2,N('N3')*f/2,yb-yp-.35,24),M(st),x3,(yb+yp+.35)/2);
  const pc=add(new THREE.CylinderGeometry(.42,.42,.5,32),M(col('--mill'),{m:.3,r:.5}),x3,yp);pc.rotation.x=P/2;const mo=add(new THREE.CylinderGeometry(.3,.3,.9,32),M(dark,{m:.4,r:.45}),x3+.75,yp);mo.rotation.z=P/2}
- pipe(-.15*TT,yb+.05,0,N('N8'),.5,-1);
+ pipe(XH('N8',.35),yb+.05,0,N('N8'),.5,-1);
  const bx=TT/2+rad/2+.55,e6=r.nz.find(z=>z.t==='N6').el*f,e7=r.nz.find(z=>z.t==='N7').el*f,br=1.2*f;add(new THREE.CylinderGeometry(br,br,e6-e7+.3,20),M(st),bx,yb+(e6+e7)/2);
  [e6,e7].forEach(e=>{const hx=TT/2+rad/2*Math.sqrt(Math.max(0,1-((e-rad)/rad)**2));const l=bx-hx+.05;add(new THREE.CylinderGeometry(br*.8,br*.8,l,16),M(st),hx+l/2,yb+e).rotation.z=P/2});
  [-.3*TT,.3*TT].forEach(x=>add(new THREE.BoxGeometry(.35,yb+rad*.3,rad*1.6),M(col('--mill'),{m:.2,r:.6}),x,(yb+rad*.3)/2));
  const grid=new THREE.GridHelper(Math.max(12,TT*1.6),24,0x5b6b69,0x5b6b69);grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
  T.sc.add(g);T.grp=g;if(camSet!==r.ori+r.typ+r.TT+r.D){resetCam();camSet=r.ori+r.typ+r.TT+r.D}}
-function resetCam(){if(R.ori==='h'){const f=1/12,rad=R.D*f/2,yc=1.5+rad,span=R.TT*f+rad*2,d=span*1.25+R.D*f;T3.cam.position.set(d*.45,yc+d*.32,d);T3.ctl.target.set(0,yc-.3,0);T3.ctl.update();return}const r=R,f=1/12,lo=-Math.max(r.pd??S.pd,S.Hleg)*f-.5,hi=r.TT*f+r.D*f/4+.8,cy=(lo+hi)/2,h=hi-lo,d=h*1.4+r.D*f;T3.cam.position.set(d*.55,cy+h*.18,d);T3.ctl.target.set(0,cy,0);T3.ctl.update()}
-function draw3(){const c=$('#c3'),w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;if(!T3||!w)return;T3.ren.setSize(w,h,false);T3.cam.aspect=w/h;T3.cam.updateProjectionMatrix();if(lastR3!==R){build3();lastR3=R}}
+// frame the whole model (grid excluded) for the current aspect ratio: on a narrow phone the horizontal field of view is the limit
+function resetCam(){const T=T3;if(!T||!T.grp)return;const box=new THREE.Box3();T.grp.children.forEach(o=>{if(o.type!=='GridHelper')box.expandByObject(o)});if(box.isEmpty())return;
+ const c=box.getCenter(new THREE.Vector3()),rad=box.getSize(new THREE.Vector3()).length()/2,dir=(R.ori==='h'?new THREE.Vector3(.45,.32,1):new THREE.Vector3(.55,.18,1)).normalize();
+ const cam=T.cam,vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*(cam.aspect||1)),d=rad/Math.sin(Math.min(vf,hf)/2)*1.12;
+ T.fitA=cam.aspect;cam.position.copy(c).addScaledVector(dir,d);T.ctl.target.copy(c);cam.near=Math.max(0.05,d/200);cam.far=Math.max(800,d*10);cam.updateProjectionMatrix();T.ctl.update()}
+function draw3(){const c=$('#c3'),w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;if(!T3||!w)return;T3.ren.setSize(w,h,false);T3.cam.aspect=w/h;T3.cam.updateProjectionMatrix();if(T3.grp&&T3.fitA&&Math.abs(w/h-T3.fitA)/T3.fitA>0.25){T3.fitA=w/h;resetCam()}if(lastR3!==R){build3();lastR3=R}}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
 function calcFor(ds){const keep=S;S={...DEF,...ds};let r;try{r=calc()}finally{S=keep}return r}
 function libBtn(){$('#bLib').textContent=`Designs${LIB.length?' ('+LIB.length+')':''}`}

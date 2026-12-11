@@ -107,7 +107,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+t
   [[0,'0° (N)'],[90,'90°'],[180,'180°'],[270,'270°']].forEach(([o,s])=>{const a=(90-o)*Math.PI/180,r=Ro+projMax+S(1.05);tx('TEXT',[px+r*Math.cos(a),py+r*Math.sin(a)],TH,s,'c','m')});
   G.nz.forEach(n=>{const pl_=n.pl;if(pl_.k==='side'){const a=pl_.ang*Math.PI/180,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],ro=n.od/2,fr=n.flOD/2,R1=Ro,R2=Ro+n.reach-n.flT;
      const q=(r,s)=>[px+u[0]*r+v[0]*s,py+u[1]*r+v[1]*s];pl('NOZZLES',[q(R1,-ro),q(R2,-ro),q(R2,ro),q(R1,ro)]);pl('NOZZLES',[q(R2,-fr),q(R2+n.flT,-fr),q(R2+n.flT,fr),q(R2,fr)]);const same=G.nz.filter(m=>m.pl.k==='side'&&m.pl.ang===pl_.ang);if(same[0]===n){const tag=same.map(m=>m.t).join('/'),wb=Math.max(0,tag.length-3)*S(.07);balloonW(q(Ro+n.reach+S(.32)+wb,0),tag)}}
-    else{const c=[px+(pl_.fx||0),py],bt=pl_.k==='bot';ci('NOZZLES',c,n.flOD/2,bt?'HIDDEN':null);ci('NOZZLES',c,n.od/2,bt?'HIDDEN':null);
+    else{const c=[px+(pl_.fx||0),py+(pl_.fy||0)],bt=pl_.k==='bot';ci('NOZZLES',c,n.flOD/2,bt?'HIDDEN':null);ci('NOZZLES',c,n.od/2,bt?'HIDDEN':null);
      const side=(pl_.fx||0)<-1?-1:(pl_.fx||0)>1?1:(bt?-1:1),ang=(bt?-55:55)*Math.PI/180,dir=[Math.cos(ang)*side,Math.sin(ang)],r1=n.flOD/2,L=Ro*0.55+S(.4)+(bt?S(.35):0),a0=[c[0]+dir[0]*r1,c[1]+dir[1]*r1],a1=[c[0]+dir[0]*(r1+L),c[1]+dir[1]*(r1+L)];
      ln('TEXT',a0,a1);balloon([a1[0]+dir[0]*S(.17),a1[1]+dir[1]*S(.17)],n.t+(bt?'':''))}});
   (G.legs||[]).forEach(L=>{ci('SUPPORTS',[px+L.x,py+L.y],L.r)});
