@@ -39,6 +39,13 @@ Carlos showed, in the 3D view, flanges cutting through neighbouring nozzles on t
 - 3D camera frames the model for the screen's aspect ratio (phones in portrait).
 - In the elevation, nozzles on different sides of a head are projected and can appear superimposed; the GA plan view shows their real orientation.
 
+## v0.12.0 (done 2026-12-11): nozzle orientation as in plant practice
+Carlos asked (2026-12-11) for orientations on 45° lines with nozzles moved to the shell when a head is full, and for the designer's orientation to be an input.
+- `nzPre(o)` (before reinforcement) applies the Nozzles-step inputs `S.nzO[tag] = {on:'top'|'bot'|'shell', o: orientation °, r: offset from C/L in, el: elevation in, x: from left T.L. in (horizontal)}` and gives every vertical shell nozzle a plan angle `z.ang` (model degrees; orientation = 90 − ang). Location changes are only offered for non-LPR vessels (the LPR drawings place their nozzles by tag).
+- `nzLayout(o, allowMove)` (after reinforcement): back to the intended positions each pass, then along one line; if crowded, the central (or dip-pipe) nozzle stays on the axis and the others take 45° orientations, cardinals first, on the smallest ring inside 0.8 R; heads without a dip pipe may put every nozzle on the ring. Still crowded on a top head: the largest nozzle that is not the dip-pipe inlet or a relief goes to the upper shell (`nzToShell`, below the head seam, above LAHH, at a free orientation) and reinforcement is recalculated (up to 3 moves). Nozzles placed by the designer are never moved; clashes, shell nozzles too close and head nozzles outside 0.8 R raise checks.
+- Nozzles step: card "Nozzle orientation" (location, orientation, offset or elevation; grey = automatic), button "Automatic layout for all". 3D draws shell nozzles at their orientation.
+- Intercooler presets: N2 (8" vapor to high stage) now goes to the upper shell, N1 (dip pipe) stays centered.
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
@@ -61,6 +68,7 @@ Pending: Carlos to provide the II-D 2025 pages (Tables 1A, Y-1, TM-1, TE-1 for t
 All five tasks approved on 2026-12-10 are done (v0.7.2 → v0.10.0). Next work needs Carlos's go-ahead; see "Not done / ideas". Work in Spanish with Carlos. Ideas under "Not done / ideas" still need his go-ahead.
 
 ## Not done / ideas
+- Professional-quality suggestions given to Carlos on 2026-12-11 (need his go-ahead): see the list in the session; summary: drawing numbers/revisions and approval workflow, project spec inputs (nozzle projection, flange gap, corrosion, insulation), weld-seam layout and nozzle-to-seam clearance, UG-42/UG-36 checks for close openings, lifting lugs and wind/seismic per code, MDR/U-1A data, PDF/A with signatures, user manual, unit tests of the code formulas against hand calculations, and an independent PE review.
 - Recommendations given to Carlos on 2026-12-10 (need his go-ahead; SI piping, SI nozzle loads, CO₂ hot gas, II-D properties and materials were done in v0.11.0): mid-surface STEP for shell elements; external-pressure chart HA-1 tabulated for stainless; Spanish GA drawing (PDF/DXF) and Markdown copy; user manual; review of the code checks by a qualified engineer (PE); projects saved to the cloud; code signing for the Windows installer and a release-signed Android build.
 
 ## v0.7.0 (done)
