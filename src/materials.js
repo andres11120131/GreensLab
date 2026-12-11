@@ -3,14 +3,14 @@
 // slight permanent strain). Sy: yield strength (Table Y-1). E: modulus of elasticity (Table TM-1). TE: mean coefficient
 // of thermal expansion from 70 °F (Table TE-1).
 // Verification status (2026-12-11). The governing edition is ASME BPVC 2025, Section II Part D; it is paid and was not
-// available to check, so values were compared with public secondary sources only:
+// available, so values were checked against legitimate public sources that reproduce the II-D data (see docs/WORKPLAN.md):
 //  - Verified: room-temperature S of all four materials (Appendix 1 criteria min(Su/3.5, 2/3 Sy) with ASTM minimums:
 //    516-70 20.0, 304 20.0, 316L 16.7, SA-333 Gr 6 17.1 ksi); S at 650 °F for 304 (12.0) and 316L (10.2); 516-70 yield
-//    38.0 ksi at 100 °F and 32.5 ksi at 400 °F; E for carbon steel and austenitic stainless from −325 to 700 °F
-//    (matches the TM data reproduced in B31.1; carbon steel at 70 °F is 29.4 here, 29.5 in B31.1-1995).
-//  - Not verified: S of 304/316L between 200 and 600 °F, Y-1 of 304, 316L and SA-333 Gr 6, Y-1 of 516-70 at 200, 300,
-//    500 and 600 °F, all TE-1 coefficients, 316L minimum tensile (70 ksi used).
-// Check the unverified values against II-D 2025 before using them for a design; see docs/WORKPLAN.md.
+//    at 100–650 °F (650 °F corrected from 28.7 to 28.2); E for carbon steel and austenitic stainless −325 to 700 °F;
+//    TE-1 coefficients at 70–600 °F for both groups; ASTM minimums of 316L (70/25 ksi) and SA-333 Gr 6 (60/35 ksi).
+//  - Not verified: S of 304/316L between 200 and 600 °F; Y-1 of 304 (only an unnamed austenitic "Alloy X" with the same
+//    values at 100–500 °F, 18.3 vs 18.4 at 600 °F), 316L and SA-333 Gr 6; TE-1 at −100 °F.
+// Check the unverified values against II-D 2025 before using them for a design.
 const E_CS = [[-325, 31.4e6], [-200, 30.8e6], [-100, 30.2e6], [70, 29.4e6], [200, 28.8e6], [300, 28.3e6], [400, 27.7e6], [500, 27.3e6], [600, 26.7e6], [700, 25.5e6]];
 const E_SS = [[-325, 30.3e6], [-200, 29.7e6], [-100, 29.1e6], [70, 28.3e6], [200, 27.6e6], [300, 27.0e6], [400, 26.5e6], [500, 25.8e6], [600, 25.3e6], [700, 24.8e6]];
 const TE_CS = [[-100, 5.9e-6], [70, 6.4e-6], [100, 6.5e-6], [200, 6.7e-6], [300, 6.9e-6], [400, 7.1e-6], [500, 7.3e-6], [600, 7.4e-6], [700, 7.6e-6]];
@@ -18,7 +18,7 @@ const TE_SS = [[-100, 8.2e-6], [70, 8.5e-6], [100, 8.6e-6], [200, 8.9e-6], [300,
 export const MATS = {
   cs: {
     label: 'SA-516-70 plate (carbon steel)', short: 'SA-516-70', spec: low => `SA-516-70${low ? 'N' : ''}`, group: 'carbon steel', form: 'plate',
-    S: [[100, 20000], [650, 20000]], Sy: [[100, 38000], [200, 34800], [300, 33600], [400, 32500], [500, 31000], [600, 29100], [650, 28700]], Su: 70000,
+    S: [[100, 20000], [650, 20000]], Sy: [[100, 38000], [200, 34800], [300, 33600], [400, 32500], [500, 31000], [600, 29100], [650, 28200]], Su: 70000,
     E: E_CS, TE: TE_CS, rho: 0.2836, cost: 1, impact: 'ucs66',
     neck: low => low ? 'SA-333 Gr 6' : 'SA-106 B', Sn: [[100, 17100], [650, 17100]], flange: low => low ? 'SA-350 LF2' : 'SA-105', pad: low => `SA-516-70${low ? 'N' : ''}`, lug: () => 'SA-516-70',
   },

@@ -26,17 +26,19 @@ Testing used so far: `npm run build`, serve `dist/` with `python3 -m http.server
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
-Verification done 2026-12-11 with public sources only (II-D 2025 is paid and was not available):
+Verification done 2026-12-11 with legitimate public sources only (II-D 2025 is paid and was not available; a Sonnet agent searched, results re-checked):
 | Data | Status | Source |
 |---|---|---|
-| Room-temperature S, all four materials | Verified (Appendix 1 criteria with ASTM minimum Su/Sy) | ASTM A240-20 (304: 75/30 ksi); A516-70 70/38 ksi |
+| Room-temperature S, all four materials | Verified (Appendix 1 criteria with ASTM minimum Su/Sy) | ASTM A240-20, A333-24 samples (iteh.ai); ATI 316L datasheet |
 | S at 650 °F, 304 (12.0) and 316L (10.2) | Verified | engineersedge.com allowable-stress table |
-| S of 304/316L at 200–600 °F | **Not verified** | – |
-| 516-70 yield 38.0 (100 °F), 32.5 (400 °F) | Verified | mechcodex.com SA-516-70 page |
-| Other Y-1 values (516-70 at 200/300/500/600 °F; 304; 316L; SA-333 Gr 6) | **Not verified** | – |
+| S of 304/316L at 200–600 °F | **Not verified** (no public reproduction of Table 1A found) | – |
+| 516-70 yield 100–650 °F | Verified; **650 °F corrected 28.7 → 28.2 ksi in v0.11.1** | Holtec HI-STORM FSAR Table 3.3.2 (NRC ML15071A461, "from ASME II-D"); mechcodex.com |
+| 304 yield | Partly: an unnamed austenitic "Alloy X" in the same FSAR (Table 3.3.1) has our values at 100–500 °F, 18.3 vs our 18.4 at 600 °F; not changed | NRC ML15071A461 |
+| 316L and SA-333 Gr 6 yield at temperature | **Not verified** | – |
 | E, carbon steel and austenitic stainless, −325 to 700 °F | Verified (CS at 70 °F: 29.4 here vs 29.5 in B31.1-1995) | engineeringtoolbox.com (ASME B31.1-1995 table) |
-| TE-1 coefficients | **Not verified** (secondary sources disagree by a few %) | – |
-| 316L minimum tensile 70 ksi | **Not verified** (one source says 75) | – |
+| TE-1 at 70–600 °F, both groups; 100 °F (6.5 / 8.6) | Verified | ASME B31.1-2001 Table B-1 (NRC ML031470601); Holtec FSAR |
+| TE-1 at −100 °F (5.9 / 8.2) | **Not verified** | – |
+| 316L minimum tensile/yield 70/25 ksi; SA-333 Gr 6 60/35 ksi | Verified | ATI 316L datasheet; ASTM A333-24 sample |
 Pending: Carlos to provide the II-D 2025 pages (Tables 1A, Y-1, TM-1, TE-1 for these materials) so the rest can be checked.
 
 ## Status
