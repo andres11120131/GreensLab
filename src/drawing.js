@@ -9,11 +9,11 @@ const SCALES=[1,1.5,2,3,4,6,8,10,12,16,20,24,32,40,48,64];
 function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
  for(const q of p){while(lo.length>1&&c(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of p.slice().reverse()){while(up.length>1&&c(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
 
-export function buildSheet(G){const H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+th,projMax=Math.max(8,...G.nz.map(n=>n.reach||0));
+export function buildSheet(G){const H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??Ri/2+th,projMax=Math.max(8,...G.nz.map(n=>n.reach||0));
  let We,He,Wv2;if(!H){We=2*(Ro+projMax)+40;He=(G.Hleg||0)+TT+2*hb+2*projMax+30;Wv2=2*(Ro+projMax)+30}else{We=TT+2*(hb+projMax)+40;He=2*Ro+24+2*projMax+30;Wv2=2*(Ro+projMax)+30}
  const n0=SCALES.find(n=>(We+Wv2)/n<=21.5&&He/n<=(H?11.5:19.5))||64;let last;
  for(const N of SCALES.filter(n=>n>=n0)){const r=attempt(G,N);last=r;if(r.ok)return r}return last}
-function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=Ri/2+th;let VW=null;
+function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??Ri/2+th;let VW=null;
  const projMax=Math.max(8,...G.nz.map(n=>n.reach||0));
  const S=v=>v*N;// paper inches to model inches
  const pp=(x,y)=>[S(x),S(y)];

@@ -3,7 +3,7 @@
 //        npm run build && npm test -- --update (rewrite tests/golden.json after an intended change)
 // Needs Playwright with Chromium (npx playwright install chromium). Serves dist/ on a free port, opens the app with the debug hook
 // (localStorage greenmill.debug = 1 exposes window.__gl) and checks every preset.
-// Part 1, hand calculations written here independently of src/main.js from the Code text: UG-27(c)(1), UG-32(d), UG-37, UG-28 (Pa from B),
+// Part 1, hand calculations written here independently of src/main.js from the Code text: UG-27(c)(1), UG-32(d), UG-32(e)(f)(g), UG-34, UG-37, UG-28 (Pa from B),
 // Zick (Megyesy constants), lifting-lug plate checks, ASCE 7-22 seismic Cs (§15.4.1/15.4.2/12.8.1.1), leg period, wind (Ch. 26/29).
 // Part 2, golden values: the main results of every preset must match tests/golden.json (relative 1e-6).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
@@ -69,6 +69,16 @@ await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('chan
   let F = 0; const n = 2000; for (let k = 0; k < n; k++) { const za = z0 + (ztop - z0) * (k + 0.5) / n; F += q(za) * 0.95 * 0.85 * Cf * Deff * (ztop - z0) / n }
   F += q(hb / 24) * 0.95 * 0.85 * 1.2 * 4 * (r.sup.leg.od / 12) * (hb / 12);
   const c = r.sup.lat.cases.find(x => x.n === 'wind'); truth('wind case present outdoors', !!c); if (c) near('p0 wind 0.6W (integrated by hand)', c.F, 0.6 * F, 0.01) }
+// head types on preset 0, hand formulas from the Code text: UG-32(f) hemispherical, UG-32(e) torispherical (L = shell OD, r = 0.06 L),
+// UG-32(g) conical, UG-34 flat (C = 0.33 m >= 0.20); every one of them builds the GA sheet, the report and the BOM
+for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 * P)], ['tori', (P, Dc, SE, o) => 0.885 * P * o.L / (SE - 0.1 * P)],
+  ['cone', (P, Dc, SE, o) => P * Dc / (2 * Math.cos(Math.PI / 6) * (SE - 0.6 * P))], ['flat', (P, Dc, SE, o) => Dc * Math.sqrt(Math.max(0.2, 0.33 * o.m) * P / SE)]]) {
+  await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+  const { r, S, err } = await p.evaluate(async (hd) => { const S = __gl.S(); S.hd = hd; S.ha = 30; const r = __gl.calc(); let err = ''; try { __gl.sheet(); await __gl.report(); __gl.bom() } catch (e) { err = String(e && e.stack || e) } S.hd = 'ell'; return { r: JSON.parse(JSON.stringify(r, (k, v) => typeof v === 'function' ? undefined : v)), S: { ...S, hd }, err } }, hd);
+  const P = S.P, SE = S.S * (S.Eh ?? S.E), CA = S.CA, Dc = r.D + 2 * CA, o = { L: r.D + 2 * r.tSn + CA, m: Math.min(1, (P * (r.D / 2 + CA) / (S.S * S.E - 0.6 * P)) / (r.tSn - CA)) };
+  near(`${hd} head t`, r.tH, f(P, Dc, SE, o)); truth(`${hd} head plate ≥ t + CA, or flagged at the plate list limit`, r.tHf + 1e-9 >= r.tH + CA || r.W.some(w => w.sev === 'r' && /plate list limit/.test(w.t)));
+  truth(`${hd} head limits listed`, Array.isArray(r.hk.lim) && r.hk.lim.length > 0); truth(`${hd} GA, report and BOM build${err ? ': ' + err.slice(0, 200) : ''}`, !err);
+}
 truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
 if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
 // optimizer on preset 0: the best feasible budget is never above the current design, feasible trials have no failing check, and
