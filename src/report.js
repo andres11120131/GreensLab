@@ -1,7 +1,7 @@
 // Calculation report renderer (jsPDF): cover, status, contents, chapters with numbered equations, appendices.
 // The model is built in main.js (reportModel); this file only lays it out.
 const INK=[19,32,31],MUTE=[96,112,110],TEAL=[13,74,42],LINE=[211,221,219],SOFT=[243,247,246],AMBER=[176,110,0],RED=[178,34,34],GREEN=[21,128,61];
-const sanBase=s=>String(s).replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
+const sanBase=s=>String(s).replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','Ω':'Omega','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
 const sanRaw=s=>sanBase(String(s??''));const san=s=>sanBase(String(CONV?CONV.toSI(s??''):s??''));
 const SYM={'α':'a','β':'b','γ':'g','δ':'d','Δ':'D','ε':'e','η':'h','θ':'q','λ':'l','μ':'m','ν':'n','π':'p','ρ':'r','σ':'s','τ':'t','φ':'f','ω':'w','√':'\xd6','≤':'\xa3','≥':'\xb3','∞':'\xa5','≈':'\xbb','→':'\xae'};
 let CONV=null;

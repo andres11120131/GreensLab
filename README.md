@@ -29,7 +29,8 @@ It covers:
 - External pressure / full vacuum: UG-28 shell, UG-29 stiffening rings (count, lightest flat bar, angle or built-up tee, UG-30 weld size, required vs. available moment of inertia, locations kept clear of shell nozzles, weight and cost) and UG-33 2:1 heads
 - Local loads at shell and head nozzles, pads and pipe legs (WRC 107 method: Bijlaard series for the shell, Reissner shallow-sphere solution for heads), with P, Mc, ML, shear and torsion: enter the piping loads per nozzle or use defaults; membrane ≤ 1.5 S and membrane + bending ≤ 3 S
 - Fire-case relief sizing (ASHRAE 15 / IIAR 2 C = 0.5·D·L, UG-131 area, API 526 orifice)
-- Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts
+- Supports: pipe legs (AISC ASD), skirt, or two 120° saddles (Zick), with base plates and anchor bolts, for operating, hydrotest, wind (ASCE 7-22 Ch. 29) and seismic (§15.4, fundamental period of legs or skirt, SD1/TL, Ω0 on the anchorage) loads, or a manual coefficient for other codes; vortex-shedding check for tall slender vessels outdoors
+- Lifting lugs (two plate lugs on the top head, or on the upper shell when the head has no room clear of the nozzle flanges; on top of the shell for horizontal vessels) and a tailing lug for upending vertical vessels from horizontal: plate, weld and shackle checks plus WRC 107 local stress
 - Live elevation drawing, process flow diagram and 3D model
 - Budget quote, saved designs and side-by-side comparison
 - Projects: group saved designs under a client and project, keep a copy of the piping line list with it, and issue one proposal covering every vessel in the project (item list, scope and design basis per vessel, price table with total, one drawing attachment per vessel)
