@@ -3,20 +3,27 @@
 // (the numbers are put back in order; '#2' in a translation picks the second number). A MutationObserver translates
 // everything rendered in the page (text, title, aria-label, placeholder); jsPDF and autoTable are patched so PDFs follow.
 import { ES, ES_RX } from './i18n-es.js';
+import { loadFonts, embedFonts, hasGlyph } from './pdfa.js';
+export { hasGlyph };
 export let LANG = (() => { try { const s = localStorage.getItem('greenmill.lang'); if (s) return s } catch (e) { } return /^es\b/i.test(navigator.language || '') ? 'es' : 'en' })();
 export const isES = () => LANG === 'es';
 const D = new Map(Object.entries(ES));
 const NUM = /[-−]?\d[\d,]*(?:\.\d+)?/g;
 let MISS = null; try { if (localStorage.getItem('greenmill.debug')) { MISS = new Set(); window.__miss = MISS } } catch (e) { }
-function one(core) {
+function one(core, legacy) {
   let v = D.get(core); if (v != null) return v;
   if (/\d/.test(core)) {
     const nums = []; const key = core.replace(NUM, x => { nums.push(x); return '#' });
     v = D.get(key); if (v != null) { let i = 0; return v.replace(/#(\d)?/g, (_, k) => k ? nums[k - 1] : nums[i++]) }
   }
-  for (const [rx, f] of ES_RX) { const m = core.match(rx); if (m) return typeof f === 'function' ? f(m, tr) : core.replace(rx, f) }
+  if (legacy) return null;
+  // PDFs with the embedded font keep Unicode; the dictionary was built from the older Latin-1 PDF text, so try that form too
+  if (/[^\x00-\xff]|[²³]/.test(core)) { for (const k of LEG) { const v = one(k(core), true); if (v != null) return v } }
+  for (const [rx, f] of ES_RX) { const m = core.match(rx); if (m) { const v = typeof f === 'function' ? f(m, tr) : core.replace(rx, f); if (v != null) return v } }
   return null;
 }
+const LMAP = { '²': '2', '³': '3', '–': '-', '—': '-', '−': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '≤': '<=', '≥': '>=', '→': '->', '≈': '~', '₃': '3', '₂': '2', '…': '...', '′': "'", '″': '"' };
+const LEG = [s => s.replace(/[^\x00-\xff]|[²³]/g, c => LMAP[c] ?? (c === 'Ω' ? 'Omega' : c)), s => s.replace(/[^\x00-\xff]|[²³]/g, c => LMAP[c] ?? '')];
 let PAUSE = 0;
 // run fn with translation off (the GA drawing stays in English, like its DXF)
 export function noTr(fn) { PAUSE++; try { return fn() } finally { PAUSE-- } }
@@ -44,13 +51,17 @@ export function startDom() {
 }
 export function setLang(l) { try { localStorage.setItem('greenmill.lang', l) } catch (e) { } location.reload() }
 // PDFs: translate what jsPDF draws and measures
-export function pdfTr(mod) {
+let TTF = null;
+export const hasTTF = () => !!TTF;
+export async function pdfTr(mod) {
   if (mod.__gl) return mod;
+  try { TTF = await loadFonts() } catch (e) { console.error('PDF fonts', e); TTF = null }
   const J0 = mod.jsPDF, A = J0.API;
   if (!A.__gl) { A.__gl = true; const o = A.splitTextToSize; if (typeof o === 'function') A.splitTextToSize = function (s, ...a) { return o.call(this, LANG === 'es' ? tr(s) : s, ...a) } }
   // core methods live on each document, so wrap them per instance
   function J(...args) {
     const d = new J0(...args);
+    if (TTF) embedFonts(d, TTF);
     if (LANG === 'es') for (const [k, q] of [['text', 0], ['getTextWidth', 1], ['getStringUnitWidth', 1]]) { const o = d[k]; if (typeof o === 'function') d[k] = function (s, ...a) { return o.call(this, tr(s, q), ...a) } }
     return d;
   }

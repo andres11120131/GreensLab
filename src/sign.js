@@ -15,7 +15,7 @@ export function readP12(buf, pass) {
   return { key: kb.key, cert, chain: certs, cn: (cert.subject.getField('CN') || {}).value || '' };
 }
 export async function signPdf(bytes, id, { reason = '', location = '', name = '' } = {}) {
-  const pdf = await PDFDocument.load(bytes), ctx = pdf.context, page = pdf.getPages()[0];
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false }), ctx = pdf.context, page = pdf.getPages()[0];
   const br = PDFArray.withContext(ctx); br.push(PDFNumber.of(0)); br.push(PDFName.of(PH)); br.push(PDFName.of(PH)); br.push(PDFName.of(PH));
   const sig = ctx.obj({ Type: 'Sig', Filter: 'Adobe.PPKLite', SubFilter: 'adbe.pkcs7.detached', ByteRange: br, Contents: PDFHexString.of('0'.repeat(SIG)), Reason: PDFString.of(reason), Location: PDFString.of(location), Name: PDFString.of(name || id.cn), M: PDFString.fromDate(new Date()) });
   const sigRef = ctx.register(sig);

@@ -38,6 +38,41 @@ jobs:
       - run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: npm test
 
+  pdfa:
+    name: PDF/A-2b check (veraPDF)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node tests/pdfa.mjs
+      - name: veraPDF
+        run: |
+          IMG=verapdf/cli:latest
+          docker pull -q $IMG || { IMG=ghcr.io/verapdf/cli:latest; docker pull -q $IMG; }
+          docker run --rm -v "$PWD/pdfa-out:/data" $IMG --version || true
+          set +e
+          docker run --rm -v "$PWD/pdfa-out:/data" $IMG --flavour 2b --format text /data > verapdf.txt 2>&1
+          echo "exit $?"
+          cat verapdf.txt
+          docker run --rm -v "$PWD/pdfa-out:/data" $IMG --flavour 2b --format xml /data/en-p0-calcpdf.pdf /data/es-p4-cad_gapdf.pdf > verapdf.xml 2>&1
+          grep -o '<rule [^>]*status="failed"[^>]*>\|<description>[^<]*</description>\|<context>[^<]*</context>' verapdf.xml | head -80
+          grep -q '^FAIL' verapdf.txt && exit 1 || exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdfa-check
+          path: |
+            pdfa-out
+            verapdf.txt
+            verapdf.xml
+
   windows:
     name: Windows installer
     runs-on: windows-latest

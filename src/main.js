@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {Capacitor} from '@capacitor/core';
 import pkgInfo from '../package.json';
-import { tr, LANG, setLang, startDom, pdfTr, atTr, noTr } from './i18n.js';
+import { tr, LANG, setLang, startDom, pdfTr, atTr, noTr, hasTTF, hasGlyph } from './i18n.js';
 import { gaES } from './i18n-ga.js';
 import manualES from '../docs/MANUAL-es.md?raw';
 import brandLogo from './assets/logo-green.png?inline';
@@ -1641,7 +1641,7 @@ async function renderImg(fn,w,h){const tmp=document.createElementNS('http://www.
  tmp.removeAttribute('style');let str=new XMLSerializer().serializeToString(tmp).replace(/var\((--[a-z0-9]+)\)/g,(m,k)=>PAL[k]||'#13201f').replace(/Inter,sans-serif/g,'Helvetica,Arial,sans-serif');tmp.remove();
  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str)});
  const cv=document.createElement('canvas'),k=2;cv.width=w*k;cv.height=h*k;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.scale(k,k);cx.drawImage(img,0,0,w,h);return{data:cv.toDataURL('image/png'),w,h}}
-const san=t=>String(siTxt(t??'')).replace(/NH₃/g,((NMA()))).replace(/[−–]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x00-\xFF]/g,'');
+const san=t=>hasTTF()?[...String(siTxt(t??''))].map(c=>hasGlyph(c)?c:({'⚠':'!','✓':'OK','✕':'x','ⓘ':'i'}[c]??'')).join(''):String(siTxt(t??'')).replace(/NH₃/g,((NMA()))).replace(/[−–]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x00-\xFF]/g,'');
 async function exportPDF(){const b=$('#pdf');if(b){b.disabled=true;b.textContent='Building PDF…'}
  try{const[{jsPDF},{default:autoTable}]=await Promise.all([import('jspdf').then(pdfTr),import('jspdf-autotable').then(atTr)]);const r=R,hz=r.ori==='h';
  const el=await renderImg(hz?drawElH:drawEl,hz?1000:640,hz?560:960),pf=await renderImg(({rec:drawPfRec,ic:drawPfIC,tsr:drawPfTSR,op:drawPfOP,tv:drawPfTV,cpr:drawPfCPR}[r.typ])||drawPf,1000,600);
@@ -1682,7 +1682,7 @@ function signCard(){return`<div class="card" id="signcard"><h3>Digital signature
  ${SIGNID?`<p class="note" style="margin:0 0 8px">Signing as <b>${esc(SIGNID.cn)}</b>, certificate valid until ${esc(SIGNID.cert.validity.notAfter.toISOString().slice(0,10))}.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="signOff">Stop signing</button></div>`:
  `<div class="pgrid3"><label class="pjf">Certificate<input id="signFile" type="file" accept=".p12,.pfx,application/x-pkcs12"></label><label class="pjf">Password<input id="signPass" type="password" autocomplete="off"></label><label class="pjf">Reason<input id="signReason" type="text" value="${esc(SIGNOPT.reason||'')}" placeholder="Approved for construction"></label></div><div class="nav2" style="justify-content:flex-start;margin-top:6px"><button class="btn" id="signOn">Use this certificate</button></div>`}
  <p class="note">CMS signature with SHA-256 (adbe.pkcs7.detached), checked by Adobe Acrobat and other PDF readers. A certificate from a recognised authority (or your company's) shows as trusted; a self-made one shows as valid but not trusted.</p></div>`}
-async function saveFile(fname,buf,mime){if(SIGNID&&mime==='application/pdf'){try{const sg=await import('./sign.js');buf=await sg.signPdf(buf,SIGNID,{reason:SIGNOPT.reason||'',location:S.prSite||'',name:SIGNID.cn})}catch(e){console.error(e);toast('Could not sign the PDF: '+e.message)}}const bytes=new Uint8Array(buf);
+async function saveFile(fname,buf,mime){if(!mime&&/\.pdf$/i.test(fname))mime='application/pdf';if(mime==='application/pdf'){try{const pa=await import('./pdfa.js');buf=await pa.toPDFA(buf,{title:fname.replace(/\.pdf$/i,''),author:S.prBy||S.co_name||'',subject:S.prProject||''})}catch(e){console.error(e);toast('PDF/A conversion failed: '+e.message)}}if(SIGNID&&mime==='application/pdf'){try{const sg=await import('./sign.js');buf=await sg.signPdf(buf,SIGNID,{reason:SIGNOPT.reason||'',location:S.prSite||'',name:SIGNID.cn})}catch(e){console.error(e);toast('Could not sign the PDF: '+e.message)}}const bytes=new Uint8Array(buf);
  if(window.__TAURI_INTERNALS__){const{invoke}=await import('@tauri-apps/api/core');const p=await invoke('save_pdf',{name:fname,data:Array.from(bytes)});toast(p?`Saved ${p}`:'Save cancelled.');return}
  if(Capacitor.isNativePlatform()){const[{Filesystem,Directory},{Share}]=await Promise.all([import('@capacitor/filesystem'),import('@capacitor/share')]);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
   const w=await Filesystem.writeFile({path:fname,data:btoa(bin),directory:Directory.Cache});await Share.share({title:fname,url:w.uri,dialogTitle:'Save or send '+fname});return}

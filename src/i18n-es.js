@@ -2370,7 +2370,6 @@ export const ES = {
 "Oil pot OP#": "Olla de aceite OP#",
 "Intercooler IC#": "Interenfriador IC#",
 "Controlled-pressure receiver CPR#": "Recibidor de presión controlada CPR#",
-"Mapped 1-s acceleration S#": "Aceleración mapeada a 1 s S#",
 "Only used when S# ≥ # g (minimum Cs, Eq. ##)": "Solo se usa cuando S# ≥ # g (Cs mínimo, Ec. ##)",
 "Skirt checked for combined weight and overturning moment.": "Faldón verificado para peso y momento de volteo combinados.",
 "Skirt #/#\" × #\" with # anchor bolts · # lb": "Faldón #/#\" × #\" con # pernos de anclaje · # lb",
@@ -2527,11 +2526,21 @@ export const ES = {
 "Choose the certificate file first.": "Primero elija el archivo del certificado.",
 "Could not read the certificate: check the file and the password.": "No se pudo leer el certificado: revise el archivo y la contraseña.",
 "Building the mid-surface model…": "Construyendo el modelo de superficie media…",
-"The manual is written in Spanish.": "The manual is written in Spanish."
+"The manual is written in Spanish.": "The manual is written in Spanish.",
+"Mapped #-s acceleration S#": "Aceleración mapeada a # s S#",
+"Location / clearance": "Ubicación / holgura",
+"# % of allowable, worst Lugs (default nozzle loads)": "# % del admisible, peor: orejas (cargas de boquilla por defecto)",
+"# % of allowable, worst Tailing lug (default nozzle loads)": "# % del admisible, peor: oreja de cola (cargas de boquilla por defecto)",
+"# % of allowable, worst Upending lugs (default nozzle loads)": "# % del admisible, peor: orejas de volteo (cargas de boquilla por defecto)",
+"# % of allowable, worst Legs (default nozzle loads)": "# % del admisible, peor: patas (cargas de boquilla por defecto)",
+"SA##N plate": "Placa SA##N"
 };
 // Rules for text that contains names: [regex, (match, tr) => Spanish]
 // phrase table for the v0.14 rows (longest first where one contains another)
 const PH = [
+  ['embedment to develop the bolt steel strength', 'empotramiento para desarrollar la resistencia del acero del perno'], ['embedment to develop', 'empotramiento para desarrollar'], ['lb per bolt', 'lb por perno'], ['kg per bolt', 'kg por perno'], ['stretch length', 'longitud de estiramiento'],
+  ['base plate and leg-to-plate welds for', 'placa base y soldaduras pata-placa para'], ['uplift per leg (lesser of 2 Nsa and the', 'de levantamiento por pata (el menor entre 2 Nsa y la carga con'], ['base ring, chairs and their welds for', 'anillo base, sillas y sus soldaduras para'], ['(lesser of Nsa and the', '(el menor entre Nsa y la carga con'], [' load)', ')'],
+  ['bolts with ductile embedment', 'pernos con empotramiento dúctil'], ['saddle base plate and its welds for', 'placa base de la silleta y sus soldaduras para'], ['shear per saddle (', 'de cortante por silleta ('],
   ['horizontal saddle-supported vessel', 'recipiente horizontal soportado en silletas'], ['skirt-supported vessel', 'recipiente soportado en faldón'], ['vessel on unbraced legs', 'recipiente sobre patas sin arriostrar'],
   ['rigid (T < ', 'rígido (T < '], ['raised to the minimum', 'elevado al mínimo'], ['plateau', 'meseta'], ['anchor connections', 'conexiones de los anclajes'], ['anchorage', 'anclaje'], ['raised to the minimum 0.8 S1 Ie/R (S1 ≥ 0.6 g, Eq. 15.4-2)', 'elevado al mínimo 0.8 S1 Ie/R (S1 ≥ 0.6 g, Ec. 15.4-2)'], ['raised to the minimum 0.044 SDS Ie ≥ 0.03 (Eq. 15.4-1)', 'elevado al mínimo 0.044 SDS Ie ≥ 0.03 (Ec. 15.4-1)'], ['(Table ', '(Tabla '],
   ['legs as cantilevers', 'patas como voladizos'], ['" long', '" de largo'], [' mm long', ' mm de largo'], ['uniform cantilever', 'voladizo uniforme de'], ['from the base, shell', 'desde la base, casco'],
@@ -2553,9 +2562,6 @@ const PH = [
   ['upper shell at ', 'casco superior a '], ['two parallel plates', 'dos placas paralelas'], ['" apart', '" entre sí'], [' mm apart', ' mm entre sí'], ['under the upending lugs', 'bajo las orejas de volteo'],
   ['on the pair at the start', 'en el par al inicio'], ['per lug, out of the shell)', 'por oreja, hacia afuera del casco)'], ['on the pair when vertical (along the plates); the tailing lug takes', 'en el par ya vertical (a lo largo de las placas); la oreja de cola toma'],
   ['Upending lug to upper shell', 'Oreja de volteo al casco superior'], ['(start)', '(inicio)'], ['(near vertical)', '(cerca de la vertical)'], ['Upending lugs · ', 'Orejas de volteo · '],
-  ['embedment to develop the bolt steel strength', 'empotramiento para desarrollar la resistencia del acero del perno'], ['embedment to develop', 'empotramiento para desarrollar'], ['lb per bolt', 'lb por perno'], ['kg per bolt', 'kg por perno'], ['stretch length', 'longitud de estiramiento'],
-  ['base plate and leg-to-plate welds for', 'placa base y soldaduras pata-placa para'], ['uplift per leg (lesser of 2 Nsa and the', 'de levantamiento por pata (el menor entre 2 Nsa y la carga con'], ['base ring, chairs and their welds for', 'anillo base, sillas y sus soldaduras para'], ['(lesser of Nsa and the', '(el menor entre Nsa y la carga con'], [' load)', ')'],
-  ['bolts with ductile embedment', 'pernos con empotramiento dúctil'], ['saddle base plate and its welds for', 'placa base de la silleta y sus soldaduras para'], ['shear per saddle (', 'de cortante por silleta ('],
   ['Not computed: L/D', 'No se calcula: L/D'], ['needs deep-beam shear', 'requiere cortante de viga peraltada'], ['the plateau SDS is used (conservative)', 'se usa la meseta SDS (conservador)'], ['simply supported beam between the saddles, span', 'viga simplemente apoyada entre silletas, claro'],
   ['the convective mass may be separated; kept rigid here (conservative)', 'la masa convectiva puede separarse; aquí se mantiene rígida (conservador)'], ['liquid acts as a rigid mass', 'el líquido actúa como masa rígida'], ['wave height', 'altura de ola'], ['from NLL to the top T.L.', 'de NLL a la T.L. superior'], ['the wave reaches the top head, check internals and the outlet', 'la ola alcanza el cabezal superior; revise internos y la salida'],
   ['with Ie/R = 1', 'con Ie/R = 1'], ['compression', 'compresión'], ['vs critical', 'contra crítico'], ['(FS 1, ', '(FS 1, '],
@@ -2576,6 +2582,7 @@ const PH = [
 ];
 
 export const ES_RX = [
+  [/^Sloshing \((.+)\)$/, (m) => `Oleaje (${m[1].replace('Eq.', 'Ec.')})`],
   [/^Signing as (.+)\.$/, (m) => `Firmando como ${m[1]}.`],
   [/^Could not sign the PDF: (.*)$/, (m) => `No se pudo firmar el PDF: ${m[1]}`],
   ...[/^(Vertical|Horizontal) vessel, /, /^Type 1, /, /^Full vacuum at /, /^\S+ psi at /, /^.+ plate; (top head|upper shell|top of shell|bottom shell|skirt)/, /^(\d+ × )?API \S+, set /, /^Pad \S+ in OD/, /^\S+ in \(Sch /, /^GA-/, /^SA-\S+ \(SA-/, /^-?\d+ °[FC] at /].map(re => [re, (m) => PH.reduce((a, [f, t]) => a.split(f).join(t), m.input)]),
@@ -2610,4 +2617,7 @@ export const ES_RX = [
   [/^Switched to (.+)\.$/, (m, tr) => `Cambiado a ${tr(m[1])}.`],
   [/^(Export|Report|PDF|Proposal|Nameplate) failed: (.*)$/, (m) => `${{Export:'La exportación',Report:'El reporte',PDF:'El PDF',Proposal:'La propuesta',Nameplate:'La placa de identificación'}[m[1]]} falló: ${m[2]}`],
   [/^Fluid domain mesh has (\d+) open edges; check it before use\.$/, (m) => `La malla del dominio de fluido tiene ${m[1]} aristas abiertas; revísela antes de usarla.`],
+  [/^\[(note|check|fail)\] (.+)$/, (m, tr) => { const v = tr(m[2], true); return v === m[2] ? null : `[${m[1]}] ${v}` }],
+  [/^([A-Z][^·]+) · ([^·]+) · ([^·]+)$/, (m, tr) => { const a = tr(m[1], true), b = tr(m[2], true); return a === m[1] && b === m[2] ? null : `${a} · ${b} · ${m[3]}` }],
 ];
+

@@ -1,19 +1,21 @@
+import { hasGlyph } from './pdfa.js';
+let TTF=false;
 // Calculation report renderer (jsPDF): cover, status, contents, chapters with numbered equations, appendices.
 // The model is built in main.js (reportModel); this file only lays it out.
 const INK=[19,32,31],MUTE=[96,112,110],TEAL=[13,74,42],LINE=[211,221,219],SOFT=[243,247,246],AMBER=[176,110,0],RED=[178,34,34],GREEN=[21,128,61];
-const sanBase=s=>String(s).replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','Ω':'Omega','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
+const sanBase=s=>TTF?[...String(s)].map(c=>hasGlyph(c)?c:({'✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','√':'sqrt '}[c]??'')).join(''):String(s).replace(/²/g,'2').replace(/³/g,'3').replace(/[^\x20-\x7e\xa0-\xff]/g,c=>({'₃':'3','₂':'2','≤':'<=','≥':'>=','–':'-','—':'-','′':"'",'″':'"','…':'...','·':'\xb7','²':'2','³':'3','×':'\xd7','√':'sqrt','Σ':'sum','π':'pi','ρ':'rho','μ':'mu','σ':'sigma','τ':'tau','β':'beta','γ':'gamma','Δ':'d','φ':'phi','θ':'theta','ν':'nu','η':'eta','≈':'~','’':"'",'‘':"'",'“':'"','”':'"','−':'-','√':'sqrt ','ṁ':'m','∞':'inf','→':'->','Ω':'Omega','✓':'OK','⚠':'!','✕':'x','ⓘ':'i','◌':'o','⁴':'4','⅓':'1/3','½':'1/2','¼':'1/4','¾':'3/4'})[c]??'');
 const sanRaw=s=>sanBase(String(s??''));const san=s=>sanBase(String(CONV?CONV.toSI(s??''):s??''));
 const SYM={'α':'a','β':'b','γ':'g','δ':'d','Δ':'D','ε':'e','η':'h','θ':'q','λ':'l','μ':'m','ν':'n','π':'p','ρ':'r','σ':'s','τ':'t','φ':'f','ω':'w','√':'\xd6','≤':'\xa3','≥':'\xb3','∞':'\xa5','≈':'\xbb','→':'\xae'};
 let CONV=null;
 export async function renderReport(M,jsPDF,autoTable){CONV=M.si?(await import('./units.js')):null;const cv=t=>CONV?CONV.toSI(t):t,cvd=t=>CONV?CONV.toSI(t,'dual'):t;
- const doc=new jsPDF({unit:'pt',format:'letter'}),PW=612,PH=792,X0=50,CWD=PW-100,TOP=62,BOT=PH-52;let y=TOP;
+ const doc=new jsPDF({unit:'pt',format:'letter'});TTF=!!doc.__ttf;const PW=612,PH=792,X0=50,CWD=PW-100,TOP=62,BOT=PH-52;let y=TOP;
  const font=(st='normal',sz=9.5,col=INK)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col)};
  // rich text: x_{sub} and x^{sup}
  const rich=(s,x,yy,sz=9.5,st='normal',col=INK,measure=false,raw=false)=>{let cx=x;const parts=String(s).replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/⁴/g,'^{4}').split(/(_\{[^}]*\}|\^\{[^}]*\})/);
   for(const p of parts){if(!p)continue;let t=p,dy=0,f=sz;if(p.startsWith('_{')){t=p.slice(2,-1);dy=sz*0.25;f=sz*0.72}else if(p.startsWith('^{')){t=p.slice(2,-1);dy=-sz*0.38;f=sz*0.72}
-   // Greek letters and math signs come from the standard Symbol font
+   // Greek letters and math signs: drawn with the embedded font (PDF/A); the standard Symbol font only without it
    let run='';const flush=()=>{if(!run)return;font(st,f,col);const u=raw?sanRaw(run):san(run);if(!measure)doc.text(u,cx,yy+dy);cx+=doc.getTextWidth(u);run=''};
-   for(const ch of t){const g=SYM[ch];if(g){flush();doc.setFont('symbol','normal');doc.setFontSize(f);doc.setTextColor(...col);if(!measure)doc.text(g,cx,yy+dy);cx+=doc.getTextWidth(g)}else run+=ch}flush()}return cx-x};
+   for(const ch of t){const g=SYM[ch];if(g&&doc.__ttf){flush();font(st,f,col);if(!measure)doc.text(ch,cx,yy+dy);cx+=doc.getTextWidth(ch)}else if(g){flush();doc.setFont('symbol','normal');doc.setFontSize(f);doc.setTextColor(...col);if(!measure)doc.text(g,cx,yy+dy);cx+=doc.getTextWidth(g)}else run+=ch}flush()}return cx-x};
  const wrap=(s,w,sz=9.5,st='normal')=>{font(st,sz);return doc.splitTextToSize(san(s),w)};
  const newPage=()=>{doc.addPage();y=TOP};
  const need=h=>{if(y+h>BOT)newPage()};
