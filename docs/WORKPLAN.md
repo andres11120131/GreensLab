@@ -89,6 +89,7 @@ Verification done 2026-12-11 with legitimate public sources only (II-D 2025 is p
 | TE-1 at −100 °F (5.9 / 8.2) | **Not verified** | – |
 | 316L minimum tensile/yield 70/25 ksi; SA-333 Gr 6 60/35 ksi | Verified | ATI 316L datasheet; ASTM A333-24 sample |
 Pending: Carlos to provide the II-D 2025 pages (Tables 1A, Y-1, TM-1, TE-1 for these materials) so the rest can be checked.
+Page numbers in II-D 2025 (Customary), from the table of contents Carlos sent (the 30-page preview has no data): material locating guideline p. 3; Table 1A pp. 8–175; Y-1 pp. 814–1149; TE-1 p. 1152; TM-1 p. 1184; PRD p. 1190; Fig. CS-2 p. 1196 and its table p. 1275; Fig. HA-1 (304) p. 1203, table p. 1279; Fig. HA-4 (316L) p. 1206, table p. 1281.
 
 ## Status
 All five tasks approved on 2026-12-10 are done (v0.7.2 → v0.10.0). Next work needs Carlos's go-ahead; see "Not done / ideas". Work in Spanish with Carlos. Ideas under "Not done / ideas" still need his go-ahead.
