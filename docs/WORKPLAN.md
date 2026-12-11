@@ -46,6 +46,14 @@ Carlos asked (2026-12-11) for orientations on 45° lines with nozzles moved to t
 - Nozzles step: card "Nozzle orientation" (location, orientation, offset or elevation; grey = automatic), button "Automatic layout for all". 3D draws shell nozzles at their orientation.
 - Intercooler presets: N2 (8" vapor to high stage) now goes to the upper shell, N1 (dip pipe) stays centered.
 
+## v0.13.0 (done 2026-12-11): wind and seismic (ASCE 7-22) and lifting lugs
+Carlos approved suggestions 5 and 6 on 2026-12-11.
+- Supports step inputs: method (ASCE 7-22 or manual coefficient for other codes, e.g. CFE in Mexico), location (indoors = no wind), V (mph / m/s), exposure B/C/D, Kzt, SDS, Ie (1.0/1.25/1.5), insulation thickness, lug impact factor and sling angle. Defaults: ASCE, indoors, V 115 mph, C, Kzt 1, SDS 0.5 g, Ie 1.25 (Risk Category III for toxic contents).
+- `latLoads()`: wind per Ch. 29 (qz with Kz = 2.41(z/zg)^(2/α), Kd 0.95, G 0.85, Cf Fig. 29.4-1, vessel cut in 24 strips plus legs; horizontal: transverse at the axis height); seismic per §15.4 with Cs = SDS·Ie/R (plateau, period not computed), R = 2 legs/skirt, 3 saddles. ASD combinations with vertical seismic ±0.14 SDS·D. Legs (interaction per case, hydrotest included), skirt (stress and bolts per case) and saddles (anchor shear, transverse overturning ΔQ) use them. Hand-checked: preset 0 seismic Cs 0.3125, wind 738 lb (624 lb vessel by hand + legs).
+- `lugCalc()` / `lugPlace()`: two plate lugs, impact × empty weight, sling angle; net tension 0.45 Fy, tear-out 0.40 Fy, bearing 0.90 Fy, bending + tension 0.66 Fy, E70 fillets 0.3 Fu; smallest plate that passes, lengthened until the WRC 107 local stress under the lug (Local loads step, empty, no pressure) passes. Vertical: top head at opposite 45° orientations clear of nozzles; horizontal: top of shell over the saddles. Lugs are in the BOM, report Table 6.2, 3D, STEP/STL/3MF and the GA.
+- Horizontal vessels: revolve seam moved to 45° up on +Y (`seamAway`); with +Y the horizontal LPR CFD domain came out as 2 solids (a duplicated level-column bore). All horizontal presets: fused STEP, CFD STEP 1 solid, print models watertight.
+- Not done: vessel period (Ts check), Ω0 for anchorage, vortex shedding for tall slender vessels, tailing lugs and upending, local codes other than ASCE (use the manual coefficient).
+
 ## Rule for `src/materials.js` (Carlos, 2026-12-11)
 Before changing or adding any value in `src/materials.js`, check it against ASME BPVC Section II Part D, **2025 edition** (the edition in force; Tables 1A, Y-1, TM-1, TE-1). Do not take values from memory. If the Code is not available in the session, say so, and list the value as unverified in the header comment of `src/materials.js`.
 
