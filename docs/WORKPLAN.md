@@ -72,6 +72,9 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.28.2 (2026-12-12; Carlos asked for the plan dimensions outside the circle)
+Plan radial dimensions now sit outside the vessel circle (top-head ones on one side of their line, bottom-head ones on the other, stacked by radius). Any dimension too short for its text puts the text past the arrow, in every view.
+
 ## v0.28.1 (2026-12-12; Carlos reviewed the GA of a vertical HP receiver)
 Head nozzles of non-LPR vertical vessels without a vertical position (e.g. the receiver's N5 purger) now get one, so the layout separates them (N1 and N5 were drawn on the same spot). Plan radial dimensions sorted by radius, stacked per direction, bottom-head ones on the other side of the line.
 

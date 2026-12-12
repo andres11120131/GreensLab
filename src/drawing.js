@@ -27,7 +27,8 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
  const dim=(a,b,n,off,label)=>{const d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...d),u=[d[0]/L,d[1]/L],A=[a[0]+n[0]*off,a[1]+n[1]*off],B=[b[0]+n[0]*off,b[1]+n[1]*off],sg=Math.sign(off)||1;
   ln('DIM',[a[0]+n[0]*GAP*sg,a[1]+n[1]*GAP*sg],[A[0]+n[0]*S(0.08)*sg,A[1]+n[1]*S(0.08)*sg]);ln('DIM',[b[0]+n[0]*GAP*sg,b[1]+n[1]*GAP*sg],[B[0]+n[0]*S(0.08)*sg,B[1]+n[1]*S(0.08)*sg]);
   ln('DIM',A,B);arrow(A,[-u[0],-u[1]],AH);arrow(B,u,AH);const vert=Math.abs(u[0])<0.5,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
-  P.push({t:'text',vw:VW,l:'DIM',at:vert?[mx-S(0.05),my]:[mx,my+S(0.05)],h:TH,s:label,al:'c',va:'b',rot:vert?90:0,fitW:Math.max(L-2*AH,S(0.6))})};
+  const tw=String(label).length*TH*CW,out=L-2*AH<tw+S(0.04);let tx0=mx,ty0=my;if(out){const k=L/2+AH+S(0.06)+tw/2;tx0=mx+u[0]*k;ty0=my+u[1]*k}
+  P.push({t:'text',vw:VW,l:'DIM',at:vert?[tx0-S(0.05),ty0]:[tx0,ty0+S(0.05)],h:TH,s:label,al:'c',va:'b',rot:vert?90:0,fitW:out?tw*1.05:Math.max(L-2*AH,S(0.6))})};
  const placed=[];
  const balloon=(c0,tag)=>{const r=S(0.17);let c=c0;for(const k of[0,1,-1,2,-2,3,-3,4,-4]){const t=[c0[0],c0[1]+k*2.3*r];if(!placed.some(q=>Math.hypot(q[0]-t[0],q[1]-t[1])<2.2*r)){c=t;break}}
   placed.push(c);if(c!==c0)ln('TEXT',[c0[0],c0[1]+Math.sign(c[1]-c0[1])*0],[c[0],c[1]-Math.sign(c[1]-c0[1])*r]);ci('TEXT',c,r);tx('TEXT',c,S(0.12),tag,'c','m',r*1.8)};
@@ -121,7 +122,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
      const side=(pl_.fx||0)<-1?-1:(pl_.fx||0)>1?1:(bt?-1:1),ang=(bt?-55:55)*Math.PI/180,dir=[Math.cos(ang)*side,Math.sin(ang)],r1=n.flOD/2,L=Ro*0.55+S(.4)+(bt?S(.35):0),a0=[c[0]+dir[0]*r1,c[1]+dir[1]*r1],a1=[c[0]+dir[0]*(r1+L),c[1]+dir[1]*(r1+L)];
      ln('TEXT',a0,a1);balloon([a1[0]+dir[0]*S(.17),a1[1]+dir[1]*S(.17)],n.t+(bt?'':''))}});
   (G.legs||[]).forEach(L=>{ci('SUPPORTS',[px+L.x,py+L.y],L.r)});
-  const seenR=new Set(),seenD={};G.nz.filter(n=>n.pl.k!=='side'&&Math.hypot(n.pl.fx||0,n.pl.fy||0)>0.5).sort((a,b)=>Math.hypot(a.pl.fx||0,a.pl.fy||0)-Math.hypot(b.pl.fx||0,b.pl.fy||0)).forEach(n=>{const key=`${(n.pl.fx||0).toFixed(1)},${(n.pl.fy||0).toFixed(1)}`;if(seenR.has(key))return;seenR.add(key);const fx=n.pl.fx||0,fy=n.pl.fy||0,r=Math.hypot(fx,fy),u=[fx/r,fy/r],nn=[-u[1],u[0]];ln('CENTER',[px,py],[px+fx+u[0]*n.flOD/2,py+fy+u[1]*n.flOD/2],'CENTER');const dk=`${Math.round(Math.atan2(fy,fx)*180/Math.PI)}|${n.pl.k}`,kk=(seenD[dk]=(seenD[dk]||0)+1)-1;dim([px,py],[px+fx,py+fy],nn,(n.pl.k==='bot'?1:-1)*(S(.22)+kk*S(.3)),`R ${+r.toFixed(2)}"`)});
+  const seenR=new Set(),seenD={};G.nz.filter(n=>n.pl.k!=='side'&&Math.hypot(n.pl.fx||0,n.pl.fy||0)>0.5).sort((a,b)=>Math.hypot(a.pl.fx||0,a.pl.fy||0)-Math.hypot(b.pl.fx||0,b.pl.fy||0)).forEach(n=>{const key=`${(n.pl.fx||0).toFixed(1)},${(n.pl.fy||0).toFixed(1)}`;if(seenR.has(key))return;seenR.add(key);const fx=n.pl.fx||0,fy=n.pl.fy||0,r=Math.hypot(fx,fy),u=[fx/r,fy/r],nn=[-u[1],u[0]];ln('CENTER',[px,py],[px+fx+u[0]*n.flOD/2,py+fy+u[1]*n.flOD/2],'CENTER');const dk=`${Math.round(Math.atan2(fy,fx)*180/Math.PI)}|${n.pl.k}`,kk=(seenD[dk]=(seenD[dk]||0)+1)-1;const am=((Math.atan2(fy,fx)%Math.PI)+Math.PI)%Math.PI,nr=[-Math.sin(am),Math.cos(am)],sg=(n.pl.k==='bot'?-1:1)*Math.sign(nn[0]*nr[0]+nn[1]*nr[1]||1);dim([px,py],[px+fx,py+fy],nn,sg*(Ro+S(.4)+kk*S(.32)),`R ${+r.toFixed(2)}"`)});
   tx('TEXT',[px,py-Ro-projMax-S(1.45)],S(.16),'PLAN (ORIENTATION)','c','t');
   G._detailAt=[(px+Ro+projMax)/N-6.2,1.0]}
  else{// horizontal: elevation (x along axis, z up) and right end view (y across, z up)
