@@ -163,8 +163,17 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
  // welds (filled fillets)
  [[2.25,1.85,-1],[3.35,1.85,1]].forEach(([x,y,s])=>solid('OUTLINE',[q(x,y),q(x,y+.18),q(x-s*.18,y)]));[[1.35,1.6,1],[4.25,1.6,-1]].forEach(([x,y,s])=>solid('OUTLINE',[q(x,y),q(x,y+.18),q(x-s*.18,y)]));
  const lead=(a,b,t,al='l')=>{ln('TEXT',q(...a),q(...b));arrow(q(...a),[a[0]-b[0],a[1]-b[1]],S(.09));tx('TEXT',q(b[0]+(al==='l'?.05:-.05),b[1]),S(.075),t,al,'m',S(al==='l'?6.1-b[0]:b[0]-.1))};
- lead([3.85,3.22],[4.3,3.45],'WN FLANGE, ASME B16.5');lead([3.35,2.6],[4.3,2.85],'NOZZLE NECK, SET-IN');lead([3.45,1.92],[4.3,2.3],'FILLET WELD, NECK TO PAD');lead([3.9,1.85],[4.3,1.85],'REINF. PAD, 1/4" NPT TELL-TALE');
- lead([4.22,1.66],[4.3,1.0],'FILLET WELD, PAD TO SHELL');lead([3.3,1.35],[4.3,.6],'FULL PENETRATION WELD (UW-16)');tx('TEXT',q(.3,.45),S(.075),'SHELL OR HEAD','l','b',S(2.5));
+ lead([3.85,3.22],[4.3,3.45],'WN FLANGE, ASME B16.5');lead([3.35,2.6],[4.3,2.85],'NOZZLE NECK, SET-IN');lead([3.9,1.85],[4.3,2.2],'REINF. PAD, 1/4" NPT TELL-TALE');
+ // groove (bevel) of the full-penetration neck-to-shell weld, both sides
+ [[2.25,-1],[3.35,1]].forEach(([x,sg])=>solid('OUTLINE',[q(x,1.2),q(x,1.6),q(x+sg*.16,1.6)]));
+ // AWS A2.4 welding symbols on the left-hand welds (the detail is symmetric): reference line to the left of the knee, arrow-side symbol
+ // under the line, size to its left, weld-all-around circle at the knee, tail with the Code reference
+ const wsym=(tip,knee,len,kind,size,tail)=>{const h=.13,[kx,ky]=knee,x1=kx-len;ln('TEXT',q(...tip),q(kx,ky));arrow(q(...tip),[tip[0]-kx,tip[1]-ky],S(.09));ln('TEXT',q(x1,ky),q(kx,ky));ci('TEXT',q(kx,ky),S(.045));
+   const sx=kx-.42;if(kind==='fillet')pl('TEXT',[q(sx,ky),q(sx,ky-h),q(sx+h,ky)]);else{ln('TEXT',q(sx,ky),q(sx,ky-h));ln('TEXT',q(sx,ky),q(sx+h*.75,ky-h))}
+   tx('TEXT',q(sx-.04,ky-h*.55),S(.075),size,'r','m',S(.6));if(tail){ln('TEXT',q(x1,ky),q(x1-.09,ky+.09));ln('TEXT',q(x1,ky),q(x1-.09,ky-.09));tx('TEXT',q(x1-.12,ky),S(.065),tail,'r','m',S(.7))}};
+ wsym([2.17,1.95],[1.7,2.75],.95,'fillet','tc','UW-16(d)');wsym([1.29,1.68],[1.22,2.2],.6,'fillet','½tmin','');wsym([2.12,1.28],[1.6,.85],1.0,'bevel','','CJP · UW-16(d)');
+ tx('TEXT',q(4.3,1.25),S(.068),'tmin = LESSER OF 3/4" OR THINNER PART JOINED','l','m',S(1.85));tx('TEXT',q(4.3,1.05),S(.068),'tc ≥ LESSER OF 1/4" OR 0.7 tmin (UW-16(b))','l','m',S(1.85));tx('TEXT',q(4.3,.85),S(.068),'SYMBOLS PER AWS A2.4','l','m',S(1.85));
+ tx('TEXT',q(2.6,.45),S(.075),'SHELL OR HEAD','l','b',S(2.5));
  const bb={};for(const p of P){if(!p.vw)continue;const b=bb[p.vw]||(bb[p.vw]=[1e9,1e9,-1e9,-1e9]),u=q=>{b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1])};
   if(p.a){u(p.a);u(p.b)}if(p.pts)p.pts.forEach(u);if(p.c){u([p.c[0]-p.r,p.c[1]-p.r]);u([p.c[0]+p.r,p.c[1]+p.r])}if(p.t==='text'){const w=String(p.s).length*p.h*CW*(p.fitW?Math.min(1,p.fitW/(String(p.s).length*p.h*CW)):1);u(p.at);u([p.at[0]+(p.al==='l'?w:p.al==='c'?w/2:0),p.at[1]+p.h]);u([p.at[0]-(p.al==='r'?w:p.al==='c'?w/2:0),p.at[1]-p.h])}}
  const inA=b=>!b||(b[0]>=S(.6)&&b[1]>=S(.6)&&b[2]<=S(23.3)&&b[3]<=S(21.4)),det=[S(D0),S(Dy),S(D0+6.2),S(Dy+4.2)],hit=b=>b&&!(b[2]<det[0]||b[0]>det[2]||b[3]<det[1]||b[1]>det[3]);
