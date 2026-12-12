@@ -21,7 +21,8 @@ export function nCycles(Sa, aust = false) {
   return X > 11 || !(X > 0) ? Infinity : 10 ** X;
 }
 // stress amplitude at 1e6 cycles on the same curve
-export function saAt1e6(aust = false) { let lo = 5, hi = 100; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (nCycles(m, aust) > 1e6) lo = m; else hi = m } return (lo + hi) / 2 }
+const SAS = {};
+export function saAt1e6(aust = false) { if (SAS[aust] != null) return SAS[aust]; let lo = 5, hi = 100; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (nCycles(m, aust) > 1e6) lo = m; else hi = m } return (SAS[aust] = (lo + hi) / 2) }
 // Table 5.8
 export function tFactor(dT) { const a = Math.abs(dT); return a <= 50 ? 0 : a <= 100 ? 1 : a <= 150 ? 2 : a <= 250 ? 4 : a <= 350 ? 8 : a <= 450 ? 12 : 20 }
 // Table 5.9

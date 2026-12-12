@@ -32,7 +32,7 @@ const RX = [
 const PH = [
   ['REQUIRED, CHARPY', 'REQUERIDA, CHARPY'], ['REQUIRED (UHA-51)', 'REQUERIDA (UHA-51)'], ['EXEMPT', 'EXENTA'], ['TESTED AT', 'PROBADO A'], ['AT MDMT', 'A LA MDMT'], ['MIN. AT TOP', 'MÍN. EN LA PARTE SUPERIOR'], [' FULL RT', ' RT TOTAL'], [' SPOT RT', ' RT POR PUNTOS'], ['SMLS', 'SIN COSTURA'], ['ON 3-WAY VALVE', 'EN VÁLVULA DE 3 VÍAS'], [', SET ', ', CALIBRACIÓN '],
   ['PIPE LEGS', 'PATAS DE TUBO'], ['TO BTL', 'A BTL'], [' SADDLES, 120°', ' SILLETAS, 120°'], ['" WIDE', '" DE ANCHO'], ['WEAR PLATES', 'PLACAS DE DESGASTE'], ['SKIRT', 'FALDÓN'], ['ANCHOR BOLTS', 'PERNOS DE ANCLAJE'], [' WITH ', ' CON '],
-  ['" SADDLES', '" SILLETAS'], ['" OVERALL', '" TOTAL'], ['S.F. / SEAM', 'C.R. / COSTURA'], ['ROLLED AND WELDED', 'ROLADO Y SOLDADO'],
+  ['" SADDLES', '" SILLETAS'], ['" OVERALL', '" TOTAL'], [' C/L TO FACE', ' C/L A CARA'], [' T.L. TO FACE', ' T.L. A CARA'], ['S.F. / SEAM', 'C.R. / COSTURA'], ['ROLLED AND WELDED', 'ROLADO Y SOLDADO'],
   ['TOP HEAD', 'CABEZAL SUP.'], ['BTM HEAD', 'CABEZAL INF.'], ['OFF C/L', 'DEL C/L'], ['FACE EL.', 'EL. CARA'], ['FACE ', 'CARA '], ['FR. LEFT T.L.', 'DE T.L. IZQ.'], ['FR. T.L.', 'DE T.L.'], ['FR. C/L', 'DEL C/L'],
   ['ABOVE BTM', 'SOBRE FONDO'], ['RIGHT HEAD', 'CABEZAL DER.'], ['LEFT HEAD', 'CABEZAL IZQ.'], ['(TOP)', '(ARRIBA)'], ['(BTM)', '(ABAJO)'], ['NOM.', 'NOM.'], [' AT ', ' A '],
 ];

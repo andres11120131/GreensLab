@@ -149,6 +149,16 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
       near('fatigue: N_op = 4 a day × 365 × 20 years', f.nOp, 4 * 365 * 20, 1e-9); truth('fatigue: a Transients warning is raised', f.w); truth('fatigue: no hot-gas cycles, no ΔT damage', f.z.nOp === 0 && !f.z.hot && f.z.D === 0);
       await p.$eval('#preset', (e) => { e.value = '5'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
       truth('fatigue: the HP receiver passes (pressure cycles only)', await p.evaluate(() => __gl.calc().fat.rows.every(x => x.ok && !x.hot))) }
+    // change history: edits are recorded, quick edits of one field merge, undo/redo restore inputs and results
+    { await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+      const h = await p.evaluate(() => { const S = __gl.S, D0 = __gl.R().D, q0 = S().Q, n0 = __gl.hist().u; const set = (k, v) => { const el = document.getElementById('i_' + k); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })) };
+        set('Q', 300); set('Q', 400); const n1 = __gl.hist().u, D1 = __gl.R().D; __gl.undo(); const back = [S().Q, __gl.R().D]; __gl.redo(); const fwd = S().Q; return { q0, n0, n1, D0, D1, back, fwd } });
+      truth('history: one entry for quick edits of the same field', h.n1 === h.n0 + 1); truth('history: undo restores the input and the result', h.back[0] === h.q0 && h.back[1] === h.D0 && h.D1 !== h.D0); truth('history: redo reapplies', h.fwd === 400) }
+    // GA sheet: side-nozzle elevations, top-nozzle projection and C/L-to-face are dimensioned
+    { const ga = await p.evaluate(async () => { const ms = [...document.querySelectorAll('script[src]')].map(x => x.src).find(x => /assets\/index/.test(x)), f = '/assets/' + ((await (await fetch(ms)).text()).match(/drawing-[\w-]+\.js/) || [])[0];
+        let mod; try { mod = await import(f) } catch (e) { return null } const G = __gl.sheetG(), sh = mod.buildSheet(G), t = sh.prims.filter(q => q.t === 'text' && q.l === 'DIM').map(q => q.s), side = G.nz.filter(n => n.pl.k === 'side').map(n => n.pl.el).sort((a, b) => a - b);
+        return { t, first: side.length ? +side[0].toFixed(2) : null } });
+      truth('GA: drawing module loads', !!ga); if (ga) { truth('GA: lowest side nozzle elevation from BTL is dimensioned', ga.first == null || ga.t.includes(`${ga.first}"`)); truth('GA: C/L to face of a side nozzle', ga.t.some(s => /C\/L TO FACE/.test(s))) } }
     // UW-9(c): 3:1 outside taper on the thicker plate when the thickness step exceeds min(1/8", thinner/4)
     for (const [pre, hd] of [['12', 'hemi'], ['12', 'tori'], ['0', 'hemi']]) { await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
       const c = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; const r = __gl.calc(); const m = __gl.cad(), sh = m.find(x => x.name === 'Shell'), bh = m.find(x => /Bottom head|Left head/.test(x.name)); const o = { ts: r.tSn, th: r.tHn, Ri: r.D / 2, sh: sh.prof, hd: bh.prof.slice(0, 3) }; S.hd = 'ell'; __gl.calc(); return o }, hd);

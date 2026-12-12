@@ -40,6 +40,7 @@ button,input,select{font:inherit;color:inherit}
 .mode button{min-height:40px;padding:0 14px;border:0;background:var(--panel2);cursor:pointer;color:var(--mute);font-weight:600}
 .mode button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .top [hidden]{display:none}
+.histpop{position:fixed;top:56px;right:12px;width:min(420px,calc(100vw - 24px));max-height:70vh;overflow:auto;z-index:21;box-shadow:0 8px 28px rgba(0,0,0,.25)}.histpop header{display:flex;justify-content:space-between;align-items:center;gap:8px}.histpop h3{margin:0}.histpop ul{list-style:none;margin:0 0 8px;padding:0}.histpop li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.histpop li .btn{min-width:34px;padding:2px 6px}.histpop li small{display:block;opacity:.75}
 .lib{position:fixed;inset:0;background:rgba(5,12,14,.55);display:grid;place-items:start center;padding:6vh 12px;z-index:20;overflow:auto}
 .lib[hidden]{display:none}
 .optc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.optc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);min-width:150px}.optc input,.optc select{height:38px}.optc .m{font-size:12.5px;color:var(--mute)}.ocons{flex-basis:100%;display:flex;flex-direction:column;gap:6px}.ocons .m{font-size:12.5px;color:var(--mute)}.ocr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ocr input[type=number]{width:90px;height:36px}.ocr select{height:36px}.omx{border-collapse:separate;border-spacing:2px;font-size:12.5px}.omx th{font-weight:500;color:var(--mute);padding:4px 6px;text-align:center}.omx td{padding:0;background:color-mix(in srgb,var(--acc) var(--k,10%),var(--panel));border-radius:4px;text-align:center;min-width:58px}.omx td button{all:unset;cursor:pointer;display:block;padding:7px 6px;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums;color:var(--ink)}.omx td.dk button{color:#fff}.omx td.mb{outline:2px solid var(--acc)}.omx td.fx{background:var(--panel2);color:var(--mute);padding:7px 6px}.omx td.na{background:none}.optm{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.optc .optm label{flex-direction:row;align-items:center;gap:6px;min-width:0;color:var(--ink);font-size:13.5px}.optc .optm input{height:auto;width:18px}
@@ -85,6 +86,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="sp"></div>
   <select id="vtype" aria-label="Vessel type"><option value="lpr">Recirculator (LPR)</option><option value="rec">HP receiver</option><option value="ic">Intercooler</option><option value="tsr">Thermosiphon receiver</option><option value="op">Oil pot</option><option value="tv">Transfer vessel</option><option value="cpr">Controlled-pressure receiver</option></select>
   <input id="dname" aria-label="Design name" value="Recirculator R-101">
+  <span style="display:inline-flex;gap:inherit;flex:none"><button class="btn" id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button class="btn" id="bRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button><button class="btn" id="bHist" title="Change history">History</button></span>
   <button class="btn" id="bSave">Save</button>
   <button class="btn" id="bLib">Designs</button>
   <button class="btn" id="bGal">Examples</button>
@@ -124,6 +126,7 @@ button,input,select{font:inherit;color:inherit}
   <p class="lede"><span id="libnote">Designs are kept on this device.</span> Group them in projects for a combined proposal, or tick two to four to compare them side by side.</p>
   <div id="pjbar"></div><div id="dlist"></div><div id="cmp" class="scroll"></div>
 </div></div>
+<div class="histpop card" id="histPop" hidden role="dialog" aria-label="Change history"></div>
 <div class="lib" id="gal" hidden role="dialog" aria-modal="true" aria-label="Examples"><div><header><h2>Examples</h2><button class="btn" id="galClose">Close</button></header>
   <p class="lede">Complete designs to start from: pick one and change what your plant needs. Your company, client and project data are kept.</p>
   <div id="galF" class="galf" role="group" aria-label="Filter"></div><div id="galGrid" class="galg"></div>
