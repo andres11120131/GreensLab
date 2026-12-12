@@ -1760,6 +1760,15 @@ function drawPf(){const r=R,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retur
 function streamsTbl(){$('#streams').innerHTML=`<div class="scroll"><table><thead><tr><th>No.</th><th>Stream</th><th>Phase</th><th class="n">lb/h</th><th class="n">°F</th><th class="n">psia</th></tr></thead><tbody>${R.streams.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td class="n">${fm(s[3])}</td><td class="n">${fm(s[4])}</td><td class="n">${R.typ!=='rec'&&s[0]===1?'≥ ':''}${fm(s[5],1)}</td></tr>`).join('')}</tbody></table></div>`}
 
 let T3=null,lastR3=null,slice=false,spin=true,camSet=false;
+// 3D render modes: solid; X-ray (shell see-through, internals and level rings visible); levels (bands LALL–NLL, NLL–LAH, LAH–LAHH
+// in place of the liquid). The section plane is movable: axis and position; it updates without a rebuild.
+const R3M={mode:'solid',axis:'z',pos:0};
+function lvBands(g,M,mk){const L=R.L;[[L.LALL,L.NLL,'--acc'],[L.NLL,L.LAH,'--warn'],[L.LAH,L.LAHH,'--bad']].forEach(([lo,hi,c])=>{if(hi>lo)mk(lo,hi,M(col(c),{m:0,r:.3,t:.42}))});
+ const z0=Math.min(L.LALL,L.NLL);if(z0>0)mk(0,z0,M(new THREE.Color('#8fb6c4'),{m:0,r:.3,t:.25}))}
+function fin3(g){const x=R3M.mode!=='solid';g.traverse(m=>{if(!m.isMesh)return;if(m.userData.shell){m.material.transparent=x;m.material.opacity=x?.16:1;m.material.depthWrite=!x}if(m.userData.liq)m.visible=R3M.mode!=='levels'});
+ const bb=new THREE.Box3().setFromObject(g);T3.bb=bb;plane3()}
+function plane3(){const T=T3;if(!T||!T.bb)return;const bb=T.bb,c=bb.getCenter(new THREE.Vector3()),h=bb.getSize(new THREE.Vector3()).multiplyScalar(.5),a=R3M.axis,n=new THREE.Vector3(a==='x'?-1:0,a==='y'?-1:0,a==='z'?-1:0);
+ T.plane.normal.copy(n);T.plane.constant=c[a]+R3M.pos*h[a]*.98}
 function col(v){const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return new THREE.Color(c)}
 async function init3(){if(T3)return;const m=$('#msg3');
  const c=$('#c3'),ren=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.localClippingEnabled=true;
@@ -1777,10 +1786,13 @@ function build3(){const r=R,T=T3;if(T.grp){T.sc.remove(T.grp);T.grp.traverse(o=>
  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:o.m??.25,roughness:o.r??.42,transparent:!!o.t,opacity:o.t||1,side:THREE.DoubleSide,clippingPlanes:clip});
  const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
  const st=new THREE.Color('#d5dee1'),liq=col('--acc'),dark=new THREE.Color('#5d6a6e'),dark0=new THREE.Color('#9aa7ab');
- add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,TT/2);
+ const n0=g.children.length;add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,TT/2);
  if(r.ext&&r.ext.ring){const h=r.ext.ring.h*f,b=r.ext.ring.b*f;r.ext.pos.forEach(e=>{add(new THREE.CylinderGeometry(rad+h,rad+h,b,72,1,false),M(dark0),0,e*f)})}
  const ELL=HT()==='ell';if(ELL){add(new THREE.SphereGeometry(rad,72,24,0,2*P,0,P/2),M(st),0,TT).scale.y=.5;add(new THREE.SphereGeometry(rad,72,24,0,2*P,P/2,P/2),M(st)).scale.y=.5}else{add(hLathe(rad,1),M(st),0,TT);add(hLathe(rad,-1),M(st))}
+ g.children.slice(n0).forEach(m=>m.userData.shell=1);const n1=g.children.length;
  const nl=r.L.NLL*f,lm=M(liq,{m:0,r:.15,t:.55});add(new THREE.CylinderGeometry(rad*.985,rad*.985,nl,64),lm,0,nl/2);if(ELL)add(new THREE.SphereGeometry(rad*.985,64,16,0,2*P,P/2,P/2),lm).scale.y=.5;else add(hLathe(rad*.985,-1,64),lm);
+ g.children.slice(n1).forEach(m=>m.userData.liq=1);
+ if(R3M.mode==='levels')lvBands(g,M,(lo,hi,mat)=>{const a=Math.max(0,lo*f),b=Math.min(TT,hi*f);if(b>a)add(new THREE.CylinderGeometry(rad*.97,rad*.97,b-a,64),mat,0,(a+b)/2)});
  [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const t=add(new THREE.TorusGeometry(rad*1.004,.03,8,120),M(col(v),{m:.1,r:.5}),0,r.L[k]*f);t.rotation.x=P/2});
  const flOf=od=>{const q=PIPE.find(p=>Math.abs(p[1]-od)<1e-6),fl=q&&(FLD()[q[0]]);return fl?{r:fl[0]*f/2,t:fl[1]*f}:{r:od*f/2*1.9,t:.09}};const pipe=(x,y,z,od,len,axis,sign)=>{const ro=od*f/2,F=flOf(od),c=add(new THREE.CylinderGeometry(ro,ro,len,28),M(st));const fl=add(new THREE.CylinderGeometry(F.r,F.r,F.t,32),M(dark,{m:.5,r:.5}));
   const e=len/2*sign;if(axis==='y'){c.position.set(x,y+e,z);fl.position.set(x,y+2*e,z)}else{c.rotation.z=P/2;fl.rotation.z=P/2;c.position.set(x+e,y,z);fl.position.set(x+2*e,y,z)}};
@@ -1806,18 +1818,21 @@ function build3(){const r=R,T=T3;if(T.grp){T.sc.remove(T.grp);T.grp.traverse(o=>
  if(r.sup&&r.sup.type==='skirt')add(new THREE.CylinderGeometry(rad,rad,-yg,64,1,true),M(col('--mill'),{m:.3,r:.5}),0,yg/2);
  {const mv=v=>new THREE.Vector3(v[0]*f,v[2]*f,-v[1]*f);lugParts(r).forEach(p=>g.add(prism3(p,mv,mv,M(dark0,{m:.3,r:.5}))))}
  const grid=new THREE.GridHelper(Math.max(10,r.D*f*4),20,0x5b6b69,0x5b6b69);grid.position.y=Math.min(yp-.45,yg);grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
- T.sc.add(g);T.grp=g;
+ fin3(g);T.sc.add(g);T.grp=g;
  if(camSet!==r.ori+r.typ+r.TT+r.D){resetCam();camSet=r.ori+r.typ+r.TT+r.D}}
 function build3H(g,f,rad,TT,clip,P){const r=R,T=T3;
  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:o.m??.25,roughness:o.r??.42,transparent:!!o.t,opacity:o.t||1,side:THREE.DoubleSide,clippingPlanes:o.cp||clip});
  const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
  const st=new THREE.Color('#d5dee1'),dark=new THREE.Color('#5d6a6e'),yc=1.5+rad,yb=yc-rad;
- add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,yc).rotation.z=P/2;
+ const n0=g.children.length;add(new THREE.CylinderGeometry(rad,rad,TT,72,1,true),M(st),0,yc).rotation.z=P/2;
  if(r.ext&&r.ext.ring){const h=r.ext.ring.h*f,b=r.ext.ring.b*f;r.ext.pos.forEach(e=>{add(new THREE.CylinderGeometry(rad+h,rad+h,b,72,1,false),M(new THREE.Color('#9aa7ab')),-TT/2+e*f,yc).rotation.z=P/2})}
  const ELL=HT()==='ell';if(ELL){add(new THREE.SphereGeometry(rad,64,32,P/2,P,0,P),M(st),TT/2,yc).scale.x=.5;add(new THREE.SphereGeometry(rad,64,32,-P/2,P,0,P),M(st),-TT/2,yc).scale.x=.5}else{add(hLathe(rad,1),M(st),TT/2,yc).rotation.z=-P/2;add(hLathe(rad,1),M(st),-TT/2,yc).rotation.z=P/2}
+ g.children.slice(n0).forEach(m=>m.userData.shell=1);
  const lp=new THREE.Plane(new THREE.Vector3(0,-1,0),yb+r.L.NLL*f),lm=M(col('--acc'),{m:0,r:.15,t:.55,cp:[lp,...clip]}),rl=rad*.985;
- add(new THREE.CylinderGeometry(rl,rl,TT,64),lm,0,yc).rotation.z=P/2;
+ const n1=g.children.length;add(new THREE.CylinderGeometry(rl,rl,TT,64),lm,0,yc).rotation.z=P/2;
  if(ELL){add(new THREE.SphereGeometry(rl,48,24,P/2,P,0,P),lm,TT/2,yc).scale.x=.5;add(new THREE.SphereGeometry(rl,48,24,-P/2,P,0,P),lm,-TT/2,yc).scale.x=.5}else{add(hLathe(rl,1,48),lm,TT/2,yc).rotation.z=-P/2;add(hLathe(rl,1,48),lm,-TT/2,yc).rotation.z=P/2}
+ g.children.slice(n1).forEach(m=>m.userData.liq=1);
+ if(R3M.mode==='levels')lvBands(g,M,(lo,hi,mat)=>{const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-(yb+lo*f)),ph=new THREE.Plane(new THREE.Vector3(0,-1,0),yb+hi*f),m2=mat.clone();m2.clippingPlanes=[pl,ph,...clip];add(new THREE.CylinderGeometry(rad*.97,rad*.97,TT,64),m2,0,yc).rotation.z=P/2;if(ELL){add(new THREE.SphereGeometry(rad*.97,48,24,P/2,P,0,P),m2,TT/2,yc).scale.x=.5;add(new THREE.SphereGeometry(rad*.97,48,24,-P/2,P,0,P),m2,-TT/2,yc).scale.x=.5}});
  [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const h=r.L[k]*f,zc=Math.sqrt(Math.max(0,rad*rad-(rad-h)**2))*1.004;[zc,-zc].forEach(z=>add(new THREE.BoxGeometry(TT,.04,.04),M(col(v),{m:.1,r:.5}),0,yb+h,z))});
  const flOf=od=>{const q=PIPE.find(p=>Math.abs(p[1]-od)<1e-6),fl=q&&(FLD()[q[0]]);return fl?{r:fl[0]*f/2,t:fl[1]*f}:{r:od*f/2*1.9,t:.09}};const pipe=(x,y,z,od,len,sign)=>{const ro=od*f/2,F=flOf(od);add(new THREE.CylinderGeometry(ro,ro,len,28),M(st),x,y+len/2*sign,z);add(new THREE.CylinderGeometry(F.r,F.r,F.t,32),M(dark,{m:.5,r:.5}),x,y+len*sign,z)};
  const N=t=>r.nz.find(z=>z.t===t).p[1],top=yc+rad-.05;
@@ -1834,7 +1849,7 @@ function build3H(g,f,rad,TT,clip,P){const r=R,T=T3;
  [-.3*TT,.3*TT].forEach(x=>add(new THREE.BoxGeometry(.35,yb+rad*.3,rad*1.6),M(col('--mill'),{m:.2,r:.6}),x,(yb+rad*.3)/2));
  {const mv=v=>new THREE.Vector3(v[0]*f,v[2]*f,-v[1]*f),mp=v=>new THREE.Vector3(v[0]*f-TT/2,yc+v[2]*f,-v[1]*f);lugParts(r).forEach(p=>g.add(prism3(p,mp,mv,M(dark,{m:.3,r:.5}))))}
  const grid=new THREE.GridHelper(Math.max(12,TT*1.6),24,0x5b6b69,0x5b6b69);grid.material.transparent=true;grid.material.opacity=.25;g.add(grid);
- T.sc.add(g);T.grp=g;if(camSet!==r.ori+r.typ+r.TT+r.D){resetCam();camSet=r.ori+r.typ+r.TT+r.D}}
+ fin3(g);T.sc.add(g);T.grp=g;if(camSet!==r.ori+r.typ+r.TT+r.D){resetCam();camSet=r.ori+r.typ+r.TT+r.D}}
 // frame the whole model (grid excluded) for the current aspect ratio: on a narrow phone the horizontal field of view is the limit
 function resetCam(){const T=T3;if(!T||!T.grp)return;const box=new THREE.Box3();T.grp.children.forEach(o=>{if(o.type!=='GridHelper')box.expandByObject(o)});if(box.isEmpty())return;
  const c=box.getCenter(new THREE.Vector3()),rad=box.getSize(new THREE.Vector3()).length()/2,dir=(R.ori==='h'?new THREE.Vector3(.45,.32,1):new THREE.Vector3(.55,.18,1)).normalize();
@@ -2132,7 +2147,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.clas
 $('#panel').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('i_'))return;const k=id.slice(2);const v=e.target.value;if(k==='co_logo')return;if(k.startsWith('co_')){CO[k.slice(3)]=v;saveCO();all(false);return}if(k==='ref'){S.ref=v;if(v==='co2'&&S.P<650){S.P=650;toast('Design pressure raised to 650 psig, a common CO₂ low-side rating; adjust as needed.')}save();lastR3=null;all(true);return}if(k==='hd'){S.hd=v;save();lastR3=null;all(true);return}if(k==='ha'){const n=parseFloat(v);if(isFinite(n)){S.ha=n;save();lastR3=null;all(false)}return}if(k==='mat'){S.mat=v;S.S=Math.round(matProps(v,S.Tmax).S);save();lastR3=null;all(true);toast(`${matOf(v).short}: allowable stress set to ${fm(S.S)} psi at ${fm(S.Tmax)} °F.`);return}if(['Dsel','ori','ins','sun','npQR','icMode','supType','prBreak','latM','wLoc','exp','upend','lugLoc','stat',...['npMfr','npSerial','npNB','prClient','prContact','prProject','prSite','prNo','prBy','prTitle','prChk','prApp','prDwgNo','prRev','prRevD','prRevH','prTerms','prFOB','co_name','co_addr','co_phone','co_email','co_web']].includes(k))S[k]=v;else{let n=parseFloat(v);if(!isFinite(n))return;const su=e.target.dataset&&e.target.dataset.si;if(su&&FIELD_SI[su])n=FIELD_SI[su][2](n);if(k==='Tmax'){const s0=Math.round(matProps(S.mat,S.Tmax).S),s1=Math.round(matProps(S.mat,n).S);if(S.S===s0&&s1!==s0){S.S=s1;const f=$('#i_S');if(f)f.value=SI()?+FIELD_SI.psi[1](s1).toFixed(1):s1}}S[k]=n}save();all(false)});
 const setView=v=>{if(v!==view)ZV=null;view=v;$('#zb').hidden=v==='3d';$('#vEl').setAttribute('aria-pressed',v==='el');$('#vPf').setAttribute('aria-pressed',v==='pf');$('#v3d').setAttribute('aria-pressed',v==='3d');$('#streams').hidden=v!=='pf';$('#svg').style.display=v==='3d'?'none':'';$('#c3').hidden=v!=='3d';$('#ov').hidden=v!=='3d'||!T3;if(v==='3d'&&!T3)init3().then(()=>{$('#ov').hidden=view!=='3d'||!T3});draw()};
 $('#vEl').addEventListener('click',()=>setView('el'));$('#v3d').addEventListener('click',()=>setView('3d'));
-$('#bSl').addEventListener('click',e=>{slice=!slice;e.target.setAttribute('aria-pressed',slice);lastR3=null;draw()});
+$('#bSl').addEventListener('click',e=>{slice=!slice;e.target.setAttribute('aria-pressed',slice);$('#sl3a').hidden=$('#sl3p').hidden=!slice;lastR3=null;draw()});
+$('#sl3a').addEventListener('change',e=>{R3M.axis=e.target.value;plane3()});$('#sl3p').addEventListener('input',e=>{R3M.pos=+e.target.value/100;plane3()});
+$('#r3m').addEventListener('change',e=>{R3M.mode=e.target.value;$('#lv3').hidden=R3M.mode!=='levels';lastR3=null;draw()});
 $('#bSp').addEventListener('click',e=>{spin=!spin;e.target.setAttribute('aria-pressed',spin);if(T3)T3.ctl.autoRotate=spin});
 $('#bRs').addEventListener('click',()=>{if(T3)resetCam()});$('#zFit').addEventListener('click',()=>{ZV=null;applyZoom()});$('#zIn').addEventListener('click',()=>zoomAt(1.6,svg.clientWidth/2,svg.clientHeight/2));$('#zOut').addEventListener('click',()=>zoomAt(1/1.6,svg.clientWidth/2,svg.clientHeight/2));$('#vPf').addEventListener('click',()=>setView('pf'));
 const ro=new ResizeObserver(draw);ro.observe(svg);
