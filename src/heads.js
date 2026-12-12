@@ -1,16 +1,16 @@
 // Formed and flat heads for ASME VIII-1: geometry (depth, volume, metal, profiles) and the internal-pressure rules.
 // Units: inches, psi. D is the inside diameter. z runs outward from the tangent line; rho is the distance from the axis.
-//   ell   2:1 semi-elliptical, UG-32(d)
-//   hemi  hemispherical, UG-32(f)
-//   tori  torispherical F&D, crown radius L = shell OD, knuckle r = 6 % of L, UG-32(e)
-//   cone  conical, half-apex angle alpha <= 30 deg, UG-32(g); the cone-to-cylinder junction is Appendix 1-5 (not computed here)
-//   tcone toriconical, half-apex angle alpha <= 30 deg, knuckle r = 6 % of the head OD (at least 3t checked), UG-32(h):
-//         cone by UG-32(g) on the diameter at the knuckle tangent, knuckle by Appendix 1-4(d); no Appendix 1-5 junction
+//   ell   2:1 semi-elliptical, UG-32(c)
+//   hemi  hemispherical, UG-32(e)
+//   tori  torispherical F&D, crown radius L = shell OD, knuckle r = 6 % of L, UG-32(d)
+//   cone  conical, half-apex angle alpha <= 30 deg, UG-32(f); the cone-to-cylinder junctions are Appendix 1-5(d) and (e)
+//   tcone toriconical, any half-apex angle (mandatory above 30 deg), knuckle r = max(6 % of the head OD, 3t), UG-32(g):
+//         cone by UG-32(f) eq. (4) on the diameter at the knuckle tangent, knuckle by Appendix 1-4(d); no Appendix 1-5 junction
 //   flat  welded flat head, UG-34 sketch (f) or (g), C = 0.33 m >= 0.20
 
 export const HEAD_TYPES = [['ell', '2:1 semi-elliptical'], ['hemi', 'Hemispherical'], ['tori', 'Torispherical (F&D)'], ['cone', 'Conical'], ['tcone', 'Toriconical'], ['flat', 'Flat (welded)']];
 export const HEAD_NAME = Object.fromEntries(HEAD_TYPES);
-export const HEAD_REF = { ell: 'UG-32(d)', hemi: 'UG-32(f)', tori: 'UG-32(e)', cone: 'UG-32(g)', tcone: 'UG-32(h)', flat: 'UG-34' };
+export const HEAD_REF = { ell: 'UG-32(c)', hemi: 'UG-32(e)', tori: 'UG-32(d)', cone: 'UG-32(f)', tcone: 'UG-32(g)', flat: 'UG-34' }; // 2025 edition lettering
 // thinning allowed for in forming (nominal plate x f = minimum after forming)
 export const formF = h => (h === 'ell' || h === 'hemi' || h === 'tori' || h === 'tcone') ? 0.9 : 1;
 export const isCone = h => h === 'cone' || h === 'tcone';
@@ -106,25 +106,21 @@ export function hTrOpen(h, P, Dc, S, o = {}) {
 export function hLimits(h, P, SE, t, Dc, o = {}) {
   const L = [];
   if (h === 'ell') { L.push({ k: 'P/(S·E)', t: '≤ 0.665', v: P / SE, ok: P / SE <= 0.665, ref: 'UG-32(c)' }) }
-  if (h === 'hemi') { L.push({ k: 'P/(S·E)', t: '≤ 0.665', v: P / SE, ok: P / SE <= 0.665, ref: 'UG-32(f)' }, { k: 't/L', t: '≤ 0.356', v: t / (Dc / 2), ok: t <= 0.356 * Dc / 2, ref: 'UG-32(f)' }) }
-  if (h === 'tori') { L.push({ k: 'r/L', t: '≥ 0.06', v: 0.06, ok: true, ref: 'UG-32(j)' }, { k: 'L/Do', t: '≤ 1.0', v: (o.Lnom ?? o.L) / o.Do, ok: (o.Lnom ?? o.L) <= o.Do + 1e-6, ref: 'UG-32(j)' }, { k: 't/L', t: '≥ 0.002', v: t / o.L, ok: t / o.L >= 0.002, ref: 'UG-32(e)' }, { k: 'P/(S·E)', t: '≤ 0.665', v: P / SE, ok: P / SE <= 0.665, ref: 'UG-32(c)' }) }
-  if (h === 'cone') { const a = o.alpha ?? 30; L.push({ k: 'α', t: '≤ 30°', v: a, ok: a <= 30, ref: 'UG-32(g)', deg: 1 }, { k: 'Junction', t: 'App. 1-5', v: null, ok: null, ref: '1-5(d)', note: 'junction reinforcement not computed' }) }
-  if (h === 'tcone') { const a = o.alpha ?? 30, k = tconeK(Dc, o); L.push({ k: 'α', t: '≤ 30°', v: a, ok: a <= 30, ref: 'UG-32(h)', deg: 1 }, { k: 'r/Do', t: '≥ 0.06', v: (k.rk - (o.CA ?? 0)) / (o.Do ?? Dc), ok: (k.rk - (o.CA ?? 0)) >= 0.06 * (o.Do ?? Dc) - 1e-9, ref: 'UG-32(h)' }, { k: 'r/t', t: '≥ 3', v: k.rk / Math.max(t, 1e-9), ok: k.rk >= 3 * t - 1e-9, ref: 'UG-32(h)' }, { k: 'Junction', t: 'knuckle', v: null, ok: true, ref: 'App. 1-5', note: 'knuckle at the large end: Appendix 1-5 reinforcement not required' }) }
+  if (h === 'hemi') { L.push({ k: 'P/(S·E)', t: '≤ 0.665', v: P / SE, ok: P / SE <= 0.665, ref: 'UG-32(e)' }, { k: 't/L', t: '≤ 0.356', v: t / (Dc / 2), ok: t <= 0.356 * Dc / 2, ref: 'UG-32(e)' }) }
+  if (h === 'tori') { L.push({ k: 'r/L', t: '≥ 0.06', v: 0.06, ok: true, ref: 'UG-32(i)' }, { k: 'L/Do', t: '≤ 1.0', v: (o.Lnom ?? o.L) / o.Do, ok: (o.Lnom ?? o.L) <= o.Do + 1e-6, ref: 'UG-32(i)' }, { k: 't/L', t: '≥ 0.002', v: t / o.L, ok: t / o.L >= 0.002, ref: 'UG-32(e)' }, { k: 'P/(S·E)', t: '≤ 0.665', v: P / SE, ok: P / SE <= 0.665, ref: 'UG-32(c)' }) }
+  if (h === 'cone') { const a = o.alpha ?? 30; L.push({ k: 'α', t: '≤ 30°', v: a, ok: a <= 30, ref: 'UG-32(f)', deg: 1 }, { k: 'Junction', t: 'App. 1-5', v: null, ok: null, ref: '1-5(d)', note: 'junction reinforcement not computed' }) }
+  if (h === 'tcone') { const a = o.alpha ?? 30, k = tconeK(Dc, o); L.push({ k: 'α', t: 'any', v: a, ok: true, ref: 'UG-32(g)', deg: 1 }, { k: 'r/Do', t: '≥ 0.06', v: (k.rk - (o.CA ?? 0)) / (o.Do ?? Dc), ok: (k.rk - (o.CA ?? 0)) >= 0.06 * (o.Do ?? Dc) - 1e-9, ref: 'UG-32(g)' }, { k: 'r/t', t: '≥ 3', v: k.rk / Math.max(t, 1e-9), ok: k.rk >= 3 * t - 1e-9, ref: 'UG-32(g)' }, { k: 'Junction', t: 'knuckle', v: null, ok: true, ref: 'App. 1-5', note: 'knuckle at the large end: Appendix 1-5 reinforcement not required' }) }
   if (h === 'flat') { const C = flatC(o.m); L.push({ k: 'C', t: '≥ 0.20', v: C, ok: C >= 0.2, ref: 'UG-34(d)' }, { k: 'Openings', t: 'UG-39', v: null, ok: null, ref: 'UG-39', note: 'openings not computed' }) }
   return L;
 }
 
-// Appendix 1-5(d), cone-to-cylinder junction at the large end under internal pressure (no knuckle, alpha <= 30 deg).
-// Table 1-5.1: Δ against P/(Ss·E1); no reinforcement when alpha <= Δ. Otherwise
-//   ArL = k·QL·RL·tan α · (1 − Δ/α) / (Ss·E1),  QL = P·RL/2 + f1 (f1 axial load per inch of circumference, + tension), k = 1 (reinforcement of the shell material)
-//   AeL = (ts − t)·√(RL·ts) + (tc − tr)·√(RL·tc / cos α)   (excess metal within √(RL·ts) of the junction)
+// Appendix 1-5(d), cone-to-cylinder junction at the large end under internal pressure (no knuckle, alpha <= 30 deg), 2025 edition.
+// Δ = 326.6·√(P/(Ss·E1)) deg, eq. (1); no reinforcement when Δ >= alpha. Otherwise, with QL in tension,
+//   ArL = k·QL·RL·tan α · (1 − Δ/α) / (Ss·E1), eq. (2),  QL = P·RL/2 + f1 (f1 axial load per inch of circumference, + tension), k = 1
+//   AeL = (ts − t)·√(RL·ts) + (tc − tr)·√(RL·tc / cos α), eq. (3)   (excess metal within √(RL·ts) of the junction)
 // RL inside radius (corroded), ts/tc corroded shell and cone thickness, t/tr their required thicknesses.
-const T15 = [[0.001, 11], [0.002, 15], [0.003, 18], [0.004, 21], [0.005, 23], [0.006, 25], [0.007, 27], [0.008, 28.5], [0.009, 30]];
-export function delta15(x) {
-  if (x <= T15[0][0]) return T15[0][1]; if (x >= T15[T15.length - 1][0]) return 30;
-  for (let i = 1; i < T15.length; i++) if (x <= T15[i][0]) { const [a, da] = T15[i - 1], [b, db] = T15[i]; return da + (db - da) * (x - a) / (b - a) }
-  return 30;
-}
+// When f1 is compressive and larger than P·RL/2 the design goes to U-2(g): flagged, not computed.
+export const delta15 = x => 326.6 * Math.sqrt(Math.max(0, x));
 export function coneJunction({ P, S, E1 = 1, RL, ts, t, tc, tr, alpha, f1 = 0 }) {
   const x = P / (S * E1), D = delta15(x), a = rad(alpha), QL = P * RL / 2 + f1;
   if (alpha <= D) return { x, D, need: false, QL, ArL: 0, AeL: 0, ok: true };
@@ -137,21 +133,16 @@ export function coneJunction({ P, S, E1 = 1, RL, ts, t, tc, tr, alpha, f1 = 0 })
 // (c)(2) alternative: the head is thick enough with 2C in UG-34, capped at 0.50 for sketches (f) and (g).
 export const flatC2 = m => Math.min(2 * flatC(m), 0.5);
 
-// Appendix 1-5(e), cone-to-cylinder junction at the small end under internal pressure. Table 1-5.2: Δ against P/(Ss·E1);
-// no reinforcement when alpha <= Δ. Otherwise
-//   ArS = k·Qs·Rs·tan α · (1 − Δ/α) / (Ss·E1),  Qs = P·Rs/2 + f2, k = 1
-//   AeS = 0.78·√(Rs·ts)·[(ts − t) + (tc − tr)/cos α]   (excess metal within √(Rs·ts) of the junction)
-// For a closing cone the small cylinder is the nozzle neck at the apex. Values to confirm against the edition in use.
-const T152 = [[0.002, 4], [0.005, 6], [0.010, 9], [0.02, 12.5], [0.04, 17.5], [0.08, 24], [0.10, 27], [0.125, 30]];
-export function delta152(x) {
-  if (x <= T152[0][0]) return T152[0][1]; if (x >= T152[T152.length - 1][0]) return 30;
-  for (let i = 1; i < T152.length; i++) if (x <= T152[i][0]) { const [a, da] = T152[i - 1], [b, db] = T152[i]; return da + (db - da) * (x - a) / (b - a) }
-  return 30;
-}
+// Appendix 1-5(e), cone-to-cylinder junction at the small end under internal pressure, 2025 edition.
+// Δ = 89·√(P/(Ss·E1)) deg, eq. (6); no reinforcement when Δ >= alpha. Otherwise, with Qs in tension,
+//   ArS = k·Qs·Rs·tan α · (1 − Δ/α) / (Ss·E1), eq. (7),  Qs = P·Rs/2 + f2, k = 1
+//   AeS = 0.78·[√(Rs·ts)·(ts − t) + √(Rs·tc / cos α)·(tc − tr)], eq. (8)   (excess metal within √(Rs·ts) of the junction)
+// For a closing cone the small cylinder is the nozzle neck at the apex.
+export const delta152 = x => 89 * Math.sqrt(Math.max(0, x));
 export function coneSmallEnd({ P, S, E1 = 1, Rs, ts, t, tc, tr, alpha, f2 = 0 }) {
   const x = P / (S * E1), D = delta152(x), a = rad(alpha), Qs = P * Rs / 2 + f2;
   if (alpha <= D) return { x, D, need: false, Qs, ArS: 0, AeS: 0, ok: true };
   const ArS = Qs * Rs * Math.tan(a) * (1 - D / alpha) / (S * E1);
-  const AeS = 0.78 * Math.sqrt(Rs * ts) * (Math.max(0, ts - t) + Math.max(0, tc - tr) / Math.cos(a));
+  const AeS = 0.78 * (Math.sqrt(Rs * ts) * Math.max(0, ts - t) + Math.sqrt(Rs * tc / Math.cos(a)) * Math.max(0, tc - tr));
   return { x, D, need: true, Qs, ArS, AeS, ok: AeS >= ArS - 1e-9, lim: Math.sqrt(Rs * ts) };
 }

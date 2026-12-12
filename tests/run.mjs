@@ -99,25 +99,25 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
       truth(`preset ${pre} pump stop rise ≤ coil holdup`, t.sg.stop.vMax <= VN + r.vSurge + 1e-6); truth(`preset ${pre} start-up dip ≤ coil holdup`, t.sg.startup.vMin >= VN - r.vSurge - 1e-6) }
     if (t.pd) near(`preset ${pre} pump-down time`, t.pd.tEnd, (S.chg - Math.min(r.charge, S.chg)) / ((r.mTot ?? r.mSys) * S.pdR / 100), 1e-6);
   } }
-// v0.24 hand checks: Appendix 1-5(d) Table 1-5.1 interpolation and A_rL / A_eL, UG-39 flat-head openings (t2 with 2C capped at 0.50,
+// v0.24 hand checks: Appendix 1-5(d) Δ by eq. (1) and A_rL / A_eL, UG-39 flat-head openings (t2 with 2C capped at 0.50,
 // every opening passes by area, by thickness or with a pad that closes the area), standby unit Q = UA·(Ta − Tsat at the hold
 // pressure), load steps return to NLL and the step-up rise is at most the holdup difference; variants, JSON round trip, targets
-{ const T15 = [[0.001, 11], [0.002, 15], [0.003, 18], [0.004, 21], [0.005, 23], [0.006, 25], [0.007, 27], [0.008, 28.5], [0.009, 30]], dl = x => { if (x <= T15[0][0]) return T15[0][1]; if (x >= 0.009) return 30; for (let i = 1; i < T15.length; i++) if (x <= T15[i][0]) { const [a, A] = T15[i - 1], [b, B] = T15[i]; return A + (B - A) * (x - a) / (b - a) } };
+{ const dl = x => 326.6 * Math.sqrt(x); // 2025 edition, Appendix 1-5 eq. (1)
   for (const P of [null, 40]) {
     await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
     const { cj, S, ha } = await p.evaluate((P) => { const S = __gl.S(); S.hd = 'cone'; S.ha = 30; if (P) S.P = P; const r = __gl.calc(); const out = { cj: JSON.parse(JSON.stringify(r.cj)), S: JSON.parse(JSON.stringify(S)), ha: S.ha }; S.hd = 'ell'; return out }, P);
-    const x = S.P / (S.S * S.E), D = dl(x); near(`cone junction P=${S.P}: Δ from Table 1-5.1`, cj.D, D, 1e-6);
+    const x = S.P / (S.S * S.E), D = dl(x); near(`cone junction P=${S.P}: Δ = 326.6√(P/SE) (eq. 1)`, cj.D, D, 1e-6);
     near(`cone junction P=${S.P}: f1 = W/(2πR) + M/(πR²), tension only`, cj.f1, Math.max(0, cj.W / (2 * Math.PI * cj.RL) + cj.M / (Math.PI * cj.RL ** 2)), 1e-6); truth(`cone junction P=${S.P}: bottom end carries the head and its liquid`, cj.W > 0);
     if (ha > D) { const a = ha * Math.PI / 180, QL = S.P * cj.RL / 2 + cj.f1, Ar = QL * cj.RL * Math.tan(a) * (1 - D / ha) / (S.S * S.E), Ae = Math.max(0, cj.ts - cj.t) * Math.sqrt(cj.RL * cj.ts) + Math.max(0, cj.tc - cj.tr) * Math.sqrt(cj.RL * cj.tc / Math.cos(a));
       near(`cone junction P=${S.P}: A_rL`, cj.ArL, Ar, 1e-6); near(`cone junction P=${S.P}: A_eL`, cj.AeL, Ae, 1e-6); truth(`cone junction P=${S.P}: ok ⇔ A_eL ≥ A_rL`, cj.ok === (Ae >= Ar - 1e-9)) }
     else truth(`cone junction P=${S.P}: no reinforcement when α ≤ Δ`, cj.need === false && cj.ok === true) }
-  // v0.25: Appendix 1-5(e) small end at the axial nozzles (Table 1-5.2 interpolated), A_rS and A_eS by hand; STEP: flat heads meet the shell
-  { const T52 = [[0.002, 4], [0.005, 6], [0.010, 9], [0.02, 12.5], [0.04, 17.5], [0.08, 24], [0.10, 27], [0.125, 30]], ds = x => { if (x <= T52[0][0]) return T52[0][1]; if (x >= 0.125) return 30; for (let i = 1; i < T52.length; i++) if (x <= T52[i][0]) { const [a, A] = T52[i - 1], [b, B] = T52[i]; return A + (B - A) * (x - a) / (b - a) } };
+  // v0.25: Appendix 1-5(e) small end at the axial nozzles (Δ by eq. (6), A_eS by eq. (8)), A_rS and A_eS by hand; STEP: flat heads meet the shell
+  { const ds = x => 89 * Math.sqrt(x); // 2025 edition, Appendix 1-5 eq. (6)
     for (const hd of ['cone', 'tcone']) { await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
       const { cs, S } = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; S.ha = 30; const r = __gl.calc(); const o = { cs: JSON.parse(JSON.stringify(r.cjs || [])), S: JSON.parse(JSON.stringify(S)) }; S.hd = 'ell'; __gl.calc(); return o }, hd);
       const sm = cs.filter(j => j.k === 'S'); truth(`${hd}: small ends checked at the axial nozzles`, sm.length > 0); truth(`${hd}: large end ${hd === 'cone' ? 'checked' : 'replaced by the knuckle'}`, cs.some(j => j.k === 'L') === (hd === 'cone'));
-      sm.forEach(j => { const a = 30 * Math.PI / 180, D = ds(S.P / S.S); near(`${hd} ${j.nz}: Δ from Table 1-5.2`, j.D, D, 1e-6); near(`${hd} ${j.nz}: f2`, j.f2, Math.abs(j.ld.P) / (2 * Math.PI * j.Rs) + Math.hypot(j.ld.Mc, j.ld.ML) / (Math.PI * j.Rs ** 2), 1e-6);
-        if (30 > D) { const Qs = S.P * j.Rs / 2 + j.f2, Ar = Qs * j.Rs * Math.tan(a) * (1 - D / 30) / S.S, Ae = 0.78 * Math.sqrt(j.Rs * j.ts) * (Math.max(0, j.ts - j.t) + Math.max(0, j.tc - j.tr) / Math.cos(a)); near(`${hd} ${j.nz}: A_rS`, j.ArS, Ar, 1e-6); near(`${hd} ${j.nz}: A_eS`, j.AeS, Ae, 1e-6); truth(`${hd} ${j.nz}: ok ⇔ A_eS ≥ A_rS`, j.ok === (Ae >= Ar - 1e-9)) } }) }
+      sm.forEach(j => { const a = 30 * Math.PI / 180, D = ds(S.P / S.S); near(`${hd} ${j.nz}: Δ = 89√(P/SE) (eq. 6)`, j.D, D, 1e-6); near(`${hd} ${j.nz}: f2`, j.f2, Math.abs(j.ld.P) / (2 * Math.PI * j.Rs) + Math.hypot(j.ld.Mc, j.ld.ML) / (Math.PI * j.Rs ** 2), 1e-6);
+        if (30 > D) { const Qs = S.P * j.Rs / 2 + j.f2, Ar = Qs * j.Rs * Math.tan(a) * (1 - D / 30) / S.S, Ae = 0.78 * (Math.sqrt(j.Rs * j.ts) * Math.max(0, j.ts - j.t) + Math.sqrt(j.Rs * j.tc / Math.cos(a)) * Math.max(0, j.tc - j.tr)); near(`${hd} ${j.nz}: A_rS`, j.ArS, Ar, 1e-6); near(`${hd} ${j.nz}: A_eS`, j.AeS, Ae, 1e-6); truth(`${hd} ${j.nz}: ok ⇔ A_eS ≥ A_rS`, j.ok === (Ae >= Ar - 1e-9)) } }) }
     // UW-9(c): 3:1 outside taper on the thicker plate when the thickness step exceeds min(1/8", thinner/4)
     for (const [pre, hd] of [['12', 'hemi'], ['12', 'tori'], ['0', 'hemi']]) { await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
       const c = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; const r = __gl.calc(); const m = __gl.cad(), sh = m.find(x => x.name === 'Shell'), bh = m.find(x => /Bottom head|Left head/.test(x.name)); const o = { ts: r.tSn, th: r.tHn, Ri: r.D / 2, sh: sh.prof, hd: bh.prof.slice(0, 3) }; S.hd = 'ell'; __gl.calc(); return o }, hd);

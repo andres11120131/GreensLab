@@ -3146,11 +3146,14 @@ export const ES = {
 "I or II: Ie = # (Table ##)": "I o II: Ie = # (Tabla ##)",
 "III: Ie = # (Table ##)": "III: Ie = # (Tabla ##)",
 "IV: Ie = # (Table ##)": "IV: Ie = # (Tabla ##)",
+"any": "cualquiera",
+"✓ α = # any": "✓ α = # cualquiera",
+"UG#(c) rearranged.": "UG#(c) despejada.",
 // v0.25: toriconical heads, Appendix 1-5 small end and axial loads
 "Toriconical": "Toricónico",
 "Toriconical, α = #°": "Toricónico, α = #°",
 "t = P·D / (#·cos α·(S·E − #·P)) for α ≤ #°. The cone-to-shell junction is checked by Appendix ##(d) at the large end, and by ##(e) at the small end where a nozzle sits on the axis; axial loads f₁, f₂ from weight, wind or seismic and nozzle loads.": "t = P·D / (#·cos α·(S·E − #·P)) para α ≤ #°. La unión cono-casco se verifica con el Apéndice ##(d) en el extremo mayor y con ##(e) en el extremo menor donde hay una boquilla en el eje; cargas axiales f₁, f₂ por peso, viento o sismo y cargas de boquilla.",
-"Cone with a knuckle at the large end (UG#(h)): r = max(# % of the head OD, #·t). Cone t = P·Dᵢ / (#·cos α·(S·E − #·P)); knuckle t = P·L·M / (#·S·E − #·P) by Appendix ##(d). α ≤ #°. The small end is checked by Appendix ##(e) where a nozzle sits on the axis.": "Cono con rodilla en el extremo mayor (UG#(h)): r = máx(# % del OD del cabezal, #·t). Cono t = P·Dᵢ / (#·cos α·(S·E − #·P)); rodilla t = P·L·M / (#·S·E − #·P) por el Apéndice ##(d). α ≤ #°. El extremo menor se verifica con el Apéndice ##(e) donde hay una boquilla en el eje.",
+"Cone with a knuckle at the large end (UG#(g)): r = max(# % of the head OD, #·t). Cone t = P·Dᵢ / (#·cos α·(S·E − #·P)); knuckle t = P·L·M / (#·S·E − #·P) by Appendix ##(d). Any α (required above #°). The small end is checked by Appendix ##(e) where a nozzle sits on the axis.": "Cono con rodilla en el extremo mayor (UG#(g)): r = máx(# % del OD del cabezal, #·t). Cono t = P·Dᵢ / (#·cos α·(S·E − #·P)); rodilla t = P·L·M / (#·S·E − #·P) por el Apéndice ##(d). Cualquier α (obligatorio sobre #°). El extremo menor se verifica con el Apéndice ##(e) donde hay una boquilla en el eje.",
 "Cone junctions (Appendix ##)": "Uniones del cono (Apéndice ##)",
 "Ch. # large end ##(d) and small end ##(e) at an axial nozzle; tension from weight, wind or seismic and nozzle loads; compression and ##(g) not checked": "Cap. # extremo mayor ##(d) y extremo menor ##(e) en una boquilla axial; tensión por peso, viento o sismo y cargas de boquilla; compresión y ##(g) no verificados",
 "Ch. # small end ##(e) at an axial nozzle; tension from weight, wind or seismic and nozzle loads; compression and ##(g) not checked": "Cap. # extremo menor ##(e) en una boquilla axial; tensión por peso, viento o sismo y cargas de boquilla; compresión y ##(g) no verificados",
@@ -3169,7 +3172,7 @@ export const ES = {
 "· Toriconical head thickness": "· Espesor del cabezal toricónico",
 "inside knuckle radius, corroded: max(# % of the head OD, # · t) + CA": "radio interior de la rodilla, corroído: máx(# % del OD del cabezal, # · t) + CA",
 "cone diameter at the knuckle tangent, knuckle L, factor M": "diámetro del cono en la tangente de la rodilla, L de la rodilla, factor M",
-"ASME VIII# UG#(h), cone by UG#(g) and knuckle by Appendix ##(d).": "ASME VIII# UG#(h), cono por UG#(g) y rodilla por el Apéndice ##(d).",
+"ASME VIII# UG#(g), cone by UG#(f) and knuckle by Appendix ##(d).": "ASME VIII# UG#(g), cono por UG#(f) y rodilla por el Apéndice ##(d).",
 "inside diameter of the shell, corroded": "diámetro interior del casco, corroído",
 "knuckle": "rodilla",
 "✓ Junction knuckle": "✓ Unión rodilla",
@@ -3237,7 +3240,7 @@ export const ES_RX = [
   [/^Cone (Bottom large end|Top large end|Large ends|(\S+) small end \((top|bottom|left|right) head\)) \(Appendix 1-5\((d|e)\)\): (.+)$/, (m) => { const lab = m[2] ? `${m[2]}, extremo menor (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[m[3]]})` : { 'Bottom large end': 'extremo mayor inferior', 'Top large end': 'extremo mayor superior', 'Large ends': 'extremos mayores' }[m[1]]; let r = m[5]; let q;
     if ((q = r.match(/^α (.+?) ≤ Δ (.+?), no reinforcement needed\.$/))) r = `α ${q[1]} ≤ Δ ${q[2]}, no requiere refuerzo.`;
     else if ((q = r.match(/^(.+?) of excess metal ≥ (.+?) required\.$/))) r = `${q[1]} de metal en exceso ≥ ${q[2]} requeridos.`;
-    else if ((q = r.match(/^α (.+?) > Δ (.+?) \(Table (.+?)\), and the excess metal (.+?) is below the (.+?) required within (.+?) of the junction\. (.+)$/))) r = `α ${q[1]} > Δ ${q[2]} (Tabla ${q[3]}), y el metal en exceso ${q[4]} es menor que los ${q[5]} requeridos dentro de ${q[6]} de la unión. ${q[7].startsWith('Thicken') ? 'Engrose el casco o el cono ahí, o agregue un anillo de refuerzo.' : 'Use un cuello de boquilla más grueso, engrose el cono o agregue un anillo de refuerzo en el extremo menor.'}`;
+    else if ((q = r.match(/^α (.+?) > Δ (.+?) \(Δ by (.+?)\), and the excess metal (.+?) is below the (.+?) required within (.+?) of the junction\. (.+)$/))) r = `α ${q[1]} > Δ ${q[2]} (Δ por ${q[3].replace('eq.', 'ec.')}), y el metal en exceso ${q[4]} es menor que los ${q[5]} requeridos dentro de ${q[6]} de la unión. ${q[7].startsWith('Thicken') ? 'Engrose el casco o el cono ahí, o agregue un anillo de refuerzo.' : 'Use un cuello de boquilla más grueso, engrose el cono o agregue un anillo de refuerzo en el extremo menor.'}`;
     return `Cono, ${lab} (Apéndice 1-5(${m[4]})): ${r}` }],
   [/^· Cone small end, (\S+) small end \((top|bottom|left|right) head\)$/, (m) => `· Extremo menor del cono, ${m[1]} (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[m[2]]})`],
   [/^(?:(App\. 1-5|1-5\(d\)) · |· )?(\d+) ends? checked; governing: (.+?)(, Ae (.+) · Ar (.+) in²)?$/, (m) => { const g = m[3].replace(/^(\S+) small end \((top|bottom|left|right) head\)$/, (_, n, w) => `${n}, extremo menor (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[w]})`).replace('Bottom large end', 'extremo mayor inferior').replace('Top large end', 'extremo mayor superior').replace('Large ends', 'extremos mayores'); return `${m[1] ? (m[1] === 'App. 1-5' ? 'Apénd. 1-5 · ' : m[1] + ' · ') : '· '}${m[2]} extremo${m[2] === '1' ? '' : 's'} verificado${m[2] === '1' ? '' : 's'}; gobierna: ${g}${m[4] ? `, Ae ${m[5]} · Ar ${m[6]} in²` : ''}` }],
