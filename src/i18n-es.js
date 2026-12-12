@@ -3140,6 +3140,12 @@ export const ES = {
 "head diameter, corroded": "diámetro del cabezal, corroído",
 "none in the heads": "ninguna en los cabezales",
 "✓ Openings none in the heads": "✓ Aberturas ninguna en los cabezales",
+"Risk Category (ASCE # Table ##)": "Categoría de Riesgo (ASCE # Tabla ##)",
+"III: toxic contents over the threshold set by the AHJ. II if the AHJ accepts a hazard assessment and RMP (§#.#). IV: essential facilities or highly toxic contents. Ie from Table ##; read the wind speed for the same category.": "III: contenido tóxico sobre el umbral que fija la autoridad. II si la autoridad acepta una evaluación de riesgos y un RMP (§#.#). IV: instalaciones esenciales o contenido altamente tóxico. Ie de la Tabla ##; lea la velocidad de viento para la misma categoría.",
+"I–II · Ie #": "I–II · Ie #",
+"I or II: Ie = # (Table ##)": "I o II: Ie = # (Tabla ##)",
+"III: Ie = # (Table ##)": "III: Ie = # (Tabla ##)",
+"IV: Ie = # (Table ##)": "IV: Ie = # (Tabla ##)",
 // v0.25: toriconical heads, Appendix 1-5 small end and axial loads
 "Toriconical": "Toricónico",
 "Toriconical, α = #°": "Toricónico, α = #°",
