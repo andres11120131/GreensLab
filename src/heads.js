@@ -165,7 +165,7 @@ export function flangeK(K) {
   return { Y, T, U, Z };
 }
 const hubX = (g0, g1, h, B) => { const ho = Math.sqrt(B * g0); return { Xg: g1 / g0, Xh: Math.abs(g1 - g0) < 1e-9 ? 2 : Math.min(2, Math.max(0.1, h / ho)), ho } };
-export function app14({ P, S, A, Bs, g0s, g1s = g0s, hs = 0, Bn, g0n = 0, g1n = g0n, hn = 0, t, nozzle = true }) {
+export function app14({ P, S, A, Bs, g0s, g1s = g0s, hs = 0, Bn, g0n = 0, g1n = g0n, hn = 0, t, nozzle = true, Sho = S }) {
   const R = (Bs - Bn) / 2 - g1n, Mo = 0.785 * Bn * Bn * P * (R + g1n / 2) + 0.785 * (Bs * Bs - Bn * Bn) * P * (R + g1n) / 2;
   const xs = hubX(g0s, g1s, hs, Bs), fs = flangeFVf(xs.Xg, xs.Xh), K = A / Bn, k = flangeK(K);
   let SH = 0, SR = 0, Et, L = null, fn = null;
@@ -184,7 +184,7 @@ export function app14({ P, S, A, Bs, g0s, g1s = g0s, hs = 0, Bn, g0n = 0, g1n = 
     STS = X1 * Et * t / Bs - 0.57 * MH * q / (Bs * t * t) + 0.64 * k.Z * fs.F * MH / (Bs * rs * t),
     SHO = X1 * SH, SRO = X1 * SR, STO = X1 * ST0 + 0.64 * Z1 * fs.F * MH / (Bs * rs * t);
   const a = Math.abs, chk = [['S_HS', a(SHS), 1.5 * S], ['S_RS', a(SRS), S], ['S_TS', a(STS), S], ['(S_HS + S_RS)/2', (a(SHS) + a(SRS)) / 2, S], ['(S_HS + S_TS)/2', (a(SHS) + a(STS)) / 2, S],
-    ['S_HO', a(SHO), 1.5 * S], ['S_RO', a(SRO), S], ['S_TO', a(STO), S], ['(S_HO + S_RO)/2', (a(SHO) + a(SRO)) / 2, S], ['(S_HO + S_TO)/2', (a(SHO) + a(STO)) / 2, S]].map(([k, v, lim]) => ({ k, v, lim, r: v / lim }));
+    ['S_HO', a(SHO), 1.5 * Sho], ['S_RO', a(SRO), S], ['S_TO', a(STO), S], ['(S_HO + S_RO)/2', (a(SHO) + a(SRO)) / 2, S], ['(S_HO + S_TO)/2', (a(SHO) + a(STO)) / 2, S]].map(([k, v, lim]) => ({ k, v, lim, r: v / lim }));
   const gov = chk.reduce((m, c) => c.r > m.r ? c : m, chk[0]);
   return { Mo, R, K, ...k, Fs: fs.F, Vs: fs.V, fs: fs.f, Fn: fn && fn.F, Vn: fn && fn.V, fn: fn && fn.f, L, SH, SR, ST: ST0, Et, MH, X1, Z1, SHS, SRS, STS, SHO, SRO, STO, chk, gov, ok: chk.every(c => c.r <= 1 + 1e-9) };
 }
