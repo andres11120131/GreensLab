@@ -61,7 +61,7 @@ button,input,select{font:inherit;color:inherit}
 .gcard .tg{display:flex;flex-wrap:wrap;gap:4px}.gcard .tg span{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}.gcard .tg span.w{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .gcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:2px 0 4px;font-size:12.5px}.gcard dt{color:var(--mute)}.gcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .gcard .btn{margin-top:auto;width:100%}
-.lib>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(980px,100%)}
+.lib>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(1400px,100%)}
 .lib header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}@media(max-width:600px){.lib header h2{flex-basis:100%}}.lib header h2{font-size:26px;flex:1}
 .drow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .pjrow{display:flex;gap:10px;align-items:center;margin:4px 0 10px}.pjrow select{flex:1;min-width:0}.pjbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.pjgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.pjf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);margin-top:6px}.pjf input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}.drow select{max-width:150px}
@@ -131,11 +131,12 @@ button,input,select{font:inherit;color:inherit}
   <div id="optCtl"></div><div id="optBody"></div>
 </div></div>
 <div class="lib" id="manual" hidden role="dialog" aria-modal="true" aria-label="User manual"><div><header><h2>User manual</h2><button class="btn pri" id="tourB">Guided tour</button><button class="btn" id="manClose">Close</button></header><div id="manBody" class="scroll man notr"></div></div></div>
+<div class="lib rview" id="rview" hidden role="dialog" aria-modal="true" aria-label="Calculation report"><div><header><h2>Calculation report</h2><button class="btn" id="rvUnits">US / SI</button><button class="btn" id="rvPdf">PDF</button><button class="btn pri" id="rvClose">Close</button></header><div class="rvg"><nav aria-label="Contents"></nav><article></article></div></div></div>
 <div class="tour" id="tour" hidden><div class="hole"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourH"><div class="tp" id="tourN"></div><h3 id="tourH"></h3><p id="tourP"></p><div class="tbt"><button class="btn" data-t="skip">Close</button><span></span><button class="btn" data-t="back">Back</button><button class="btn pri" data-t="next">Next</button></div></div></div>
 <p class="toast" id="toast" hidden></p>
 
 <style>
-main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;padding:16px max(2vw,14px);max-width:1500px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,clamp(430px,31vw,640px)) minmax(0,1fr);gap:16px;padding:16px max(1.5vw,14px);max-width:2560px;margin:0 auto}
 main.wide{grid-template-columns:minmax(0,1fr)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .panel h2{font-size:24px;margin-bottom:4px}
@@ -180,6 +181,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .vt span{margin-left:auto;font-size:12px;color:var(--mute)}
 .draw{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .draw .fig{min-height:clamp(440px,68vh,760px)}
+@media(min-width:1001px){.viewer{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:thin}.draw .fig{min-height:clamp(420px,calc(100vh - 400px),1400px)}.draw.hz .fig{min-height:clamp(320px,calc(100vh - 420px),1100px)}}
+.wlbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 18px}.wlbs.w{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}
+@media(min-width:1700px){.panel .card .kv{font-size:14.5px}}
 .zb{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}.zb button{min-width:40px;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}.zb button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.zb[hidden]{display:none}
 .ov{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}.ov button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:13px;font-weight:500}.ov button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .ov[hidden],.msg3[hidden]{display:none}
@@ -191,6 +195,31 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .kpi i{font-style:normal;font-size:12px;color:var(--mute);display:block}
 .kpi.bad b{color:var(--bad)}
 .draw.hz .fig{min-height:clamp(320px,56vh,640px)}
+.risk{list-style:none;margin:0;padding:0}.risk li{border-bottom:1px solid var(--line)}.risk li:last-child{border-bottom:0}
+.risk button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) minmax(60px,26%) 52px;gap:8px;align-items:center;padding:7px 2px;font-size:13.5px}
+.risk button:hover .rt{color:var(--acc)}.risk button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:6px}
+.risk .rk{font-weight:700;color:var(--mute);text-align:right}.risk .rt small{display:block;color:var(--mute);font-size:12px;line-height:1.25}
+.risk .rb{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.risk .rb i{display:block;height:100%;background:var(--mill)}
+.risk li.a .rb i{background:var(--warn)}.risk li.r .rb i{background:var(--bad)}.risk li.r b{color:var(--bad)}.risk li.a b{color:var(--warn)}.risk b{text-align:right;font-variant-numeric:tabular-nums}
+.risk .fix{margin:0 0 8px 30px;font-size:12.5px;color:var(--mute)}.risk .fix::before{content:"→ "}
+.card .risk .rb{background:var(--panel)}
+.viewer>*{flex-shrink:0}@media(max-width:1000px){.viewer .propv{display:none}.rview header h2{font-size:20px}}@media(min-width:1001px){.mobonly{display:none}}.propv{margin-top:14px}.propv>.card{margin:0}.riskv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px}.riskv:empty{display:none}
+.rvh{display:flex;gap:10px;align-items:baseline;padding:2px 0 4px}.rvh span{color:var(--mute);font-size:12px;flex:1}.lnk{all:unset;cursor:pointer;color:var(--acc);font-size:13px;font-weight:600}.lnk:focus-visible{outline:2px solid var(--acc)}
+.risk.cmp button{padding:5px 2px;font-size:13px}
+.ptab tr.xt td{background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--mute)}.ptab tr.key td{font-weight:600}.ptab .xtf{display:block;color:var(--warn);font-size:11.5px;font-weight:600}
+.rview{padding:2vh 1.5vw}.rview>div{width:min(1700px,100%);height:96vh;display:flex;flex-direction:column}
+.rvg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;min-height:0;flex:1}
+.rvg nav{overflow-y:auto;border-right:1px solid var(--line);padding-right:10px;display:flex;flex-direction:column;gap:2px}
+.rvg nav a{color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:8px;font-size:14px;display:flex;gap:6px;align-items:center}.rvg nav a:hover{background:var(--panel2)}.rvg nav a small{margin-left:auto;color:var(--mute);font-size:11.5px}
+.rvg article{overflow-y:auto;padding-right:8px;scroll-padding-top:8px}.rvg article h3{font-size:20px;margin:26px 0 8px;padding-top:6px;border-top:1px solid var(--line)}.rvg article h4{margin:14px 0 6px}
+.rvh2{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}.rvh2 h2{font-size:28px}.rvh2 small{color:var(--mute)}
+.rtb{margin:12px 0}.rtb figcaption{font-weight:600;font-size:13px;color:var(--mute);margin-bottom:4px}.rtb td{font-size:13.5px}
+.req{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}.req header{background:var(--panel2);padding:7px 12px;font-size:14px;display:flex;gap:6px}.req header b{color:var(--acc)}.req header .rref{margin-left:auto;color:var(--acc);font-size:12px}
+.req .rf{border-left:3px solid var(--acc);margin:10px 12px;padding:2px 10px;font-weight:600;font-size:15.5px}.req .rf div{padding:2px 0}
+.req .rw{display:grid;grid-template-columns:52px 1fr;margin:4px 12px}.req .rw dt{color:var(--mute);font-size:12.5px}.req .rw dd{margin:0}.rview .kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px}.rview .kv dd{text-align:left;margin:0}.req .rw table{width:auto}.req .rw table td{border:0;padding:1px 8px 1px 0;font-size:13px}.req .rw td:nth-child(2),.req .rw td:nth-child(3){color:var(--mute)}
+.req .rs{margin:2px 12px;font-size:14px}.req .rs.last{color:var(--acc);font-weight:600;margin-bottom:6px}.req .note{margin:4px 12px 8px}
+.rst{list-style:none;padding:0;margin:0}.rst li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}.rst li>span{flex:none;width:44px;font-weight:700;color:var(--warn)}.rst li.r>span{color:var(--bad)}.rst li.i>span{color:var(--acc)}.rst .lnk{flex:none}
+@media(max-width:800px){.rvg{grid-template-columns:minmax(0,1fr)}.rvg nav{display:none}.rview>div{height:auto}}
 #streams{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.viewer{order:-1}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0}.kpi:nth-child(n+4){border-top:1px solid var(--line)}}
 @media(max-width:600px){.draw.hz .fig{min-height:300px}.f{grid-template-columns:minmax(0,1fr) 110px 44px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{border-left:0;border-top:1px solid var(--line)}.kpi:nth-child(-n+2){border-top:0}.kpi:nth-child(even){border-left:1px solid var(--line)}.draw .fig{min-height:480px}table{font-size:13px}}
@@ -205,13 +234,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div class="draw"><div class="fig"><svg id="svg" role="img" aria-label="Vessel drawing"></svg><canvas id="c3" hidden aria-label="3D model of the vessel"></canvas><p id="msg3" class="msg3" hidden></p><div class="zb" id="zb" role="group" aria-label="Zoom"><button id="zFit" aria-pressed="true">Fit</button><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></div><div class="ov" id="ov" hidden><button id="bSl" aria-pressed="false">Section slice</button><button id="bSp" aria-pressed="true">Rotate</button><button id="bRs">Reset view</button></div></div></div>
     <div id="streams" hidden></div>
     <div class="kpis" id="kpis"></div>
+    <div class="riskv" id="riskv" aria-label="Top risks"></div>
   </section>
 </main>
 
 <style>
-.pipe{padding:16px max(2vw,14px);max-width:1500px;margin:0 auto}.pipe[hidden]{display:none}
+.pipe{padding:16px max(1.5vw,14px);max-width:2560px;margin:0 auto}.pipe[hidden]{display:none}
 main[hidden],.rail[hidden]{display:none!important}
-.pgrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px}
+.pgrid{display:grid;grid-template-columns:minmax(0,clamp(400px,28vw,560px)) minmax(0,1fr);gap:16px}
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .lrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--panel2)}
 .lrow.bad{border-color:var(--bad)}
