@@ -72,6 +72,9 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.28.3 (2026-12-12; Carlos asked for more professional weld symbols)
+Typical nozzle detail: AWS A2.4 welding symbols (arrow, reference line, arrow-side fillet and bevel symbols, weld-all-around, tail with UW-16(d) / CJP) for neck-to-pad (tc), pad-to-shell (½ tmin) and the full-penetration neck-to-shell weld, which is now drawn with its bevel; notes on tmin and tc per UW-16(b).
+
 ## v0.28.2 (2026-12-12; Carlos asked for the plan dimensions outside the circle)
 Plan radial dimensions now sit outside the vessel circle (top-head ones on one side of their line, bottom-head ones on the other, stacked by radius). Any dimension too short for its text puts the text past the arrow, in every view.
 
