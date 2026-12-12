@@ -3132,7 +3132,48 @@ export const ES = {
 "at, min": "en, min",
 "pump-down charge": "carga de pump-down",
 "# % of design flow": "# % del flujo de diseño",
-"Linear pump-down at constant flow.": "Pump-down lineal a flujo constante."
+"Linear pump-down at constant flow.": "Pump-down lineal a flujo constante.",
+"shell: corroded, required": "casco: corroído, requerido",
+"✓ Openings # checked": "✓ Aberturas # verificadas",
+"# checked": "# verificadas",
+"flat head required by UG# E = #": "cabezal plano requerido por UG# E = #",
+"head diameter, corroded": "diámetro del cabezal, corroído",
+"none in the heads": "ninguna en los cabezales",
+"✓ Openings none in the heads": "✓ Aberturas ninguna en los cabezales",
+// v0.25: toriconical heads, Appendix 1-5 small end and axial loads
+"Toriconical": "Toricónico",
+"Toriconical, α = #°": "Toricónico, α = #°",
+"t = P·D / (#·cos α·(S·E − #·P)) for α ≤ #°. The cone-to-shell junction is checked by Appendix ##(d) at the large end, and by ##(e) at the small end where a nozzle sits on the axis; axial loads f₁, f₂ from weight, wind or seismic and nozzle loads.": "t = P·D / (#·cos α·(S·E − #·P)) para α ≤ #°. La unión cono-casco se verifica con el Apéndice ##(d) en el extremo mayor y con ##(e) en el extremo menor donde hay una boquilla en el eje; cargas axiales f₁, f₂ por peso, viento o sismo y cargas de boquilla.",
+"Cone with a knuckle at the large end (UG#(h)): r = max(# % of the head OD, #·t). Cone t = P·Dᵢ / (#·cos α·(S·E − #·P)); knuckle t = P·L·M / (#·S·E − #·P) by Appendix ##(d). α ≤ #°. The small end is checked by Appendix ##(e) where a nozzle sits on the axis.": "Cono con rodilla en el extremo mayor (UG#(h)): r = máx(# % del OD del cabezal, #·t). Cono t = P·Dᵢ / (#·cos α·(S·E − #·P)); rodilla t = P·L·M / (#·S·E − #·P) por el Apéndice ##(d). α ≤ #°. El extremo menor se verifica con el Apéndice ##(e) donde hay una boquilla en el eje.",
+"Cone junctions (Appendix ##)": "Uniones del cono (Apéndice ##)",
+"Ch. # large end ##(d) and small end ##(e) at an axial nozzle; tension from weight, wind or seismic and nozzle loads; compression and ##(g) not checked": "Cap. # extremo mayor ##(d) y extremo menor ##(e) en una boquilla axial; tensión por peso, viento o sismo y cargas de boquilla; compresión y ##(g) no verificados",
+"Ch. # small end ##(e) at an axial nozzle; tension from weight, wind or seismic and nozzle loads; compression and ##(g) not checked": "Cap. # extremo menor ##(e) en una boquilla axial; tensión por peso, viento o sismo y cargas de boquilla; compresión y ##(g) no verificados",
+"cone: corroded, required": "cono: corroído, requerido",
+"cone: corroded, required at the small end": "cono: corroído, requerido en el extremo menor",
+"head metal and a full head of liquid hanging from the junction (tension)": "metal del cabezal y cabezal lleno de líquido colgando de la unión (tensión)",
+"head metal resting on the junction (compression)": "metal del cabezal apoyado sobre la unión (compresión)",
+"horizontal vessel: no axial load taken": "recipiente horizontal: sin carga axial",
+"lateral-load moment at the junction, worst ASD case": "momento por carga lateral en la unión, peor caso ASD",
+"inside radius of the nozzle neck, corroded": "radio interior del cuello de la boquilla, corroído",
+"neck: # × nominal − CA, required": "cuello: # × nominal − CA, requerido",
+"nozzle loads": "cargas de boquilla",
+"ASME VIII# Appendix ##(d), k = #. Compressive axial load is not checked.": "ASME VIII# Apéndice ##(d), k = #. No se verifica la carga axial de compresión.",
+"ASME VIII# Appendix ##(e), k = # E₁ = # (seamless neck), neck at the vessel allowable stress. Compressive axial load is not checked.": "ASME VIII# Apéndice ##(e), k = # E₁ = # (cuello sin costura), cuello con el esfuerzo admisible del recipiente. No se verifica la carga axial de compresión.",
+"NOT met: use a heavier neck, thicken the cone, or add a ring at the small end.": "NO cumple: use un cuello más grueso, engrose el cono o agregue un anillo en el extremo menor.",
+"· Toriconical head thickness": "· Espesor del cabezal toricónico",
+"inside knuckle radius, corroded: max(# % of the head OD, # · t) + CA": "radio interior de la rodilla, corroído: máx(# % del OD del cabezal, # · t) + CA",
+"cone diameter at the knuckle tangent, knuckle L, factor M": "diámetro del cono en la tangente de la rodilla, L de la rodilla, factor M",
+"ASME VIII# UG#(h), cone by UG#(g) and knuckle by Appendix ##(d).": "ASME VIII# UG#(h), cono por UG#(g) y rodilla por el Apéndice ##(d).",
+"inside diameter of the shell, corroded": "diámetro interior del casco, corroído",
+"knuckle": "rodilla",
+"✓ Junction knuckle": "✓ Unión rodilla",
+"Toriconical heads: the knuckle at the large end replaces the Appendix ## junction check; no nozzle on the head axis, so there is no small end to check.": "Cabezales toricónicos: la rodilla en el extremo mayor reemplaza la verificación de la unión del Apéndice ##; no hay boquilla en el eje del cabezal, así que no hay extremo menor que verificar.",
+"knuckle at the large end: Appendix ## reinforcement not required": "rodilla en el extremo mayor: no se requiere el refuerzo del Apéndice ##",
+"· knuckle at the large end: Appendix ## reinforcement not required": "· rodilla en el extremo mayor: no se requiere el refuerzo del Apéndice ##",
+"App. ## · knuckle at the large end: Appendix ## reinforcement not required": "Apénd. ## · rodilla en el extremo mayor: no se requiere el refuerzo del Apéndice ##",
+"· Cone-to-shell junction, large ends": "· Unión cono-casco, extremos mayores",
+"· Cone-to-shell junction, bottom large end": "· Unión cono-casco, extremo mayor inferior",
+"· Cone-to-shell junction, top large end": "· Unión cono-casco, extremo mayor superior",
 };
 // Rules for text that contains names: [regex, (match, tr) => Spanish]
 // phrase table for the v0.14 rows (longest first where one contains another)
@@ -3181,11 +3222,20 @@ const PH = [
 ];
 
 // head names inside longer phrases (plural adjectives after "cabezales")
-const HES = n => { const s = n.toLowerCase(); if (/^\d+:\d+ semi-elliptical$/.test(s)) return `semielípticos ${s.split(' ')[0]}`; const c = s.match(/^conical, α = (.+)$/); if (c) return `cónicos, α = ${c[1]}`; return { hemispherical: 'hemisféricos', 'torispherical (f&d)': 'toriesféricos (F&D)', conical: 'cónicos', 'flat (welded)': 'planos (soldados)' }[s] || n };
-const HSES = n => n === 'HEMI' ? 'hemisféricos' : n === 'FLAT' ? 'planos' : n.startsWith('CONE') ? 'cónicos ' + n.slice(5) : n;
+const HES = n => { const s = n.toLowerCase(); if (/^\d+:\d+ semi-elliptical$/.test(s)) return `semielípticos ${s.split(' ')[0]}`; const c = s.match(/^conical, α = (.+)$/); if (c) return `cónicos, α = ${c[1]}`; const k = s.match(/^toriconical, α = (.+)$/); if (k) return `toricónicos, α = ${k[1]}`; return { hemispherical: 'hemisféricos', 'torispherical (f&d)': 'toriesféricos (F&D)', conical: 'cónicos', toriconical: 'toricónicos', 'flat (welded)': 'planos (soldados)' }[s] || n };
+const HSES = n => n === 'HEMI' ? 'hemisféricos' : n === 'FLAT' ? 'planos' : n.startsWith('CONE') ? 'cónicos ' + n.slice(5) : n.startsWith('TORICONE') ? 'toricónicos ' + n.slice(9) : n;
 const DH = s => String(s).replace(/\bdays\b/g, 'días').replace(/\bnever\b/g, 'nunca');
 const TPRE = s => s === 'At standstill' ? 'En paro' : 'En paro después del pump-down';
 export const ES_RX = [
+  // v0.25: cone junctions (large and small ends)
+  [/^Cone (Bottom large end|Top large end|Large ends|(\S+) small end \((top|bottom|left|right) head\)) \(Appendix 1-5\((d|e)\)\): (.+)$/, (m) => { const lab = m[2] ? `${m[2]}, extremo menor (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[m[3]]})` : { 'Bottom large end': 'extremo mayor inferior', 'Top large end': 'extremo mayor superior', 'Large ends': 'extremos mayores' }[m[1]]; let r = m[5]; let q;
+    if ((q = r.match(/^α (.+?) ≤ Δ (.+?), no reinforcement needed\.$/))) r = `α ${q[1]} ≤ Δ ${q[2]}, no requiere refuerzo.`;
+    else if ((q = r.match(/^(.+?) of excess metal ≥ (.+?) required\.$/))) r = `${q[1]} de metal en exceso ≥ ${q[2]} requeridos.`;
+    else if ((q = r.match(/^α (.+?) > Δ (.+?) \(Table (.+?)\), and the excess metal (.+?) is below the (.+?) required within (.+?) of the junction\. (.+)$/))) r = `α ${q[1]} > Δ ${q[2]} (Tabla ${q[3]}), y el metal en exceso ${q[4]} es menor que los ${q[5]} requeridos dentro de ${q[6]} de la unión. ${q[7].startsWith('Thicken') ? 'Engrose el casco o el cono ahí, o agregue un anillo de refuerzo.' : 'Use un cuello de boquilla más grueso, engrose el cono o agregue un anillo de refuerzo en el extremo menor.'}`;
+    return `Cono, ${lab} (Apéndice 1-5(${m[4]})): ${r}` }],
+  [/^· Cone small end, (\S+) small end \((top|bottom|left|right) head\)$/, (m) => `· Extremo menor del cono, ${m[1]} (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[m[2]]})`],
+  [/^(?:(App\. 1-5|1-5\(d\)) · |· )?(\d+) ends? checked; governing: (.+?)(, Ae (.+) · Ar (.+) in²)?$/, (m) => { const g = m[3].replace(/^(\S+) small end \((top|bottom|left|right) head\)$/, (_, n, w) => `${n}, extremo menor (cabezal ${{ top: 'superior', bottom: 'inferior', left: 'izquierdo', right: 'derecho' }[w]})`).replace('Bottom large end', 'extremo mayor inferior').replace('Top large end', 'extremo mayor superior').replace('Large ends', 'extremos mayores'); return `${m[1] ? (m[1] === 'App. 1-5' ? 'Apénd. 1-5 · ' : m[1] + ' · ') : '· '}${m[2]} extremo${m[2] === '1' ? '' : 's'} verificado${m[2] === '1' ? '' : 's'}; gobierna: ${g}${m[4] ? `, Ae ${m[5]} · Ar ${m[6]} in²` : ''}` }],
+  [/^✓ Junction (.+)$/, (m) => `✓ Unión ${m[1]}`],
   [/^(.+?) needed · (.+?) installed$/, (m) => `${m[1]} necesarios · ${m[2]} instalados`],
   // v0.24: standby unit, load steps, junction and flat-head openings, variants, optimizer v2, JSON import (values keep their units)
   [/^Captured “(.+)”\.$/, (m, tr) => `Capturada “${tr(m[1], true)}”.`],
@@ -3280,9 +3330,9 @@ export const ES_RX = [
   // v0.22: head types other than 2:1 (names, descriptions, BOM lines, validity lines)
   [/^(.+?) heads required \((.+)\) \+ CA$/, (m) => `Cabezales ${HES(m[1])} requeridos (${m[2]}) + CA`],
   [/^(.+?)\. (.+ T\/T), (vertical|horizontal), (.+?) heads, (\S+) \((R-?\d+)\) service\. Design to ASME BPVC Section VIII, Division (\d+)\.$/, (m, tr) => `${tr(m[1])}. ${m[2]}, ${m[3]}, cabezales ${HES(m[4])}, servicio ${m[5]} (${m[6]}). Diseño según ASME BPVC Sección VIII, División ${m[7]}.`],
-  [/^(.+ T\/T), (vertical|horizontal on saddles|horizontal), (HEMI|F&D|CONE \d+°|FLAT) heads$/, (m) => `${m[1]}, ${m[2] === 'horizontal on saddles' ? 'horizontal sobre silletas' : m[2]}, cabezales ${HSES(m[3])}`],
-  [/^(HEMI|F&D|CONE \d+°|FLAT), (.+) ID, (.+) nominal \((.+) min after forming\), (.+) SF$/, (m) => `${HSES(m[1]).toUpperCase()}, ${m[2]} ID, ${m[3]} nominal (${m[4]} mín. después del formado), ${m[5]} SF`],
-  [/^[^;]+: (?:met|NOT met|not computed)(?:; [^;]+: (?:met|NOT met|not computed))*\.$/, (m) => m.input.replace(/: met/g, ': se cumple').replace(/: NOT met/g, ': NO se cumple').replace(/: not computed/g, ': no calculado').replace('Junction App.', 'Unión Apénd.').replace('Openings', 'Aberturas')],
+  [/^(.+ T\/T), (vertical|horizontal on saddles|horizontal), (HEMI|F&D|CONE \d+°|TORICONE \d+°|FLAT) heads$/, (m) => `${m[1]}, ${m[2] === 'horizontal on saddles' ? 'horizontal sobre silletas' : m[2]}, cabezales ${HSES(m[3])}`],
+  [/^(HEMI|F&D|CONE \d+°|TORICONE \d+°|FLAT), (.+) ID, (.+) nominal \((.+) min after forming\), (.+) SF$/, (m) => `${HSES(m[1]).toUpperCase()}, ${m[2]} ID, ${m[3]} nominal (${m[4]} mín. después del formado), ${m[5]} SF`],
+  [/^[^;]+: (?:met|NOT met|not computed)(?:; [^;]+: (?:met|NOT met|not computed))*\.$/, (m) => m.input.replace(/: met/g, ': se cumple').replace(/: NOT met/g, ': NO se cumple').replace(/: not computed/g, ': no calculado').replace('Junction App.', 'Unión Apénd.').replace(/Junction /g, 'Unión ').replace(/ knuckle:/g, ' rodilla:').replace('Openings', 'Aberturas').replace(/(\d+) checked:/g, '$1 verificadas:').replace('none in the heads:', 'ninguna en los cabezales:')],
   [/^Applied: (horizontal|vertical) (.+)$/, (m, tr) => `Aplicado: ${m[1]} ${m[2]}`],
   [/^Loaded example: (.+)$/, (m, tr) => `Ejemplo cargado: ${tr(m[1], true)}`],
   [/^Sloshing \((.+)\)$/, (m) => `Oleaje (${m[1].replace('Eq.', 'Ec.')})`],

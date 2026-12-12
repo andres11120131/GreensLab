@@ -72,6 +72,12 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.25.0 (2026-12-12; Carlos: finish what v0.24 left partial in the Code)
+- Toriconical heads (UG-32(h)): knuckle r = max(6 % of the head OD, 3·t) + CA, sized on the nominal plate until it settles. Cone on Di = D − 2r(1 − cos α); knuckle by Appendix 1-4(d), t = P·L·M / (2SE − 0.2P). Limits α ≤ 30°, r/Do ≥ 0.06, r/t ≥ 3. Geometry, CAD, 3D, drawing, head card, report and Spanish.
+- Appendix 1-5(d) large end now carries f1 = W/(2πR) + M/(πR²): W is the head metal plus a full head of liquid at the bottom (tension), the head metal at the top (compression, so f1 is clamped at 0); M is the worst ASD lateral moment at the junction. Horizontal vessels take f1 = 0.
+- Appendix 1-5(e) small end at a nozzle on the head axis (cone and toriconical): Table 1-5.2 interpolated, Qs = P·Rs/2 + f2 with f2 from the nozzle loads, A_eS = 0.78√(Rs·ts)[(ts − t) + (tc − tr)/cos α]. The neck takes E1 = 1 and the vessel allowable stress.
+- Not done: compressive axial loads and 1-5(g) (α > 30°); UG-39(e) large openings in flat heads (waiting for the Appendix 14 pages from Carlos). Tables 1-5.1 and 1-5.2 come from memory: Carlos should confirm them against his edition.
+
 ## v0.24.3 (2026-12-12; Carlos: flat heads in the STEP were 2 in away from the shell, and the bottom plate cut the legs)
 - Flat and conical heads have no straight flange, so the shell now runs the full T/T in the CAD model (SF() = 0 for them). The same applies to the shell weight, the seam length and the drawing's flange marks.
 - The flat plate's OD is now the shell OD (hGeo flat with Lc > D). Before, it was Ri + t, so a thick plate stuck out past the shell and into the legs.
