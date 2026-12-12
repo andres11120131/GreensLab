@@ -9,6 +9,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
 import { props, chartB } from '../src/materials.js';
 import { app14, flangeK, flangeFVf } from '../src/heads.js';
+import { nCycles, saAt1e6, tFactor, limitA, screen } from '../src/fatigue.js';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright') } catch (e) { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')) }
 const ROOT = path.resolve('dist'), UPDATE = process.argv.includes('--update'), GOLD = path.resolve('tests/golden.json');
@@ -130,6 +131,23 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
       await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
       const a = await p.evaluate(() => { const S = __gl.S(); S.hd = 'flat'; const r = __gl.calc(), z = r.nz.find(z => /Top head/.test(z.on)), big = { ...z, p: [24, 24, 23.25, 'std'], pos: { ...z.pos, v: ['top', 0, ''], vy: 0 } }, o = { one: __gl.rf({ ...r, nz: [big] })[0], two: __gl.rf({ ...r, nz: [big, { ...z, t: 'NX', pos: { ...z.pos, v: ['top', 0.6, ''] } }] })[0], off: __gl.rf({ ...r, nz: [{ ...big, pos: { ...big.pos, v: ['top', 0.5, ''] } }] })[0] }; S.hd = 'ell'; __gl.calc(); return JSON.parse(JSON.stringify(o)) });
       truth('App. 14: a single central opening > D/2 is computed', !!a.one.a14 && /Appendix 14/.test(a.one.txt)); truth('App. 14: a second opening in the head is out of scope', !a.two.a14 && /shares the head/.test(a.two.txt)); truth('App. 14: an off-axis opening is out of scope', !a.off.a14 && /not on the head axis/.test(a.off.txt)) }
+    // Fatigue screening, VIII-2 2025 5.5.3: Annex 3-F.1 curves read off Figures 3-F.1 and 3-F.3, Tables 5.8/5.9, Method B sums
+    { near('3-F.1 (carbon steel): about 1,000 cycles at 85 ksi', Math.log10(nCycles(85)), 3, 0.05); near('3-F.1: S_as ≈ 12.5 ksi at 10⁶', saAt1e6(), 12.5, 0.04);
+      near('3-F.3 (3XX): about 1,000 cycles at 120 ksi', Math.log10(nCycles(120, true)), 3, 0.05); near('3-F.3: S_as ≈ 18.5 ksi at 10⁶', saAt1e6(true), 18.5, 0.05);
+      truth('3-F.1: below the curve end (7 ksi) life is unlimited', nCycles(6.9) === Infinity); truth('3-F.1: life falls as the stress rises', nCycles(30) < nCycles(20) && nCycles(20) < nCycles(15));
+      truth('Table 5.8 factors', [50, 51, 100, 150, 250, 350, 450, 451].map(tFactor).join() === '0,1,1,2,4,8,12,20'); truth('Table 5.9 limits', [limitA(true, false), limitA(true, true), limitA(false, false), limitA(false, true)].join() === '1000,350,400,60');
+      const b = { P: 250, S: 20000, E: 29.4e6, alpha: 6.4e-6, nFP: 240, nOp: 29200, Kf: 2.5 }, s1 = screen({ ...b, dT: 0 }), s2 = screen({ ...b, integral: false, dT: 160 }), s3 = screen({ ...b, dP: 60 });
+      truth('Method A: pressure cycles only pass 1000', s1.okA && s1.sumA === 240); near('Method B: D = D_FP + D_PN + D_TR', s2.D, s2.DFP + s2.DPN + s2.DTR, 1e-9);
+      near('Method A: N_ΔTE = N · factor(ΔT)', s2.nTE, 29200 * 4, 1e-9); truth('nonintegral: K_fb = 3 and limit 400', s2.Kfb === 3 && s2.limA === 400 && !s2.okA);
+      near('eq. 5.23: D_TR with the E-corrected curve', s2.DTR, 29200 / nCycles(28.3e3 / Math.min(28.3e3, 29.4e3) * 3 * 29.4e3 * 6.4e-6 * 160), 1e-9);
+      truth('Method A: a swing > 20 % of P counts every operating cycle', s3.nPO === 29200); truth('ok ⇔ A or B passes', [s1, s2, s3].every(x => x.ok === (x.okA || x.okB)));
+      await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+      const f = await p.evaluate(() => { const S = __gl.S(), r = __gl.calc(), a = r.fat, hot = a.rows.find(x => x.hot), w = r.W.some(x => x.st === 'trans' && /Fatigue screening/.test(x.t)); S.nHG = 0; const z = __gl.calc().fat; S.nHG = 4; __gl.calc();
+        return { n: a.rows.length, nz: r.nz.length, hot: hot && hot.name, D: hot ? hot.D : 0, nOp: a.nOp, w, z: { nOp: z.nOp, hot: z.rows.some(x => x.hot), D: z.rows.reduce((m, x) => Math.max(m, x.DTR), 0) } } });
+      truth('fatigue: one row per nozzle plus shell and heads', f.n === f.nz + 1); truth('fatigue LPR: the wet suction return sees the hot gas', !!f.hot); truth('fatigue LPR: full ΔT on a padded nozzle needs analysis (D > 1)', f.D > 1);
+      near('fatigue: N_op = 4 a day × 365 × 20 years', f.nOp, 4 * 365 * 20, 1e-9); truth('fatigue: a Transients warning is raised', f.w); truth('fatigue: no hot-gas cycles, no ΔT damage', f.z.nOp === 0 && !f.z.hot && f.z.D === 0);
+      await p.$eval('#preset', (e) => { e.value = '5'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+      truth('fatigue: the HP receiver passes (pressure cycles only)', await p.evaluate(() => __gl.calc().fat.rows.every(x => x.ok && !x.hot))) }
     // UW-9(c): 3:1 outside taper on the thicker plate when the thickness step exceeds min(1/8", thinner/4)
     for (const [pre, hd] of [['12', 'hemi'], ['12', 'tori'], ['0', 'hemi']]) { await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
       const c = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; const r = __gl.calc(); const m = __gl.cad(), sh = m.find(x => x.name === 'Shell'), bh = m.find(x => /Bottom head|Left head/.test(x.name)); const o = { ts: r.tSn, th: r.tHn, Ri: r.D / 2, sh: sh.prof, hd: bh.prof.slice(0, 3) }; S.hd = 'ell'; __gl.calc(); return o }, hd);
