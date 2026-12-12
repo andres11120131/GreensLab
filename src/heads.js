@@ -55,7 +55,7 @@ export function hProf(h, D, t, alpha = 30, Lc, n = 24) {
   if (h === 'ell') return [[Ri, 0], [Ro, 0, { zc: 0, a: Ro, b: Ri / 2 + t }], [0, Ri / 2 + t], [0, Ri / 2, { zc: 0, a: Ri, b: Ri / 2 }]];
   if (h === 'hemi') return [[Ri, 0], [Ro, 0, { zc: 0, a: Ro, b: Ro }], [0, Ro], [0, Ri, { zc: 0, a: Ri, b: Ri }]];
   if (h === 'flat') return [[0, 0], [Ro, 0], [Ro, t], [0, t]];
-  if (h === 'cone') return [[Ri, 0], [Ro, 0], [Ro, g.zo(Ro)], [0, g.zo(0)], [0, g.depth]];
+  if (h === 'cone') { const Rs = Lc > D ? Math.min(Lc / 2, Ro) : Ro; return [[Ri, 0], [Rs, 0], [Rs, g.zo(Rs)], [0, g.zo(0)], [0, g.depth]] } // seats flush on the shell OD (Lc) when the cone is thicker
   if (h === 'tcone') {
     const a = rad(alpha), out = [[Ri, 0], [Ro, 0]];
     for (let k = 1; k <= n; k++) { const th = a * k / n; out.push([g.c + (g.rk + t) * Math.cos(th), (g.rk + t) * Math.sin(th)]) }
