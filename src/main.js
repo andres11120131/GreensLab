@@ -898,7 +898,7 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
  parts.push(...lugParts(r));
  if(HTp==='ell')parts.cav={O:[0,0,0],A:AX,R:R0,prof:[[0,-Ri/2,{zc:0,a:Ri,b:Ri/2}],[Ri,0],[Ri,TT,{zc:TT,a:Ri,b:Ri/2}],[0,TT+Ri/2]]};
  else{const ip=hPts(hg,false,24);parts.cav={O:[0,0,0],A:AX,R:R0,prof:HTp==='flat'?[[0,0],[Ri,0],[Ri,TT],[0,TT]]:[...ip.slice().reverse().map(([x,z])=>[x,-z]).filter((q,i)=>i>0||q[0]===0),[Ri,TT],...ip.slice(1).map(([x,z])=>[x,TT+z])]}}
- const sp=r.sup;if(sp&&sp.type==='legs'&&sp.leg){const od=sp.leg.od,t=(sp.leg.od-(sp.leg.id||sp.leg.od*0.8))/2||0.218,Lw=Math.max(12,Math.ceil(2*od)),rr=Math.max(Ro,hg.Ro||Ro)+od/2,Bp=Math.ceil(od+4);
+ const sp=r.sup;if(sp&&sp.type==='legs'&&sp.leg){const od=sp.leg.od,t=(sp.leg.od-(sp.leg.id||sp.leg.od*0.8))/2||0.218,Lw=Math.max(12,Math.ceil(2*od)),rr=Math.max(Ro,...hp.map(v=>v[0]))+od/2,Bp=Math.ceil(od+4);
   [45,135,225,315].forEach((a,i)=>{const c=Math.cos(a*Math.PI/180),sn=Math.sin(a*Math.PI/180),x=rr*c,y=rr*sn;rev(`Leg ${i+1}`,[x,y,-S.Hleg],UP,[1,0,0],[[od/2-t,0],[od/2,0],[od/2,S.Hleg+Lw],[od/2-t,S.Hleg+Lw]],'SUPPORTS');
    parts.push({name:`Leg ${i+1} base plate`,kind:'box',O:[x,y,-S.Hleg-0.375],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:[Bp,Bp,0.75],layer:'SUPPORTS'})})}
  if(sp&&sp.type==='skirt'){const tk=sp.tk||0.375,Db=sp.Db||r.D+12;rev('Skirt',[0,0,-S.Hleg],UP,[1,0,0],[[Ro-tk,0],[Ro,0],[Ro,S.Hleg],[Ro-tk,S.Hleg]],'SUPPORTS');
