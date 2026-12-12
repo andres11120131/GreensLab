@@ -42,7 +42,7 @@ button,input,select{font:inherit;color:inherit}
 .top [hidden]{display:none}
 .lib{position:fixed;inset:0;background:rgba(5,12,14,.55);display:grid;place-items:start center;padding:6vh 12px;z-index:20;overflow:auto}
 .lib[hidden]{display:none}
-.optc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.optc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);min-width:150px}.optc input,.optc select{height:38px}.optc .m{font-size:12.5px;color:var(--mute)}.optm{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.optc .optm label{flex-direction:row;align-items:center;gap:6px;min-width:0;color:var(--ink);font-size:13.5px}.optc .optm input{height:auto;width:18px}
+.optc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.optc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);min-width:150px}.optc input,.optc select{height:38px}.optc .m{font-size:12.5px;color:var(--mute)}.ocons{flex-basis:100%;display:flex;flex-direction:column;gap:6px}.ocons .m{font-size:12.5px;color:var(--mute)}.ocr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ocr input[type=number]{width:90px;height:36px}.ocr select{height:36px}.omx{border-collapse:separate;border-spacing:2px;font-size:12.5px}.omx th{font-weight:500;color:var(--mute);padding:4px 6px;text-align:center}.omx td{padding:0;background:color-mix(in srgb,var(--acc) var(--k,10%),var(--panel));border-radius:4px;text-align:center;min-width:58px}.omx td button{all:unset;cursor:pointer;display:block;padding:7px 6px;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums;color:var(--ink)}.omx td.dk button{color:#fff}.omx td.mb{outline:2px solid var(--acc)}.omx td.fx{background:var(--panel2);color:var(--mute);padding:7px 6px}.omx td.na{background:none}.optm{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.optc .optm label{flex-direction:row;align-items:center;gap:6px;min-width:0;color:var(--ink);font-size:13.5px}.optc .optm input{height:auto;width:18px}
 .optbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.optbar i{display:block;height:100%;background:var(--acc);transition:width .15s}
 .optax{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 6px;font-size:12.5px;color:var(--mute)}.optax label{display:flex;gap:6px;align-items:center}.optax select{height:32px}.optax .lg{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.optax .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .optsc{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.optsc text{font-size:11px;fill:var(--mute)}.optsc .gl{stroke:var(--line);stroke-width:1}.optsc .pf{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 3}
@@ -71,6 +71,7 @@ button,input,select{font:inherit;color:inherit}
 .drow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.drow .btn{min-height:40px;padding:0 12px}
 .btn.danger{color:var(--bad)}
 .cmp td.best{color:var(--mill);font-weight:600}
+.vcmp tr.vg td{color:var(--mute);font-size:12px;padding-top:10px;font-weight:600}.vcmp td:first-child{white-space:nowrap}.varl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px}.vchip .btn{padding:3px 8px;font-size:12px}
 .simh{font-family:var(--hd);font-size:15px;font-weight:600;margin:12px 0 0;color:var(--mute)}.pgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:4px}.pjf select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;height:40px}.pjf.pjchk{justify-content:flex-end}.pjchk span{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--ink)}.pjchk input{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
 .toast[hidden]{display:none}
@@ -88,6 +89,7 @@ button,input,select{font:inherit;color:inherit}
   <button class="btn" id="bLib">Designs</button>
   <button class="btn" id="bGal">Examples</button>
   <button class="btn" id="bOpt">Optimize</button>
+  <button class="btn" id="bVar">Variants</button>
   <select id="preset" aria-label="Preset">
     <option value="">Load preset…</option>
     <option value="0">Single-stage, −20 °F, 200 TR</option>
@@ -118,7 +120,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <nav class="rail" id="rail" aria-label="Workflow"></nav>
 <div class="lib" id="lib" hidden role="dialog" aria-modal="true" aria-label="Saved designs"><div>
-  <header><h2>Saved designs</h2><button class="btn pri" id="bCmp" disabled>Compare selected</button><button class="btn" id="bClose">Close</button></header>
+  <header><h2>Saved designs</h2><button class="btn pri" id="bCmp" disabled>Compare selected</button><button class="btn" id="bJsonX" title="Save the open design, with its variants, as a JSON file">Export JSON</button><button class="btn" id="bJsonI" title="Open a design JSON file">Import JSON</button><input type="file" id="jsonFile" accept=".json,application/json" hidden><button class="btn" id="bClose">Close</button></header>
   <p class="lede"><span id="libnote">Designs are kept on this device.</span> Group them in projects for a combined proposal, or tick two to four to compare them side by side.</p>
   <div id="pjbar"></div><div id="dlist"></div><div id="cmp" class="scroll"></div>
 </div></div>
@@ -129,6 +131,10 @@ button,input,select{font:inherit;color:inherit}
 <div class="lib" id="opt" hidden role="dialog" aria-modal="true" aria-label="Optimizer"><div><header><h2>Optimizer</h2><button class="btn" id="optClose">Close</button></header>
   <p class="lede">Tries every combination of diameter, orientation, length-to-diameter ratio, material and support type for the current duty, runs the complete design for each one and ranks the feasible ones. The process inputs, nozzles and project data are not changed.</p>
   <div id="optCtl"></div><div id="optBody"></div>
+</div></div>
+<div class="lib" id="var" hidden role="dialog" aria-modal="true" aria-label="Variants"><div><header><h2>Variants</h2><button class="btn" id="varClose">Close</button></header>
+  <p class="lede">Capture the open design as you try changes, then compare the variants side by side: results, transients, cost and every input that differs.</p>
+  <div id="varBody"></div>
 </div></div>
 <div class="lib" id="manual" hidden role="dialog" aria-modal="true" aria-label="User manual"><div><header><h2>User manual</h2><button class="btn pri" id="tourB">Guided tour</button><button class="btn" id="manClose">Close</button></header><div id="manBody" class="scroll man notr"></div></div></div>
 <div class="lib rview" id="rview" hidden role="dialog" aria-modal="true" aria-label="Calculation report"><div><header><h2>Calculation report</h2><button class="btn" id="rvUnits">US / SI</button><button class="btn" id="rvPdf">PDF</button><button class="btn pri" id="rvClose">Close</button></header><div class="rvg"><nav aria-label="Contents"></nav><article></article></div></div></div>
@@ -185,7 +191,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .wlbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 18px}.wlbs.w{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}
 @media(min-width:1700px){.panel .card .kv{font-size:14.5px}}
 .zb{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}.zb button{min-width:40px;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}.zb button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.zb[hidden]{display:none}
-.ov{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}.ov button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:13px;font-weight:500}.ov button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ov{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}.ov button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;font-size:13px;font-weight:500}.ov button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.ov select{min-height:40px;border-radius:9px;font-size:13px;padding:0 8px;background:color-mix(in srgb,var(--panel) 88%,transparent)}.ov input[type=range]{width:140px;accent-color:var(--acc)}.lv3{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 8px;border-radius:9px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line)}.lv3[hidden]{display:none}.lv3 i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-left:4px}
 .ov[hidden],.msg3[hidden]{display:none}
 .msg3{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -231,7 +237,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <button id="v3d" aria-pressed="false">3D</button>
       <span>Not to scale for fabrication · auto-generated</span>
     </div>
-    <div class="draw"><div class="fig"><svg id="svg" role="img" aria-label="Vessel drawing"></svg><canvas id="c3" hidden aria-label="3D model of the vessel"></canvas><p id="msg3" class="msg3" hidden></p><div class="zb" id="zb" role="group" aria-label="Zoom"><button id="zFit" aria-pressed="true">Fit</button><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></div><div class="ov" id="ov" hidden><button id="bSl" aria-pressed="false">Section slice</button><button id="bSp" aria-pressed="true">Rotate</button><button id="bRs">Reset view</button></div></div></div>
+    <div class="draw"><div class="fig"><svg id="svg" role="img" aria-label="Vessel drawing"></svg><canvas id="c3" hidden aria-label="3D model of the vessel"></canvas><p id="msg3" class="msg3" hidden></p><div class="zb" id="zb" role="group" aria-label="Zoom"><button id="zFit" aria-pressed="true">Fit</button><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></div><div class="ov" id="ov" hidden><button id="bSl" aria-pressed="false">Section</button><select id="sl3a" hidden aria-label="Section plane"><option value="z">Front to back</option><option value="x">Side to side</option><option value="y">Top down</option></select><input type="range" id="sl3p" hidden min="-100" max="100" value="0" aria-label="Section position"><select id="r3m" aria-label="Render mode"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="levels">Levels</option></select><button id="bSp" aria-pressed="true">Rotate</button><button id="bRs">Reset view</button><span id="lv3" class="lv3" hidden><i style="background:var(--acc)"></i>LALL–NLL <i style="background:var(--warn)"></i>NLL–LAH <i style="background:var(--bad)"></i>LAH–LAHH</span></div></div></div>
     <div id="streams" hidden></div>
     <div class="kpis" id="kpis"></div>
     <div class="riskv" id="riskv" aria-label="Top risks"></div>

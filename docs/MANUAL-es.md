@@ -15,9 +15,12 @@ Green's Lab dimensiona y revisa recipientes a presión para refrigeración indus
 - **Barra superior:** tipo de recipiente, nombre del diseño, unidades (US / SI), tema (claro / oscuro / automático), idioma (EN / ES), espacio de trabajo (Recipientes / Tuberías), guardar y abrir diseños.
 - **Ejemplos:** el botón *Ejemplos* abre una galería con todos los diseños de ejemplo: imagen 3D, tipo, refrigerante, tamaño, MAWP, peso y presupuesto. Se pueden filtrar por tipo de recipiente; *Usar este ejemplo* lo carga como punto de partida y conserva los datos de su empresa, cliente y proyecto. Todos los ejemplos cumplen todas las revisiones.
 - **Optimizar:** el botón *Optimizar* prueba todas las combinaciones de diámetro, orientación, relación L/D, material (los que marque) y tipo de soporte para el servicio actual, calcula el diseño completo de cada una y descarta las que no cumplen alguna revisión o los límites que usted fije (altura total, largo en planta, diámetro máximo). Minimiza el precio, la carga de refrigerante, el peso vacío, el peso en operación, la altura o el largo; muestra una gráfica con todas las pruebas y el frente de Pareto, la tabla de los 12 mejores con el botón *Aplicar* y un CSV de todas las pruebas. *Aplicar* cambia solo esas cinco elecciones; los datos de proceso, boquillas y proyecto se conservan.
+- **Optimizar, versión 2:** además de los límites puede fijar hasta tres **metas** sobre cualquier resultado (≤, ≥ o = con tolerancia, por ejemplo "carga de NH₃ ≤ 1 200 lb"). La **matriz** muestra el mejor valor factible para cada diámetro y L/D; toque una celda para aplicarla. El **refinamiento continuo** busca, alrededor del mejor diseño, el L/D, la banda de bombeo y el LALL dentro de los rangos que usted dé (0 a 0 conserva su valor). Cada corrida se puede guardar como **estudio** con nombre y comparar con otras.
+- **Variantes:** el botón *Variantes* captura el diseño abierto (hasta 12 veces) mientras prueba cambios y compara las variantes en columnas: resultados, transitorios, costo, verificaciones y cada dato que cambia, con el mejor valor marcado y exportación a CSV. Las variantes se guardan con el diseño.
+- **Archivo del diseño (JSON):** en *Diseños*, *Exportar JSON* guarda el diseño abierto con sus variantes en un archivo; *Importar JSON* lo vuelve a abrir en este u otro equipo.
 - **Recorrido guiado:** la primera vez que abre el programa aparece un recorrido de un minuto por la pantalla; puede repetirlo con el botón *Recorrido guiado* del manual (?).
 - **Pasos (barra izquierda):** Proceso → Recipiente y niveles → Boquillas → Bomba → Mecánico → Soportes → Cargas locales → Costo → Propuesta → Reporte. Cada paso muestra sus datos a la izquierda y los resultados a la derecha.
-- **Vistas del dibujo:** elevación, diagrama de proceso y modelo 3D (girar, corte de sección, restablecer vista).
+- **Vistas del dibujo:** elevación, diagrama de proceso y modelo 3D (girar, restablecer vista). En 3D, *Corte* abre un plano de corte que se mueve (de frente a fondo, de lado a lado o de arriba abajo, con su posición), y el modo de vista cambia entre *Sólido*, *Rayos X* (casco transparente: internos y niveles a la vista) y *Niveles* (bandas LALL–NLL, NLL–LAH y LAH–LAHH).
 - **Lista de revisión:** los avisos en ámbar piden revisar algo; los rojos indican que un requisito no se cumple. Cada aviso dice en qué paso se corrige.
 
 ## 3. Pasos
@@ -43,9 +46,15 @@ Punto de operación, carga dinámica total, potencia y NPSH con la fricción de 
 ### 3.5 Mecánico
 - Presión y temperatura de diseño, MDMT, material (SA-516-70, SA-333 Gr 6, SA-240 304 y 316L) con esfuerzo admisible, fluencia, módulo y dilatación de **ASME II-D 2025** a la temperatura de diseño.
 - Espesores del casco (UG-27) y de los cabezales 2:1 (UG-32), MAWP y prueba hidrostática (UG-99).
+- Cabezal cónico: la unión cono-casco en el extremo mayor se verifica con el Apéndice 1-5(d) (Δ de la Tabla 1-5.1, A_rL contra A_eL). Cabezal plano: las aberturas se verifican con UG-39 (área (b)(1) o espesor (c)(2)); una abertura mayor que D/2 queda marcada como no calculada.
 - Presión externa / vacío total (UG-28, UG-29, UG-33) con las tablas de las curvas CS-2, HA-1 y HA-4, y anillos atiesadores si hacen falta.
 - **Especificación del proyecto:** ancho y largo de placa, separación mínima de boquillas a costuras, proyección de boquillas (cara de brida) y holgura entre bridas.
 - **Costuras de soldadura:** virolas del ancho de placa, costuras circunferenciales y longitudinales alternadas 180°, giradas lejos de las boquillas, con la holgura de cada boquilla a cada costura.
+
+### 3.5.1 Transitorios
+- **Aumento de presión en paro:** balance de energía del recipiente cerrado (refrigerante y acero) hasta el ajuste de alivio, el llenado de líquido o el equilibrio con el ambiente. Suma la tubería y los serpentines conectados (superficie, volumen y carga), el sol (temperatura sol-aire) y la unidad de respaldo; calcula los kW que necesita una unidad de respaldo para mantener la presión al porcentaje del ajuste que usted elija.
+- **Oleaje de nivel (recirculadores):** arranque con serpentines vacíos, deshielo (con el condensado del gas caliente), paro de bombas y cambios de carga entre la carga parcial y la plena, contra LALL, LAH y LAHH.
+- **Pump-down (recibidores):** tiempo y llenado del recibidor.
 
 ### 3.6 Soportes
 - Patas de tubo (AISC ASD), faldón o dos silletas a 120° (Zick), con placas base y pernos de anclaje.
@@ -77,7 +86,7 @@ Esfuerzos en boquillas, placas de refuerzo, patas y orejas por WRC 107 (Bijlaard
   - hoja de cargas FEA (JSON / CSV);
   - dominio de fluido para CFD (STEP / STL) con entradas y salidas;
   - modelos para impresión 3D (STL / 3MF, a escala, huecos o sólidos, en dos mitades).
-- Lista de materiales en CSV, hoja de datos de dos páginas y placa de datos.
+- Lista de materiales en CSV, hoja de datos de dos páginas y placa de datos. La placa puede llevar un **código QR** (opcional, campo *Código QR en la placa*) con etiqueta, serie, número del National Board, MAWP, MDMT, tamaño y año.
 
 ## 4. Datos del plano y firmas
 En el paso **Propuesta** capture el número de plano, la revisión, la descripción de la revisión, las revisiones anteriores (separadas por punto y coma, como `A, 2026-12-01, Emitido para revisión, CO`) y los nombres de quien elaboró, revisó y aprobó. Aparecen en el cuadro de título del plano y en la portada del reporte.

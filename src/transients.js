@@ -49,16 +49,19 @@ export function standstill({ sat, Tmax, V, M, T0, Ms, cpS = 0.11, UA, Ta, Qsb = 
   return { pts, end, Trel, Teq, Tend, s0: pts[0], sEnd, tEnd: sEnd.t, tFull, Tfull, vent, tEmpty: vent > 0 ? liq / vent : Infinity, M, v };
 }
 
-// Recirculator level on start-up, defrost and pump stop.
+// Recirculator level on start-up, defrost, pump stop and a load step.
 // Coils hold Iss ft³ of liquid in operation (the surge volume). In service, a coil group of share w takes w·qP,
-// evaporates qE and returns (qP − qE) in proportion to its liquid content. Out of service, it pushes its liquid back over tPush.
-// Make-up feed: qE plus a level correction (NLL − Vl)/tc, clamped between 0 and fMx·qE. Volumes ft³, time min.
-export function surge({ inv, qP, qE, Iss, VN, mode, fDef = 25, tPush = 3, tDef = 20, fMx = 1.5, tc = 2, dt = 0.02, tEnd }) {
-  const qR = qP - qE, Fx = fMx * qE;
-  const share = mode === 'startup' ? 1 : mode === 'stop' ? 1 : Math.max(0, Math.min(100, fDef)) / 100;
-  const G = mode === 'startup' ? [{ w: 1, I: 0, on: () => true }]
-    : mode === 'stop' ? [{ w: 1, I: Iss, on: () => false }]
-    : [{ w: 1 - share, I: Iss * (1 - share), on: () => true }, { w: share, I: Iss * share, on: t => t >= tDef }];
+// evaporates λ·qE and returns (qP − λ·qE) in proportion to its liquid content over its steady holdup.
+// Out of service, it pushes its liquid back over tPush; in defrost, hot-gas condensate qC (ft³/min of liquid) also comes back.
+// Load step ('load'): the coils go from holdup I0 at the old load to I1 at load λ1; the difference comes back or is taken.
+// Make-up feed: evaporation plus a level correction (NLL − Vl)/tc, clamped between 0 and fMx·qE. Volumes ft³, time min.
+export function surge({ inv, qP, qE, Iss, VN, mode, fDef = 25, tPush = 3, tDef = 20, fMx = 1.5, tc = 2, dt = 0.02, tEnd, qC = 0, lam1 = 1, I0, I1 }) {
+  const Fx = fMx * qE;
+  const share = Math.max(0, Math.min(100, fDef)) / 100;
+  const G = mode === 'startup' ? [{ w: 1, I: 0, cap: Iss, lam: 1, on: () => true }]
+    : mode === 'stop' ? [{ w: 1, I: Iss, cap: Iss, lam: 1, on: () => false }]
+    : mode === 'load' ? [{ w: 1, I: I0 ?? Iss, cap: I1 ?? Iss, lam: lam1, on: () => true }]
+    : [{ w: 1 - share, I: Iss * (1 - share), cap: Iss * (1 - share), lam: 1, on: () => true }, { w: share, I: Iss * share, cap: Iss * share, lam: 1, on: t => t >= tDef, def: true }];
   tEnd = tEnd ?? (mode === 'defrost' ? tDef + 30 : 30);
   let Vl = VN, t = 0;
   const pts = [{ t: 0, V: Vl, h: inv(Vl) }];
@@ -67,15 +70,16 @@ export function surge({ inv, qP, qE, Iss, VN, mode, fDef = 25, tPush = 3, tDef =
   for (let k = 1; t < tEnd - 1e-9; k++) {
     let out = 0, back = 0, evap = 0;
     G.forEach(g => {
-      const cap = g.w * Iss;
-      if (g.on(t) && !(mode === 'stop')) {
+      const cap = g.cap;
+      if (g.on(t) && mode !== 'stop') {
         const f = cap > 0 ? Math.min(g.I / cap, 1.5) : 0;
-        const inn = g.w * qP, e = g.w * qE * Math.min(f, 1), r = g.w * qR * f;
+        const inn = g.w * qP, e = g.w * g.lam * qE * Math.min(f, 1), r = g.w * Math.max(0, qP - g.lam * qE) * f;
         g.I += (inn - e - r) * dt; out += inn; back += r; evap += e;
       } else {
         const r = Math.min(g.I / dt, cap / tPush), e = mode === 'stop' && cap > 0 ? g.w * qE * Math.min(g.I / cap, 1) : 0; // hot gas in defrost: no evaporation
         const take = Math.min(g.I, (r + e) * dt); const rr = take > 0 ? r * take / ((r + e) * dt) : 0;
         g.I -= take; back += rr; evap += take / dt - rr;
+        if (g.def) back += qC;
       }
     });
     const qF = Math.max(0, Math.min(Fx, (mode === 'stop' ? 0 : evap) + (VN - Vl) / tc));
@@ -85,6 +89,22 @@ export function surge({ inv, qP, qE, Iss, VN, mode, fDef = 25, tPush = 3, tDef =
   }
   return { mode, pts, vMin, vMax, tMin, tMax, hMin: inv(vMin), hMax: inv(vMax), tEnd };
 }
+
+// Liquid share of a coil's volume, homogeneous void fraction averaged along the coil from x = 0 to the exit quality xe
+export function coilLiquid(xe, rv, rl) {
+  xe = Math.max(1e-6, Math.min(1, xe)); const N = 60; let a = 0;
+  for (let i = 0; i < N; i++) { const x = xe * (i + 0.5) / N; a += x / (x + (1 - x) * rv / rl); }
+  return 1 - a / N;
+}
+
+// Standby unit that holds the vessel at frac × set pressure: Q = UA·(Ta − Tsat) + connected heat, Btu/h
+export function standbyNeed({ sat, UA, Ta, Pset, frac = 0.9, Tmax }) {
+  const Th = tAtP(sat, frac * Pset, -200, Tmax);
+  return { Th, Ph: frac * Pset, Q: Th == null ? 0 : Math.max(0, UA * (Ta - Th)) };
+}
+
+// Sol-air temperature on the jacket, averaged round the vessel: Ta + α·G/(π·ho) (a cylinder catches the sun on D·L of its π·D·L surface)
+export const solAir = (Ta, alpha, G, ho = 1.6) => Ta + alpha * G / (Math.PI * ho);
 
 // Pump-down: the receiver fills from its normal inventory m0 to mEnd lb at mdot lb/h; liquid at rl lb/ft³ in V ft³.
 export function pumpdown({ V, rl, m0, mEnd, mdot, n = 40 }) {
