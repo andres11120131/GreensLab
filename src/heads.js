@@ -146,3 +146,45 @@ export function coneSmallEnd({ P, S, E1 = 1, Rs, ts, t, tc, tr, alpha, f2 = 0 })
   const AeS = 0.78 * (Math.sqrt(Rs * ts) * Math.max(0, ts - t) + Math.sqrt(Rs * tc / Math.cos(a)) * Math.max(0, tc - tr));
   return { x, D, need: true, Qs, ArS, AeS, ok: AeS >= ArS - 1e-9, lim: Math.sqrt(Rs * ts) };
 }
+
+// Mandatory Appendix 14 (VIII-1 2025): an integral flat head with a single, central opening larger than D/2 is designed by
+// VIII-2 4.6.4 (eqs. 4.6.10 to 4.6.15, Tables 4.6.2 and 4.6.3) with the flange factors of VIII-2 Tables 4.16.4 and 4.16.5.
+// A = shell OD, Bs = shell ID, Bn = opening ID, g0/g1 = hub thickness at the small/large end (no hub: g1 = g0, Xh = 2), t = head.
+export function flangeFVf(Xg, Xh) {
+  const lg = Math.log(Xg), lh = Math.log(Xh);
+  const F = 0.897697 - 0.297012 * lg + 9.5257e-3 * lh + 0.123586 * lg * lg + 0.0358580 * lh * lh - 0.194422 * lg * lh - 0.0181259 * lg ** 3 + 0.0129360 * lh ** 3 - 0.0377693 * lg * lh * lh + 0.0273791 * lg * lg * lh;
+  const V = Xh <= 0.5
+    ? 0.500244 + 0.227914 / Xg - 1.87071 * Xh - 0.344410 / Xg ** 2 + 2.49189 * Xh ** 2 + 0.873446 * Xh / Xg + 0.189953 / Xg ** 3 - 1.06082 * Xh ** 3 - 1.49970 * Xh ** 2 / Xg + 0.719413 * Xh / Xg ** 2
+    : 0.0144868 - 0.135977 / Xg - 0.0461919 / Xh + 0.560718 / Xg ** 2 + 0.0529829 / Xh ** 2 + 0.244313 / (Xg * Xh) + 0.113929 / Xg ** 3 - 0.00928265 / Xh ** 3 - 0.0266293 / (Xg * Xh ** 2) - 0.217008 / (Xg ** 2 * Xh);
+  const f = Math.max(1, (0.0927779 - 0.0336633 * Xg + 0.964176 * Xg ** 2 + 0.0566286 * Xh + 0.347074 * Xh ** 2 - 4.18699 * Xh ** 3) / (1 - 5.96093e-3 * Xg + 1.62904 * Xh + 3.49329 * Xh ** 2 + 1.39052 * Xh ** 3));
+  return { F, V, f };
+}
+export function flangeK(K) {
+  const lk = Math.log10(K), Y = (0.66845 + 5.71690 * K * K * lk / (K * K - 1)) / (K - 1), T = (K * K * (1 + 8.55246 * lk) - 1) / ((1.04720 + 1.9448 * K * K) * (K - 1)),
+    U = (K * K * (1 + 8.55246 * lk) - 1) / (1.36136 * (K * K - 1) * (K - 1)), Z = (K * K + 1) / (K * K - 1);
+  return { Y, T, U, Z };
+}
+const hubX = (g0, g1, h, B) => { const ho = Math.sqrt(B * g0); return { Xg: g1 / g0, Xh: Math.abs(g1 - g0) < 1e-9 ? 2 : Math.min(2, Math.max(0.1, h / ho)), ho } };
+export function app14({ P, S, A, Bs, g0s, g1s = g0s, hs = 0, Bn, g0n = 0, g1n = g0n, hn = 0, t, nozzle = true }) {
+  const R = (Bs - Bn) / 2 - g1n, Mo = 0.785 * Bn * Bn * P * (R + g1n / 2) + 0.785 * (Bs * Bs - Bn * Bn) * P * (R + g1n) / 2;
+  const xs = hubX(g0s, g1s, hs, Bs), fs = flangeFVf(xs.Xg, xs.Xh), K = A / Bn, k = flangeK(K);
+  let SH = 0, SR = 0, Et, L = null, fn = null;
+  const rs = Math.sqrt(Bs * g0s), q = 1 + fs.F * t / rs;
+  if (nozzle && g0n > 0) {
+    const xn = hubX(g0n, g1n, hn, Bn); fn = flangeFVf(xn.Xg, xn.Xh);
+    const e = fn.F / xn.ho, d = k.U * g0n * g0n * xn.ho / fn.V; L = (t * e + 1) / k.T + t ** 3 / d;
+    SH = fn.f * Mo / (L * g1n * g1n * Bn); SR = (1.33 * t * e + 1) * Mo / (L * t * t * Bn);
+    Et = 0.91 * (g1n / g0n) ** 2 * (Bn + g0n) * fn.V * SH / (fn.f * Math.sqrt(Bn * g0n));
+  }
+  const ST0 = k.Y * Mo / (t * t * Bn) - k.Z * SR;
+  if (!(nozzle && g0n > 0)) Et = Bn * ST0 / t;
+  const MH = Et / (1.74 * fs.V * rs / (g0s ** 3 * (Bs + g0s)) + Et / Mo * q), X1 = (Mo - MH * q) / Mo, Z1 = 2 * K * K / (K * K - 1);
+  const SHS = 1.1 * fs.f * X1 * Et * rs / ((g1s / g0s) ** 2 * Bs * fs.V),
+    SRS = 1.91 * MH * q / (Bs * t * t) + 0.64 * fs.F * MH / (Bs * rs * t),
+    STS = X1 * Et * t / Bs - 0.57 * MH * q / (Bs * t * t) + 0.64 * k.Z * fs.F * MH / (Bs * rs * t),
+    SHO = X1 * SH, SRO = X1 * SR, STO = X1 * ST0 + 0.64 * Z1 * fs.F * MH / (Bs * rs * t);
+  const a = Math.abs, chk = [['S_HS', a(SHS), 1.5 * S], ['S_RS', a(SRS), S], ['S_TS', a(STS), S], ['(S_HS + S_RS)/2', (a(SHS) + a(SRS)) / 2, S], ['(S_HS + S_TS)/2', (a(SHS) + a(STS)) / 2, S],
+    ['S_HO', a(SHO), 1.5 * S], ['S_RO', a(SRO), S], ['S_TO', a(STO), S], ['(S_HO + S_RO)/2', (a(SHO) + a(SRO)) / 2, S], ['(S_HO + S_TO)/2', (a(SHO) + a(STO)) / 2, S]].map(([k, v, lim]) => ({ k, v, lim, r: v / lim }));
+  const gov = chk.reduce((m, c) => c.r > m.r ? c : m, chk[0]);
+  return { Mo, R, K, ...k, Fs: fs.F, Vs: fs.V, fs: fs.f, Fn: fn && fn.F, Vn: fn && fn.V, fn: fn && fn.f, L, SH, SR, ST: ST0, Et, MH, X1, Z1, SHS, SRS, STS, SHO, SRO, STO, chk, gov, ok: chk.every(c => c.r <= 1 + 1e-9) };
+}

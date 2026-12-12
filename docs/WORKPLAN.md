@@ -72,6 +72,9 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.26.0 (2026-12-12; Carlos uploaded the 2025 VIII-2)
+UG-39(e) done: a single central opening > D/2 in a flat head is checked by Mandatory Appendix 14 through VIII-2 4.6.4 (eqs. 4.6.10 to 4.6.15, Tables 4.6.2/4.6.3, flange factors from Tables 4.16.4/4.16.5). Assumptions: nozzle integrally attached with no hub (g1 = g0, Xh = 2), neck 0.875 × nominal − CA, shell and head corroded, S_ho = S at design temperature, stresses compared in absolute value. An off-axis big opening or one sharing the head stays "not computed". Debug API gains rf(o).
+
 ## v0.25.6 (2026-12-12; Carlos reviewed the STEP of every head type)
 New warning when the head is thicker than the shell and the UW-9(c) 3:1 taper (3·Δt) is longer than the straight flange: the taper must stay in the straight flange (UG-32(m)), so the app asks for a longer one. The STEP keeps the step in that case so it is visible. Cone-angle hint now cites UG-32(f)/(g).
 
