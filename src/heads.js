@@ -91,3 +91,26 @@ export function hLimits(h, P, SE, t, Dc, o = {}) {
   if (h === 'flat') { const C = flatC(o.m); L.push({ k: 'C', t: '≥ 0.20', v: C, ok: C >= 0.2, ref: 'UG-34(d)' }, { k: 'Openings', t: 'UG-39', v: null, ok: null, ref: 'UG-39', note: 'openings not computed' }) }
   return L;
 }
+
+// Appendix 1-5(d), cone-to-cylinder junction at the large end under internal pressure (no knuckle, alpha <= 30 deg).
+// Table 1-5.1: Δ against P/(Ss·E1); no reinforcement when alpha <= Δ. Otherwise
+//   ArL = k·QL·RL·tan α · (1 − Δ/α) / (Ss·E1),  QL = P·RL/2 (no axial load), k = 1 (reinforcement of the shell material)
+//   AeL = (ts − t)·√(RL·ts) + (tc − tr)·√(RL·tc / cos α)   (excess metal within √(RL·ts) of the junction)
+// RL inside radius (corroded), ts/tc corroded shell and cone thickness, t/tr their required thicknesses.
+const T15 = [[0.001, 11], [0.002, 15], [0.003, 18], [0.004, 21], [0.005, 23], [0.006, 25], [0.007, 27], [0.008, 28.5], [0.009, 30]];
+export function delta15(x) {
+  if (x <= T15[0][0]) return T15[0][1]; if (x >= T15[T15.length - 1][0]) return 30;
+  for (let i = 1; i < T15.length; i++) if (x <= T15[i][0]) { const [a, da] = T15[i - 1], [b, db] = T15[i]; return da + (db - da) * (x - a) / (b - a) }
+  return 30;
+}
+export function coneJunction({ P, S, E1 = 1, RL, ts, t, tc, tr, alpha }) {
+  const x = P / (S * E1), D = delta15(x), a = rad(alpha);
+  if (alpha <= D) return { x, D, need: false, ArL: 0, AeL: 0, ok: true };
+  const QL = P * RL / 2, ArL = QL * RL * Math.tan(a) * (1 - D / alpha) / (S * E1);
+  const AeL = Math.max(0, ts - t) * Math.sqrt(RL * ts) + Math.max(0, tc - tr) * Math.sqrt(RL * tc / Math.cos(a));
+  return { x, D, need: true, QL, ArL, AeL, ok: AeL >= ArL - 1e-9, lim: Math.sqrt(RL * ts) };
+}
+
+// UG-39 openings in flat heads, d <= D/2: (b)(1) area A = 0.5·d·t + t·tn·(1 − fr1), t = head thickness required by UG-34 (E = 1);
+// (c)(2) alternative: the head is thick enough with 2C in UG-34, capped at 0.50 for sketches (f) and (g).
+export const flatC2 = m => Math.min(2 * flatC(m), 0.5);
