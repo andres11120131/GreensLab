@@ -869,9 +869,13 @@ function cadModel(r){const H=r.ori==='h',Ri=r.D/2,ts=r.tSn,th=r.tHn,TT=r.TT,Ro=R
  const V=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],ad=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],perp=d=>Math.abs(d[2])>0.9?[1,0,0]:[0,0,1];
  const rev=(name,O,A,R,prof,layer='VESSEL',cl)=>parts.push({name,kind:'rev',O,A,R,prof,layer,cl});
  const sf=Math.min(Math.max(SF(),0),TT/2-1);
- rev('Shell',V(AX,sf),AX,R0,[[Ri,0],[Ro,0],[Ro,TT-2*sf],[Ri,TT-2*sf]],'VESSEL',[-Ri/2-th-12,TT+Ri/2+th+12]);
- const HTp=HT(),hg=hGeo(HTp,r.D,th,HA(),r.D+2*ts),hp0=hProf(HTp,r.D,th,HA(),r.D+2*ts),hzi=q=>hg.zi(Math.min(Math.abs(q),Ri)),hzo=q=>hg.zo(Math.min(Math.abs(q),Ri+th)),hdo=hg.dout;
- const hp=sf>0&&HTp!=='flat'&&HTp!=='cone'?[[Ri,-sf],[Ri+th,-sf],...hp0.slice(1),[Ri,0]]:hp0;
+ // UW-9(c): butt joints between plates whose thickness differs by more than the lesser of 1/8" and 1/4 of the thinner get a
+ // 3:1 taper on the thicker part (outside, the bores stay flush). Flat heads are corner joints (UW-13) and keep their edge.
+ const HTp=HT(),Ls=TT-2*sf,dT=ts-th,tap=HTp!=='flat'&&Math.abs(dT)>Math.min(0.125,Math.min(ts,th)/4)+1e-9,Lt=3*Math.abs(dT);
+ const shP0=[[Ri,0],[Ro,0],[Ro,Ls],[Ri,Ls]],shTap=tap&&dT>0&&2*Lt<Ls,hdTap=tap&&dT<0&&sf>0&&HTp!=='cone'&&Lt<=sf;
+ rev('Shell',V(AX,sf),AX,R0,shTap?[[Ri,0],[Ri+th,0],[Ro,Lt],[Ro,Ls-Lt],[Ri+th,Ls],[Ri,Ls]]:shP0,'VESSEL',[-Ri/2-th-12,TT+Ri/2+th+12]);if(shTap)parts[parts.length-1].prof0=shP0;
+ const hg=hGeo(HTp,r.D,th,HA(),r.D+2*ts),hp0=hProf(HTp,r.D,th,HA(),r.D+2*ts),hzi=q=>hg.zi(Math.min(Math.abs(q),Ri)),hzo=q=>hg.zo(Math.min(Math.abs(q),Ri+th)),hdo=hg.dout;
+ const hp=sf>0&&HTp!=='flat'&&HTp!=='cone'?[[Ri,-sf],...(hdTap?[[Ri+ts,-sf],[Ri+th,-sf+Lt]]:[[Ri+th,-sf]]),...hp0.slice(1),[Ri,0]]:hp0;
  rev(H?'Right head':'Top head',V(AX,TT),AX,R0,hp);rev(H?'Left head':'Bottom head',[0,0,0],V(AX,-1),R0,hp);
  if(r.ext&&r.ext.ring){const g=r.ext.ring;r.ext.pos.forEach((e,i)=>rev(`Stiffening ring ${i+1}`,V(AX,e),AX,R0,[[Ro,-g.Wax/2],[Ro+g.H,-g.Wax/2],[Ro+g.H,g.Wax/2],[Ro,g.Wax/2]]))}
  const pads={};(r.rf||[]).forEach(x=>{if(x.pad)pads[x.t]=x.pad});let side=0;const ANG=[180,150,210,120,240,90,270];
@@ -1115,6 +1119,7 @@ function seamAway(parts,r){let R2=[0,Math.SQRT1_2,Math.SQRT1_2];if(r.ori!=='h'){
 function printParts(r,tmin){const r2={...r,tSn:Math.max(r.tSn,tmin),tHn:Math.max(r.tHn,tmin),nz:r.nz.map(z=>({...z}))};const parts=cadModel(r2);r.nz.forEach((z,i)=>{z._bore=r2.nz[i]._bore;z._face=r2.nz[i]._face;z._d=r2.nz[i]._d});
  seamAway(parts,r2);parts.forEach(p=>{if(p.kind==='box')p.L=p.L.map(v=>Math.max(v,tmin));
   if(p.kind==='prism'){p.t=Math.max(p.t,tmin);const rr=p.poly.map(q=>Math.hypot(q[0],q[1])),rin=Math.min(...rr);if(/plate/.test(p.name))p.poly=p.poly.map((q,i)=>rr[i]>rin+1e-6&&rr[i]<rin+tmin?[q[0]*(rin+tmin)/rr[i],q[1]*(rin+tmin)/rr[i]]:q)}
+  if(p.prof0)p.prof=p.prof0;
   if(p.kind==='rev'&&p.prof.length===4&&!p.prof.some(v=>v[2])){const rs=p.prof.map(v=>v[0]),zs=p.prof.map(v=>v[1]),r0=Math.min(...rs),r1=Math.max(...rs),z0=Math.min(...zs),z1=Math.max(...zs);
    let nr0=r1-r0<tmin?Math.max(0,r1-tmin):r0,nz0=z0,nz1=z1;if(z1-z0<tmin){const m=(z0+z1)/2;nz0=m-tmin/2;nz1=m+tmin/2}if(/^Skirt$/.test(p.name))nz1=z1+Math.min(tmin,1);
    p.prof=p.prof.map(v=>[v[0]===r0?nr0:v[0],v[1]===z0?nz0:v[1]===z1?nz1:v[1]])}
