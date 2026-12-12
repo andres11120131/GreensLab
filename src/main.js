@@ -1766,8 +1766,10 @@ let T3=null,lastR3=null,slice=false,spin=true,camSet=false;
 // 3D render modes: solid; X-ray (shell see-through, internals and level rings visible); levels (bands LALL–NLL, NLL–LAH, LAH–LAHH
 // in place of the liquid). The section plane is movable: axis and position; it updates without a rebuild.
 const R3M={mode:'solid',axis:'z',pos:0};
-function lvBands(g,M,mk){const L=R.L;[[L.LALL,L.NLL,'--acc'],[L.NLL,L.LAH,'--warn'],[L.LAH,L.LAHH,'--bad']].forEach(([lo,hi,c])=>{if(hi>lo)mk(lo,hi,M(col(c),{m:0,r:.3,t:.42}))});
- const z0=Math.min(L.LALL,L.NLL);if(z0>0)mk(0,z0,M(new THREE.Color('#8fb6c4'),{m:0,r:.3,t:.25}))}
+function lvBands(g,M,mk,disc){const L=R.L,bm=(c,t)=>{const m=M(c,{m:0,r:.3,t});m.depthWrite=false;return m};[[L.LALL,L.NLL,'--acc'],[L.NLL,L.LAH,'--warn'],[L.LAH,L.LAHH,'--bad']].forEach(([lo,hi,c])=>{if(hi>lo)mk(lo,hi,bm(col(c),.42))});
+ const z0=Math.min(L.LALL,L.NLL);if(z0>0)mk(0,z0,bm(new THREE.Color('#8fb6c4'),.25));
+ // one face per level (bands are open tubes), so two faces never share a plane and fight in the depth buffer
+ if(disc)[[L.LALL,'--bad'],[L.NLL,'--acc'],[L.LAH,'--warn'],[L.LAHH,'--bad']].forEach(([h,c])=>disc(h,bm(col(c),.3)))}
 function fin3(g){const x=R3M.mode!=='solid';g.traverse(m=>{if(!m.isMesh)return;if(m.userData.shell){m.material.transparent=x;m.material.opacity=x?.16:1;m.material.depthWrite=!x}if(m.userData.liq)m.visible=R3M.mode!=='levels'});
  const bb=new THREE.Box3().setFromObject(g);T3.bb=bb;plane3()}
 function plane3(){const T=T3;if(!T||!T.bb)return;const bb=T.bb,c=bb.getCenter(new THREE.Vector3()),h=bb.getSize(new THREE.Vector3()).multiplyScalar(.5),a=R3M.axis,n=new THREE.Vector3(a==='x'?-1:0,a==='y'?-1:0,a==='z'?-1:0);
@@ -1795,7 +1797,7 @@ function build3(){const r=R,T=T3;if(T.grp){T.sc.remove(T.grp);T.grp.traverse(o=>
  g.children.slice(n0).forEach(m=>m.userData.shell=1);const n1=g.children.length;
  const nl=r.L.NLL*f,lm=M(liq,{m:0,r:.15,t:.55});add(new THREE.CylinderGeometry(rad*.985,rad*.985,nl,64),lm,0,nl/2);if(ELL)add(new THREE.SphereGeometry(rad*.985,64,16,0,2*P,P/2,P/2),lm).scale.y=.5;else add(hLathe(rad*.985,-1,64),lm);
  g.children.slice(n1).forEach(m=>m.userData.liq=1);
- if(R3M.mode==='levels')lvBands(g,M,(lo,hi,mat)=>{const a=Math.max(0,lo*f),b=Math.min(TT,hi*f);if(b>a)add(new THREE.CylinderGeometry(rad*.97,rad*.97,b-a,64),mat,0,(a+b)/2)});
+ if(R3M.mode==='levels')lvBands(g,M,(lo,hi,mat)=>{const a=Math.max(0,lo*f),b=Math.min(TT,hi*f);if(b>a)add(new THREE.CylinderGeometry(rad*.97,rad*.97,b-a,64,1,true),mat,0,(a+b)/2)},(h,mat)=>{const y=h*f;if(y>=0&&y<=TT)add(new THREE.CircleGeometry(rad*.97,64),mat,0,y).rotation.x=-P/2});
  [['LAHH','--bad'],['LAH','--warn'],['NLL','--acc'],['LALL','--bad']].forEach(([k,v])=>{const t=add(new THREE.TorusGeometry(rad*1.004,.03,8,120),M(col(v),{m:.1,r:.5}),0,r.L[k]*f);t.rotation.x=P/2});
  const flOf=od=>{const q=PIPE.find(p=>Math.abs(p[1]-od)<1e-6),fl=q&&(FLD()[q[0]]);return fl?{r:fl[0]*f/2,t:fl[1]*f}:{r:od*f/2*1.9,t:.09}};const pipe=(x,y,z,od,len,axis,sign)=>{const ro=od*f/2,F=flOf(od),c=add(new THREE.CylinderGeometry(ro,ro,len,28),M(st));const fl=add(new THREE.CylinderGeometry(F.r,F.r,F.t,32),M(dark,{m:.5,r:.5}));
   const e=len/2*sign;if(axis==='y'){c.position.set(x,y+e,z);fl.position.set(x,y+2*e,z)}else{c.rotation.z=P/2;fl.rotation.z=P/2;c.position.set(x+e,y,z);fl.position.set(x+2*e,y,z)}};
