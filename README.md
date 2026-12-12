@@ -62,6 +62,13 @@ Everything runs offline, and designs are stored on the device.
 
 > Preliminary sizing only. It is not for fabrication without review by a qualified engineer.
 
+## Legal
+
+Terms of use and privacy policy, in Spanish (prevailing) and English, are in `docs/legal/` and in the app (? → links at the end of the manual):
+
+- [Términos y Condiciones de Uso](docs/legal/TERMINOS-es.md) · [Terms of Use](docs/legal/TERMS-en.md)
+- [Política de Privacidad](docs/legal/PRIVACIDAD-es.md) · [Privacy Policy](docs/legal/PRIVACY-en.md)
+
 ## Getting the apps
 
 Every push to `main` builds both apps in GitHub Actions (**Actions → Build apps → latest run → Artifacts**):
