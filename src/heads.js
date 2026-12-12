@@ -57,19 +57,14 @@ export function hProf(h, D, t, alpha = 30, Lc, n = 24) {
   if (h === 'flat') return [[0, 0], [Ro, 0], [Ro, t], [0, t]];
   if (h === 'cone') { const Rs = Lc > D ? Math.min(Lc / 2, Ro) : Ro; return [[Ri, 0], [Rs, 0], [Rs, g.zo(Rs)], [0, g.zo(0)], [0, g.depth]] } // seats flush on the shell OD (Lc) when the cone is thicker
   if (h === 'tcone') {
-    const a = rad(alpha), out = [[Ri, 0], [Ro, 0]];
-    for (let k = 1; k <= n; k++) { const th = a * k / n; out.push([g.c + (g.rk + t) * Math.cos(th), (g.rk + t) * Math.sin(th)]) }
-    out.push([0, g.zo(0)], [0, g.depth]);
-    for (let k = n; k >= 1; k--) { const th = a * k / n; out.push([g.c + g.rk * Math.cos(th), g.rk * Math.sin(th)]) }
+    const a = rad(alpha), R1 = g.rk + t, out = [[Ri, 0], [Ro, 0, { zc: 0, rc: g.c, a: R1, b: R1 }], [g.c + R1 * Math.cos(a), R1 * Math.sin(a)]];
+    out.push([0, g.zo(0)], [0, g.depth], [g.c + g.rk * Math.cos(a), g.rk * Math.sin(a), { zc: 0, rc: g.c, a: g.rk, b: g.rk }]);
     return out;
   }
   // torispherical: knuckle as a polyline, crown as an arc centred on the axis
-  const out = [[Ri, 0], [Ro, 0]];
-  for (let k = 1; k <= n; k++) { const r = Ro - (Ro - g.rjo) * k / n; out.push([r, g.zo(r)]) }
-  out[out.length - 1].push({ zc: g.zc, a: g.L + t, b: g.L + t }); out.push([0, g.zo(0)]);
-  out.push([0, g.zi(0), { zc: g.zc, a: g.L, b: g.L }]);
-  for (let k = 0; k < n; k++) { const r = g.rj + (Ri - g.rj) * k / n; out.push([r, g.zi(r)]) }
-  return out;
+  // knuckles as true circular arcs centred at (c, 0) (rc in the CAD writer), so the STEP has smooth toroidal faces
+  return [[Ri, 0], [Ro, 0, { zc: 0, rc: g.c, a: g.rk + t, b: g.rk + t }], [g.rjo, g.zo(g.rjo), { zc: g.zc, a: g.L + t, b: g.L + t }], [0, g.zo(0)],
+    [0, g.zi(0), { zc: g.zc, a: g.L, b: g.L }], [g.rj, g.zi(g.rj), { zc: 0, rc: g.c, a: g.rk, b: g.rk }]];
 }
 // polyline of a surface for drawings (n points from the tangent at rho = R to the axis)
 export function hPts(g, outer, n = 36) { const R = outer ? g.Ro : g.Ri, f = outer ? g.zo : g.zi, p = []; for (let k = 0; k <= n; k++) { const r = R * Math.cos(k / n * Math.PI / 2); p.push([r, f(r)]) } if (g.h === 'cone' || g.h === 'flat') return [[R, f(R)], [0, f(0)]]; if (g.h === 'tcone') { const rr = g.rk + (outer ? g.t : 0), q = []; for (let k = 0; k <= 8; k++) { const th = k / 8 * rad(g.alpha); q.push([g.c + rr * Math.cos(th), rr * Math.sin(th)]) } q.push([0, f(0)]); return q } return p }

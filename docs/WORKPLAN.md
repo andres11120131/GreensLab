@@ -72,6 +72,9 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.25.4 (2026-12-12; Carlos saw the F&D knuckle drawn as many bands in the STEP)
+- Knuckles of torispherical and toriconical heads are true circular arcs in the CAD profile: a segment {zc, a, b, rc} is an arc centred at (rc, zc), so the STEP writer, the OCC drawing (ellipseTo) and the sampled outlines all take off-axis circles. The knuckle becomes one smooth face instead of 24 cones. Fused STEP checked for F&D, toriconical, hemispherical and conical heads.
+
 ## v0.25.3 (2026-12-12; Carlos saw the cone edge stick out past the shell in the STEP)
 - A conical head thicker than the shell (within the UW-9(c) limit) now seats flush on the shell OD: its square-cut edge stops at the shell OD instead of at Ri + t. Legs sit on the largest radius of the head profile actually modelled.
 

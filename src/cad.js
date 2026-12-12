@@ -1,7 +1,7 @@
 // CAD writers for Green's Lab: STEP (AP214, exact B-rep), binary STL and DXF (R12).
 // Parts, in inches:
 //  {name,kind:'rev',O,A,R,prof}  solid of revolution of a closed (r,z) profile about axis A through O; R is the r direction at angle 0.
-//     prof: [[r,z,seg],...] closed; seg describes the edge to the next vertex: undefined = line, {zc,a,b} = elliptic arc centred on the axis at z=zc
+//     prof: [[r,z,seg],...] closed; seg describes the edge to the next vertex: undefined = line, {zc,a,b,rc} = elliptic arc centred at (rc, zc), rc = 0 on the axis (rc > 0: knuckle circles, a = b)
 //     with radial semi-axis a and axial semi-axis b. Edges lying on the axis produce no face.
 //  {name,kind:'box',O,X,Y,Z,L:[lx,ly,lz]}  box centred at O with unit axes X,Y,Z.
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -11,7 +11,7 @@ const P=(p,r,z,ang=0)=>{const c=Math.cos(ang),s=Math.sin(ang),T=cross(p.A,p.R);r
 const onAx=v=>Math.abs(v[0])<1e-9;
 // sample the profile as a polyline (for STL and DXF)
 export function profPts(p,n=24){const out=[];const pr=p.prof;for(let i=0;i<pr.length;i++){const[a0,z0,sg]=pr[i],[a1,z1]=pr[(i+1)%pr.length];
- if(sg&&sg.a){const t0=Math.atan2((z0-sg.zc)/sg.b,a0/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,a1/sg.a);for(let k=0;k<n;k++){const t=t0+(t1-t0)*k/n;out.push([sg.a*Math.cos(t),sg.zc+sg.b*Math.sin(t)])}}
+ if(sg&&sg.a){const t0=Math.atan2((z0-sg.zc)/sg.b,(a0-(sg.rc||0))/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,(a1-(sg.rc||0))/sg.a);for(let k=0;k<n;k++){const t=t0+(t1-t0)*k/n;out.push([(sg.rc||0)+sg.a*Math.cos(t),sg.zc+sg.b*Math.sin(t)])}}
  else out.push([a0,z0])}return out}
 
 // ---------- STEP ----------
@@ -35,11 +35,11 @@ export function toSTEP(parts,name='Vessel'){let id=0;const L=[];const e=t=>{L.pu
    for(let i=0;i<n;i++){const j=(i+1)%n,[r0,z0,sg]=pr[i],[r1,z1]=pr[j];if(r0<1e-9&&r1<1e-9)continue;
     let curve,surf,nat;const mid=sg&&sg.a?null:[(r0+r1)/2,(z0+z1)/2];
     // outward normal in the (r,z) plane: right of travel for a CCW profile
-    let tr,tz,mr,mz;if(sg&&sg.a){const t0=Math.atan2((z0-sg.zc)/sg.b,r0/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,r1/sg.a),tm=(t0+t1)/2;mr=sg.a*Math.cos(tm);mz=sg.zc+sg.b*Math.sin(tm);const s=t1>t0?1:-1;tr=-sg.a*Math.sin(tm)*s;tz=sg.b*Math.cos(tm)*s}else{mr=mid[0];mz=mid[1];tr=r1-r0;tz=z1-z0}
+    let tr,tz,mr,mz;if(sg&&sg.a){const t0=Math.atan2((z0-sg.zc)/sg.b,(r0-(sg.rc||0))/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,(r1-(sg.rc||0))/sg.a),tm=(t0+t1)/2;mr=(sg.rc||0)+sg.a*Math.cos(tm);mz=sg.zc+sg.b*Math.sin(tm);const s=t1>t0?1:-1;tr=-sg.a*Math.sin(tm)*s;tz=sg.b*Math.cos(tm)*s}else{mr=mid[0];mz=mid[1];tr=r1-r0;tz=z1-z0}
     const out=ccw?[tz,-tr]:[-tz,tr];// (nr,nz)
-    if(sg&&sg.a){const c0=add(p.O,mul(p.A,sg.zc)),N=cross(p.R,p.A);curve=e(`ELLIPSE('',${ax(c0,N,p.R)},${f(sg.a)},${f(sg.b)})`);
+    if(sg&&sg.a){const c0=add(add(p.O,mul(p.A,sg.zc)),mul(p.R,sg.rc||0)),N=cross(p.R,p.A);curve=e(`ELLIPSE('',${ax(c0,N,p.R)},${f(sg.a)},${f(sg.b)})`);
      // ellipse runs a·cos t·R + b·sin t·A; same_sense when the edge runs with increasing t
-     const t0=Math.atan2((z0-sg.zc)/sg.b,r0/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,r1/sg.a);const seam=ec(V[i],V[j],curve,t1>t0);
+     const t0=Math.atan2((z0-sg.zc)/sg.b,(r0-(sg.rc||0))/sg.a),t1=Math.atan2((z1-sg.zc)/sg.b,(r1-(sg.rc||0))/sg.a);const seam=ec(V[i],V[j],curve,t1>t0);
      surf=e(`SURFACE_OF_REVOLUTION('',${curve},${e(`AXIS1_PLACEMENT('',${pt(p.O)},${dr(p.A)})`)})`);
      // natural normal = dσ/du × dσ/dv (u: rotation about A, v: ellipse parameter t). At angle 0: dσ/du = r·T, dσ/dv = −a sin t R + b cos t A
      const tm=(t0+t1)/2,du=mul(T,mr),dv=add(mul(p.R,-sg.a*Math.sin(tm)),mul(p.A,sg.b*Math.cos(tm)));nat=cross(du,dv);
