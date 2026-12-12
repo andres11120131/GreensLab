@@ -100,6 +100,16 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
   const topF=Math.max(TT+hb,...G.nz.filter(n=>n.pl.k==='top').map(n=>n.face[2]));dim([X(Ro),Y(zg)],[X(Ro),Y(topF)],[1,0],projMax+S(1.5),`${(topF-zg).toFixed(1)}" OVERALL`);
   const marks=[0,TT,...(G.levels||[]).map(L=>L.el),...G.nz.filter(n=>n.pl.k==='side').map(n=>n.pl.el)].sort((a,b)=>a-b);let zid=TT*0.6,gap=0;for(let i=1;i<marks.length;i++)if(marks[i]-marks[i-1]>gap){gap=marks[i]-marks[i-1];zid=(marks[i]+marks[i-1])/2-S(.12)}
   dim([X(-Ri),Y(zid)],[X(Ri),Y(zid)],[0,1],S(.0001),`${(2*Ri).toFixed(0)}" ID`);
+  // nozzle elevations: chain from the lowest bottom-nozzle face through BTL, every side nozzle and TL (right side);
+  // TL to the highest top-nozzle face (left, on the T/T line); C/L to face of a side nozzle
+  {const fI=v=>`${+v.toFixed(2)}"`,u2=a=>[...new Set(a.map(v=>+v.toFixed(2)))].sort((a,b)=>a-b),side=G.nz.filter(n=>n.pl.k==='side'),bot=G.nz.filter(n=>n.pl.k==='bot'),top=G.nz.filter(n=>n.pl.k==='top');
+   const ch=u2([0,TT,...side.map(n=>n.pl.el),...(bot.length?[Math.min(...bot.map(n=>n.face[2]))]:[])]);
+   for(let i=1;i<ch.length;i++)dim([X(Ro),Y(ch[i-1])],[X(Ro),Y(ch[i])],[1,0],projMax+S(.75),fI(ch[i]-ch[i-1]));
+   if(top.length){const tf=Math.max(...top.map(n=>n.face[2]));if(tf>TT+0.1)dim([X(-Ro),Y(TT)],[X(-Ro),Y(tf)],[-1,0],projMax+S(.5),fI(tf-TT))}
+   const sn=side.find(n=>n.face[0]>0)||side[0];if(sn){const fx=sn.face[0],z=sn.pl.el;dim([X(0),Y(z)],[X(fx),Y(z)],[0,-1],S(.32)+sn.flOD/2,`${fI(Math.abs(fx))} C/L TO FACE`)}
+   // top-head nozzles off the axis: horizontal offset from C/L in the elevation plane, stacked above the faces
+   const tops=top.filter(n=>Math.abs(n.pl.fx||0)>0.5),tf2=top.length?Math.max(...top.map(n=>n.face[2])):TT+hb;let k=0;
+   u2(tops.map(n=>n.pl.fx)).forEach(fx=>{dim([X(0),Y(tf2)],[X(fx),Y(tf2)],[0,1],S(.75)+k*S(.32),fI(Math.abs(fx)));k++})}
   tx('TEXT',[X(0),Y(zg)-S(.45)],S(.16),'ELEVATION','c','t');
   // plan view (looking down): 0° = north (+y), clockwise. Model angle a (from +x, CCW) -> orientation 90 - a.
   VW='v2';const px=ex+Ro+projMax+S(2.1)+Ro+projMax+S(1.6),py=S(21.2)-Ro-projMax-S(1.2),Cn=[px,py];
@@ -111,6 +121,7 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
      const side=(pl_.fx||0)<-1?-1:(pl_.fx||0)>1?1:(bt?-1:1),ang=(bt?-55:55)*Math.PI/180,dir=[Math.cos(ang)*side,Math.sin(ang)],r1=n.flOD/2,L=Ro*0.55+S(.4)+(bt?S(.35):0),a0=[c[0]+dir[0]*r1,c[1]+dir[1]*r1],a1=[c[0]+dir[0]*(r1+L),c[1]+dir[1]*(r1+L)];
      ln('TEXT',a0,a1);balloon([a1[0]+dir[0]*S(.17),a1[1]+dir[1]*S(.17)],n.t+(bt?'':''))}});
   (G.legs||[]).forEach(L=>{ci('SUPPORTS',[px+L.x,py+L.y],L.r)});
+  const seenR=new Set();G.nz.filter(n=>n.pl.k!=='side'&&Math.hypot(n.pl.fx||0,n.pl.fy||0)>0.5).forEach(n=>{const key=`${(n.pl.fx||0).toFixed(1)},${(n.pl.fy||0).toFixed(1)}`;if(seenR.has(key))return;seenR.add(key);const fx=n.pl.fx||0,fy=n.pl.fy||0,r=Math.hypot(fx,fy),u=[fx/r,fy/r],nn=[-u[1],u[0]];ln('CENTER',[px,py],[px+fx+u[0]*n.flOD/2,py+fy+u[1]*n.flOD/2],'CENTER');dim([px,py],[px+fx,py+fy],nn,-S(.22),`R ${+r.toFixed(2)}"`)});
   tx('TEXT',[px,py-Ro-projMax-S(1.45)],S(.16),'PLAN (ORIENTATION)','c','t');
   G._detailAt=[(px+Ro+projMax)/N-6.2,1.0]}
  else{// horizontal: elevation (x along axis, z up) and right end view (y across, z up)
@@ -124,6 +135,12 @@ function attempt(G,N){const P=[],H=G.H,Ri=G.Ri,Ro=G.Ro,TT=G.TT,th=G.th,hb=G.hb??
   dim([X(0),Y(-Ro)],[X(TT),Y(-Ro)],[0,-1],12+S(1.0),`${TT}" T/T`);
   if(G.sad){const A=G.sad.A;dim([X(0),Y(zg)],[X(A),Y(zg)],[0,-1],S(.45),`${A.toFixed(1)}"`);dim([X(A),Y(zg)],[X(TT-A),Y(zg)],[0,-1],S(.45),`${(TT-2*A).toFixed(1)}" SADDLES`)}
   dim([X(-hb-S(.2)),Y(zg)],[X(-hb-S(.2)),Y(0)],[-1,0],S(.35),`${(-zg).toFixed(1)}" C/L`);
+  {const fI=v=>`${+v.toFixed(2)}"`,u2=a=>[...new Set(a.map(v=>+v.toFixed(2)))].sort((a,b)=>a-b),sh=G.nz.filter(n=>n.pl.s!=null&&n.pl.k!=='rh'&&n.pl.k!=='lh'),top=G.nz.filter(n=>n.pl.k==='top');
+   const ch=u2([0,TT,...sh.map(n=>n.pl.s)]),yt=Ro+projMax+S(.75);for(let i=1;i<ch.length;i++)dim([X(ch[i-1]),Y(Ro)],[X(ch[i]),Y(Ro)],[0,1],yt-Ro,fI(ch[i]-ch[i-1]));
+   if(top.length){const tf=Math.max(...top.map(n=>n.face[2]));dim([X(-hb-S(.2)),Y(0)],[X(-hb-S(.2)),Y(tf)],[-1,0],S(.35),`${fI(tf)} C/L TO FACE`)}
+   G.nz.filter(n=>n.pl.k==='rh'||n.pl.k==='lh').forEach((n,i)=>{const x0=n.pl.k==='rh'?TT:0,fx=n.face[0],z=n.face[2];dim([X(x0),Y(z)],[X(fx),Y(z)],[0,-1],S(.32)+n.flOD/2+i*S(.3),`${fI(Math.abs(fx-x0))} T.L. TO FACE`)});
+   [['rh',1],['lh',-1]].forEach(([k,sg])=>{const hn=G.nz.filter(n=>n.pl.k===k);if(!hn.length)return;const xf=sg>0?Math.max(...hn.map(n=>n.face[0])):Math.min(...hn.map(n=>n.face[0])),c2=u2([0,...hn.map(n=>n.face[2])]);
+    for(let i=1;i<c2.length;i++)dim([X(xf),Y(c2[i-1])],[X(xf),Y(c2[i])],[sg,0],S(.85),fI(c2[i]-c2[i-1]))})}
   dim([X(TT*0.75),Y(-Ri)],[X(TT*0.75),Y(Ri)],[1,0],S(.25),`${(2*Ri).toFixed(0)}" ID`);
   tx('TEXT',[X(TT/2),Y(zg)-S(1.35)],S(.16),'ELEVATION','c','t');
   // end view from the right: y across (left = -y), z up

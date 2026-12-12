@@ -90,6 +90,9 @@ Esfuerzos en boquillas, placas de refuerzo, patas y orejas por WRC 107 (Bijlaard
   - modelos para impresión 3D (STL / 3MF, a escala, huecos o sólidos, en dos mitades).
 - Lista de materiales en CSV, hoja de datos de dos páginas y placa de datos. La placa puede llevar un **código QR** (opcional, campo *Código QR en la placa*) con etiqueta, serie, número del National Board, MAWP, MDMT, tamaño y año.
 
+## 3.10 Historial de cambios
+Los botones ↶ y ↷ de la barra superior deshacen y rehacen (también Ctrl+Z, y Ctrl+Y o Ctrl+Shift+Z, con el cursor fuera de un campo de texto). **Historial** muestra la lista de cambios con el dato, el valor anterior y el nuevo y la hora; tocar ↶ en una fila vuelve a antes de ese cambio. Las ediciones rápidas del mismo campo cuentan como un solo cambio; cargar un ejemplo o un diseño también se puede deshacer. Se guardan los últimos 100 cambios mientras la app está abierta.
+
 ## 4. Datos del plano y firmas
 En el paso **Propuesta** capture el número de plano, la revisión, la descripción de la revisión, las revisiones anteriores (separadas por punto y coma, como `A, 2026-12-01, Emitido para revisión, CO`) y los nombres de quien elaboró, revisó y aprobó. Aparecen en el cuadro de título del plano y en la portada del reporte.
 

@@ -2,6 +2,20 @@
 // Keys are the English text with numbers replaced by '#'. Code references (ASME, UG-xx, IIAR, NPS/DN) stay as they are.
 // Built from every string rendered in the app and its PDFs (all presets, steps, views, US and SI); add new strings here.
 export const ES = {
+"History": "Historial",
+"Undo": "Deshacer",
+"Redo": "Rehacer",
+"Undo (Ctrl+Z)": "Deshacer (Ctrl+Z)",
+"Redo (Ctrl+Y)": "Rehacer (Ctrl+Y)",
+"Change history": "Historial de cambios",
+"Undone (redo)": "Deshechos (rehacer)",
+"Changes, latest first": "Cambios, el más reciente primero",
+"No changes yet in this session.": "Aún no hay cambios en esta sesión.",
+"Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. The history keeps the last # changes while the app is open.": "Ctrl+Z deshace; Ctrl+Y o Ctrl+Shift+Z rehace. El historial guarda los últimos 100 cambios mientras la app está abierta.",
+"inputs changed": "datos cambiados",
+"Go back to before this change": "Volver a antes de este cambio",
+"Redo up to this change": "Rehacer hasta este cambio",
+"# inputs changed": "# datos cambiados",
 "Design life (fatigue)": "Vida de diseño (fatiga)",
 "Fatigue screening by VIII# #.#": "Evaluación de fatiga por VIII-2 5.5.3",
 "years": "años",
@@ -3286,6 +3300,7 @@ const HSES = n => n === 'HEMI' ? 'hemisféricos' : n === 'FLAT' ? 'planos' : n.s
 const DH = s => String(s).replace(/\bdays\b/g, 'días').replace(/\bnever\b/g, 'nunca');
 const TPRE = s => s === 'At standstill' ? 'En paro' : 'En paro después del pump-down';
 export const ES_RX = [
+  [/^(Undone|Redone): (.+)$/, (m) => `${m[1] === 'Undone' ? 'Deshecho' : 'Rehecho'}: ${m[2].replace(/^(\d+) inputs changed$/, '$1 datos cambiados')}`],
   [/^(.+?) a year × (.+?) years$/, (m) => `${m[1]} por año × ${m[2]} años`],
   [/^(.+?) hot-gas cycles a day × 365 × (.+?) years$/, (m) => `${m[1]} ciclos de gas caliente por día × 365 × ${m[2]} años`],
   [/^hot-gas inlet: (.+?) °F on metal at (.+?) °F$/, (m) => `entrada de gas caliente: ${m[1]} °F sobre metal a ${m[2]} °F`],
