@@ -72,6 +72,9 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.25.1 (2026-12-12; Carlos sent ASCE 7 Tables 1.5-1 and 1.5-2)
+- The Ie field is now a Risk Category picker (I–II · Ie 1.00, III · Ie 1.25, IV · Ie 1.50); the stored value is still S.Ie, so saved designs open unchanged. The hint covers §1.5.3 (II with an RMP the AHJ accepts) and reading the wind speed for the same category. The support table lists the category and Ie.
+
 ## v0.25.0 (2026-12-12; Carlos: finish what v0.24 left partial in the Code)
 - Toriconical heads (UG-32(h)): knuckle r = max(6 % of the head OD, 3·t) + CA, sized on the nominal plate until it settles. Cone on Di = D − 2r(1 − cos α); knuckle by Appendix 1-4(d), t = P·L·M / (2SE − 0.2P). Limits α ≤ 30°, r/Do ≥ 0.06, r/t ≥ 3. Geometry, CAD, 3D, drawing, head card, report and Spanish.
 - Appendix 1-5(d) large end now carries f1 = W/(2πR) + M/(πR²): W is the head metal plus a full head of liquid at the bottom (tension), the head metal at the top (compression, so f1 is clamped at 0); M is the worst ASD lateral moment at the junction. Horizontal vessels take f1 = 0.
