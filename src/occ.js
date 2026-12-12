@@ -13,7 +13,7 @@ function profDrawing(prof0){// rotate so the closing edge is a straight line
  const k=prof0.findIndex(v=>!(v[2]&&v[2].a));const prof=k<0?prof0:prof0.slice(k+1).concat(prof0.slice(0,k+1));let d=R.draw([prof[0][0],prof[0][1]]);
  for(let i=0;i<prof.length;i++){const[r0,z0,sg]=prof[i],nx=prof[(i+1)%prof.length];if(i===prof.length-1&&near(nx,prof[0])&&!sg)break;
   if(sg&&sg.a){// counter-clockwise when the end angle is larger
-   const t0=Math.atan2((z0-sg.zc)/sg.b,r0/sg.a),t1=Math.atan2((nx[1]-sg.zc)/sg.b,nx[0]/sg.a);d=d.ellipseTo([nx[0],nx[1]],sg.a,sg.b,0,false,t1>t0)}
+   const t0=Math.atan2((z0-sg.zc)/sg.b,(r0-(sg.rc||0))/sg.a),t1=Math.atan2((nx[1]-sg.zc)/sg.b,(nx[0]-(sg.rc||0))/sg.a);d=d.ellipseTo([nx[0],nx[1]],sg.a,sg.b,0,false,t1>t0)}
   else if(i<prof.length-1)d=d.lineTo([nx[0],nx[1]])}
  return d.close()}
 // Revolve in the canonical frame (axis +Z through the origin), then rotate onto A and move to O.
