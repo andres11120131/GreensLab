@@ -159,6 +159,10 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
         let mod; try { mod = await import(f) } catch (e) { return null } const G = __gl.sheetG(), sh = mod.buildSheet(G), t = sh.prims.filter(q => q.t === 'text' && q.l === 'DIM').map(q => q.s), side = G.nz.filter(n => n.pl.k === 'side').map(n => n.pl.el).sort((a, b) => a - b);
         return { t, first: side.length ? +side[0].toFixed(2) : null } });
       truth('GA: drawing module loads', !!ga); if (ga) { truth('GA: lowest side nozzle elevation from BTL is dimensioned', ga.first == null || ga.t.includes(`${ga.first}"`)); truth('GA: C/L to face of a side nozzle', ga.t.some(s => /C\/L TO FACE/.test(s))) } }
+    // head nozzles of a vertical receiver do not share a spot (N5 purger had no vertical position)
+    { await p.$eval('#preset', (e) => { e.value = '5'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+      const d = await p.evaluate(() => { __gl.S().ori = 'v'; __gl.calc(); const G = __gl.sheetG(), a = G.nz.find(n => n.t === 'N1'), b = G.nz.find(n => n.t === 'N5'); const r = Math.hypot(a.pl.fx - b.pl.fx, (a.pl.fy || 0) - (b.pl.fy || 0)) - (a.flOD + b.flOD) / 2; __gl.S().ori = 'h'; __gl.calc(); return r });
+      truth('vertical receiver: N1 and N5 flanges clear each other', d >= 0) }
     // UW-9(c): 3:1 outside taper on the thicker plate when the thickness step exceeds min(1/8", thinner/4)
     for (const [pre, hd] of [['12', 'hemi'], ['12', 'tori'], ['0', 'hemi']]) { await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
       const c = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; const r = __gl.calc(); const m = __gl.cad(), sh = m.find(x => x.name === 'Shell'), bh = m.find(x => /Bottom head|Left head/.test(x.name)); const o = { ts: r.tSn, th: r.tHn, Ri: r.D / 2, sh: sh.prof, hd: bh.prof.slice(0, 3) }; S.hd = 'ell'; __gl.calc(); return o }, hd);
