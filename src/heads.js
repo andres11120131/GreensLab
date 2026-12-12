@@ -26,7 +26,7 @@ export function hGeo(h, D, t = 0, alpha = 30, Lc) {
     depth = zc + L; Rc = L; return fin({ h, D, t, Ri, Ro, zi, zo, depth, Rc, L, rk, c, zc, rj, rjo, alpha })
   }
   else if (h === 'cone') { const ta = Math.tan(a), sa = Math.sin(a); zi = r => Math.max(0, (Ri - r) / ta); zo = r => Math.max(0, (Ri - r) / ta + t / sa); depth = Ri / ta }
-  else if (h === 'flat') { zi = () => 0; zo = () => t; depth = 0 }
+  else if (h === 'flat') { zi = () => 0; zo = () => t; depth = 0; return fin({ h, D, t, Ri, Ro: Lc > D ? Lc / 2 : Ro, zi, zo, depth, Rc, alpha }) } // plate OD = shell OD (Lc) when given
   else { zi = r => Ri / 2 * Math.sqrt(Math.max(0, 1 - (r / Ri) ** 2)); zo = r => (Ri / 2 + t) * Math.sqrt(Math.max(0, 1 - (r / Ro) ** 2)); depth = Ri / 2; Rc = 0.9 * D }
   return fin({ h, D, t, Ri, Ro, zi, zo, depth, Rc, alpha });
 }
