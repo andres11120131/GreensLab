@@ -661,7 +661,7 @@ const ORI=(x,y)=>Math.round(((90-Math.atan2(y,x)*180/Math.PI)%360+360)%360)%360;
 const flW=(o,z,pads)=>{const fl=FLD()[z.p[0]]||FLD()[24];return Math.max(fl[0],(pads&&pads[z.t])||0,z.p[1])};
 // Before reinforcement: the designer's orientation (Nozzles step), and plan angles for shell nozzles of vertical vessels.
 function nzPre(o){const H=o.ori==='h',Ri=o.D/2,U=S.nzO||{};let side=0;const ANGS=[180,150,210,120,240,90,270];
- o.nz.forEach(z=>{const u=U[z.t]||{};delete z.userPos;if(z.fr0==null){const v=z.pos&&z.pos.v?z.pos.v:(o.typ==='lpr'?LPRV[z.t]:null);z.fr0=v?v[1]:0}
+ o.nz.forEach(z=>{const u=U[z.t]||{};delete z.userPos;if(!H&&o.typ!=='lpr'&&!(z.pos&&z.pos.v)&&/^(top|bottom) head/i.test(z.on||''))z.pos={...(z.pos||{}),v:[/^top/i.test(z.on)?'top':'bot',0,'']};if(z.fr0==null){const v=z.pos&&z.pos.v?z.pos.v:(o.typ==='lpr'?LPRV[z.t]:null);z.fr0=v?v[1]:0}
   if(!H){if(u.on==='shell'&&!/^shell/i.test(z.on||'')){z.on='Shell';z.pos={...(z.pos||{}),v:['side',0,z.pos&&z.pos.v?z.pos.v[2]:'']};delete z.pos.vy;if(z.el==null)z.el=Math.max(0,o.TT-SF()-z.p[1]-3)}
    if((u.on==='top'||u.on==='bot')&&(/^shell/i.test(z.on||'')||(u.on==='top')!==/top/i.test(z.on||''))){z.on=u.on==='top'?'Top head':'Bottom head';z.pos={...(z.pos||{}),v:[u.on,0,z.pos&&z.pos.v?z.pos.v[2]:'']};delete z.el}
    const head=z.pos&&z.pos.v&&['top','bot','out'].includes(z.pos.v[0])||(o.typ==='lpr'&&LPRV[z.t]&&!/^shell/i.test(z.on||''));
