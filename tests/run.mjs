@@ -8,6 +8,7 @@
 // Part 2, golden values: the main results of every preset must match tests/golden.json (relative 1e-6).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
 import { props, chartB } from '../src/materials.js';
+import { app14, flangeK, flangeFVf } from '../src/heads.js';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright') } catch (e) { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')) }
 const ROOT = path.resolve('dist'), UPDATE = process.argv.includes('--update'), GOLD = path.resolve('tests/golden.json');
@@ -118,6 +119,17 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
       const sm = cs.filter(j => j.k === 'S'); truth(`${hd}: small ends checked at the axial nozzles`, sm.length > 0); truth(`${hd}: large end ${hd === 'cone' ? 'checked' : 'replaced by the knuckle'}`, cs.some(j => j.k === 'L') === (hd === 'cone'));
       sm.forEach(j => { const a = 30 * Math.PI / 180, D = ds(S.P / S.S); near(`${hd} ${j.nz}: Δ = 89√(P/SE) (eq. 6)`, j.D, D, 1e-6); near(`${hd} ${j.nz}: f2`, j.f2, Math.abs(j.ld.P) / (2 * Math.PI * j.Rs) + Math.hypot(j.ld.Mc, j.ld.ML) / (Math.PI * j.Rs ** 2), 1e-6);
         if (30 > D) { const Qs = S.P * j.Rs / 2 + j.f2, Ar = Qs * j.Rs * Math.tan(a) * (1 - D / 30) / S.S, Ae = 0.78 * (Math.sqrt(j.Rs * j.ts) * Math.max(0, j.ts - j.t) + Math.sqrt(j.Rs * j.tc / Math.cos(a)) * Math.max(0, j.tc - j.tr)); near(`${hd} ${j.nz}: A_rS`, j.ArS, Ar, 1e-6); near(`${hd} ${j.nz}: A_eS`, j.AeS, Ae, 1e-6); truth(`${hd} ${j.nz}: ok ⇔ A_eS ≥ A_rS`, j.ok === (Ae >= Ar - 1e-9)) } }) }
+    // Appendix 14 (VIII-1 2025) by VIII-2 4.6.4: flange factors, Mo, X1 and the Table 4.6.3 criteria; scope in the app (single, central)
+    { const k = flangeK(1.5); near('VIII-2 T.4.16.4: Z(K=1.5)', k.Z, 3.25 / 1.25, 1e-9); near('VIII-2 T.4.16.4: T(K=1.5)', k.T, 1.7107, 2e-4); near('VIII-2 T.4.16.4: U(K=1.5)', k.U, 5.4516, 2e-4); near('VIII-2 T.4.16.4: Y(K=1.5)', k.Y, 4.9610, 2e-4);
+      const v = flangeFVf(1, 2); near('VIII-2 T.4.16.5: V(no hub) ≈ App. 2 0.550', v.V, 0.550103, 0.005); truth('VIII-2 T.4.16.5: f = 1 without a hub', v.f === 1);
+      const g = { P: 250, S: 20000, A: 25, Bs: 24.125, g0s: 0.4375, Bn: 13, g0n: 0.4 }, r2 = app14({ ...g, t: 2 }), r3 = app14({ ...g, t: 3 }), R = (g.Bs - g.Bn) / 2 - g.g0n;
+      near('App. 14: Mo by eq. 4.6.10', r2.Mo, 0.785 * g.Bn ** 2 * g.P * (R + g.g0n / 2) + 0.785 * (g.Bs ** 2 - g.Bn ** 2) * g.P * (R + g.g0n) / 2, 1e-9);
+      near('App. 14: X1 by eq. 4.6.15', r2.X1, (r2.Mo - r2.MH * (1 + r2.Fs * 2 / Math.sqrt(g.Bs * g.g0s))) / r2.Mo, 1e-9); near('App. 14: S_HO = X1·S_H', r2.SHO, r2.X1 * r2.SH, 1e-9);
+      truth('App. 14: ok ⇔ every Table 4.6.3 criterion met', r2.ok === r2.chk.every(c => c.v <= c.lim + 1e-6) && r3.ok === r3.chk.every(c => c.v <= c.lim + 1e-6)); truth('App. 14: a thicker head lowers the governing stress', r3.gov.v < r2.gov.v);
+      truth('App. 14: no-nozzle case sets S_H = S_R = 0', app14({ ...g, t: 2, nozzle: false }).SHO === 0);
+      await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+      const a = await p.evaluate(() => { const S = __gl.S(); S.hd = 'flat'; const r = __gl.calc(), z = r.nz.find(z => /Top head/.test(z.on)), big = { ...z, p: [24, 24, 23.25, 'std'], pos: { ...z.pos, v: ['top', 0, ''], vy: 0 } }, o = { one: __gl.rf({ ...r, nz: [big] })[0], two: __gl.rf({ ...r, nz: [big, { ...z, t: 'NX', pos: { ...z.pos, v: ['top', 0.6, ''] } }] })[0], off: __gl.rf({ ...r, nz: [{ ...big, pos: { ...big.pos, v: ['top', 0.5, ''] } }] })[0] }; S.hd = 'ell'; __gl.calc(); return JSON.parse(JSON.stringify(o)) });
+      truth('App. 14: a single central opening > D/2 is computed', !!a.one.a14 && /Appendix 14/.test(a.one.txt)); truth('App. 14: a second opening in the head is out of scope', !a.two.a14 && /shares the head/.test(a.two.txt)); truth('App. 14: an off-axis opening is out of scope', !a.off.a14 && /not on the head axis/.test(a.off.txt)) }
     // UW-9(c): 3:1 outside taper on the thicker plate when the thickness step exceeds min(1/8", thinner/4)
     for (const [pre, hd] of [['12', 'hemi'], ['12', 'tori'], ['0', 'hemi']]) { await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
       const c = await p.evaluate((hd) => { const S = __gl.S(); S.hd = hd; const r = __gl.calc(); const m = __gl.cad(), sh = m.find(x => x.name === 'Shell'), bh = m.find(x => /Bottom head|Left head/.test(x.name)); const o = { ts: r.tSn, th: r.tHn, Ri: r.D / 2, sh: sh.prof, hd: bh.prof.slice(0, 3) }; S.hd = 'ell'; __gl.calc(); return o }, hd);
