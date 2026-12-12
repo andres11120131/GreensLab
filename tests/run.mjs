@@ -97,6 +97,35 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
       truth(`preset ${pre} pump stop rise ≤ coil holdup`, t.sg.stop.vMax <= VN + r.vSurge + 1e-6); truth(`preset ${pre} start-up dip ≤ coil holdup`, t.sg.startup.vMin >= VN - r.vSurge - 1e-6) }
     if (t.pd) near(`preset ${pre} pump-down time`, t.pd.tEnd, (S.chg - Math.min(r.charge, S.chg)) / ((r.mTot ?? r.mSys) * S.pdR / 100), 1e-6);
   } }
+// v0.24 hand checks: Appendix 1-5(d) Table 1-5.1 interpolation and A_rL / A_eL, UG-39 flat-head openings (t2 with 2C capped at 0.50,
+// every opening passes by area, by thickness or with a pad that closes the area), standby unit Q = UA·(Ta − Tsat at the hold
+// pressure), load steps return to NLL and the step-up rise is at most the holdup difference; variants, JSON round trip, targets
+{ const T15 = [[0.001, 11], [0.002, 15], [0.003, 18], [0.004, 21], [0.005, 23], [0.006, 25], [0.007, 27], [0.008, 28.5], [0.009, 30]], dl = x => { if (x <= T15[0][0]) return T15[0][1]; if (x >= 0.009) return 30; for (let i = 1; i < T15.length; i++) if (x <= T15[i][0]) { const [a, A] = T15[i - 1], [b, B] = T15[i]; return A + (B - A) * (x - a) / (b - a) } };
+  for (const P of [null, 40]) {
+    await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+    const { cj, S, ha } = await p.evaluate((P) => { const S = __gl.S(); S.hd = 'cone'; S.ha = 30; if (P) S.P = P; const r = __gl.calc(); const out = { cj: JSON.parse(JSON.stringify(r.cj)), S: JSON.parse(JSON.stringify(S)), ha: S.ha }; S.hd = 'ell'; return out }, P);
+    const x = S.P / (S.S * S.E), D = dl(x); near(`cone junction P=${S.P}: Δ from Table 1-5.1`, cj.D, D, 1e-6);
+    if (ha > D) { const a = ha * Math.PI / 180, QL = S.P * cj.RL / 2, Ar = QL * cj.RL * Math.tan(a) * (1 - D / ha) / (S.S * S.E), Ae = Math.max(0, cj.ts - cj.t) * Math.sqrt(cj.RL * cj.ts) + Math.max(0, cj.tc - cj.tr) * Math.sqrt(cj.RL * cj.tc / Math.cos(a));
+      near(`cone junction P=${S.P}: A_rL`, cj.ArL, Ar, 1e-6); near(`cone junction P=${S.P}: A_eL`, cj.AeL, Ae, 1e-6); truth(`cone junction P=${S.P}: ok ⇔ A_eL ≥ A_rL`, cj.ok === (Ae >= Ar - 1e-9)) }
+    else truth(`cone junction P=${S.P}: no reinforcement when α ≤ Δ`, cj.need === false && cj.ok === true) }
+  await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+  const { r, S } = await p.evaluate(() => { const S = __gl.S(); S.hd = 'flat'; const r = JSON.parse(JSON.stringify(__gl.calc(), (k, v) => typeof v === 'function' ? undefined : v)); const o = { r, S: JSON.parse(JSON.stringify(S)) }; S.hd = 'ell'; __gl.calc(); return o });
+  const CA = S.CA, Dc = r.D + 2 * CA, m = Math.min(1, (S.P * (r.D / 2 + CA) / (S.S * S.E - 0.6 * S.P)) / (r.tSn - CA)), C = Math.max(0.2, 0.33 * m), t2 = Dc * Math.sqrt(Math.min(2 * C, 0.5) * S.P / (S.S * (S.Eh ?? S.E)));
+  const fr = r.rf.filter(x => x.flat && !x.big); truth('flat head: openings checked by UG-39', fr.length > 0);
+  fr.forEach(x => { near(`flat head ${x.t}: UG-39(c)(2) t2`, x.t2, t2, 1e-6); truth(`flat head ${x.t}: passes by area, thickness or pad`, x.Av >= x.A - 1e-9 || x.alt || (x.pad && x.Avt >= x.A - 1e-6)) });
+  const SRC = fs.readFileSync(path.resolve('src/main.js'), 'utf8'), TB = n => JSON.parse(SRC.match(new RegExp('const ' + n + '=(\\[\\[.*?\\]\\]);'))[1]);
+  for (const pre of ['0', '12']) {
+    await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
+    const { r, S } = await p.evaluate(() => ({ r: JSON.parse(JSON.stringify(__gl.R(), (k, v) => typeof v === 'function' ? undefined : v)), S: JSON.parse(JSON.stringify(__gl.S())) }));
+    const a = TB(S.ref === 'co2' ? 'CO2' : 'NH3'), Ph = S.P * (S.pHold ?? 90) / 100 + 14.696; let Th = null; for (let i = 1; i < a.length; i++) if (a[i][1] >= Ph) { Th = a[i - 1][0] + (a[i][0] - a[i - 1][0]) * (Ph - a[i - 1][1]) / (a[i][1] - a[i - 1][1]); break }
+    const sb = r.tr.sb; if (Th != null) near(`preset ${pre} standby unit Q = UA·(Ta − Tsat)`, sb.Q, Math.max(0, r.tr.UA * (r.tr.Ta - Th)), 0.02);
+    const g = r.tr.sg; if (g) { near(`preset ${pre} load step up returns to NLL`, g.loadUp.pts.at(-1).h, r.L.NLL, 0.03); near(`preset ${pre} load step down returns to NLL`, g.loadDown.pts.at(-1).h, r.L.NLL, 0.03);
+      truth(`preset ${pre} load step up rise ≤ holdup difference`, g.loadUp.vMax <= g.VN + (g.Il - r.vSurge) + 1e-6); truth(`preset ${pre} part-load holdup > full-load holdup`, g.Il > r.vSurge) } }
+  // variants and the design file
+  await p.$eval('#preset', (e) => { e.value = '0'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+  const v = await p.evaluate(() => __gl.v24());
+  truth('variants: comparison lists results and the changed input', v.rows > 25 && v.diff.includes('Dsel')); truth('design JSON round trip keeps inputs and variants', v.round); truth('design JSON import rejects a foreign file', v.reject);
+  truth('optimizer target: every feasible trial meets it', v.cons); truth('optimizer matrix built', v.mx); truth('optimizer continuous refinement within its range and no worse', v.cr) }
 truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
 if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
 // optimizer on preset 0: the best feasible budget is never above the current design, feasible trials have no failing check, and
