@@ -3197,7 +3197,7 @@ export const ES = {
 "Y, T, U, Z by VIII-2 Table 4.16.4": "Y, T, U, Z por VIII-2 Tabla 4.16.4",
 "Table 4.16.5, no hub (X_{h} = 2)": "Tabla 4.16.5, sin cubo (X_{h} = 2)",
 "Table 4.16.5, no hub": "Tabla 4.16.5, sin cubo",
-"ASME VIII-1 Mandatory Appendix 14, by VIII-2 4.6.4 (Tables 4.6.2 and 4.6.3), S_{ho} = S at design temperature. Nozzle taken as integrally attached (full penetration); head-to-shell joint taken as integral or full-penetration per Appendix 14.": "ASME VIII-1 Apéndice Obligatorio 14, por VIII-2 4.6.4 (Tablas 4.6.2 y 4.6.3), S_{ho} = S a la temperatura de diseño. Boquilla tomada como unida integralmente (penetración completa); unión cabezal-cuerpo tomada como integral o de penetración completa según el Apéndice 14.",
+"ASME VIII-1 Mandatory Appendix 14, by VIII-2 4.6.4 (Tables 4.6.2 and 4.6.3), S_{ho} = allowable stress of the nozzle neck at design temperature (S for the shell hub). Nozzle taken as integrally attached (full penetration); head-to-shell joint taken as integral or full-penetration per Appendix 14.": "ASME VIII-1 Apéndice Obligatorio 14, por VIII-2 4.6.4 (Tablas 4.6.2 y 4.6.3), S_{ho} = esfuerzo admisible del cuello de la boquilla a la temperatura de diseño (S para el cubo del cuerpo). Boquilla tomada como unida integralmente (penetración completa); unión cabezal-cuerpo tomada como integral o de penetración completa según el Apéndice 14.",
 "Ch. 3, d ≤ D/2 by UG-39; a single central opening > D/2 by Appendix 14 (VIII-2 4.6.4)": "Cap. 3, d ≤ D/2 por UG-39; una sola abertura central > D/2 por el Apéndice 14 (VIII-2 4.6.4)",
 // v0.25: toriconical heads, Appendix 1-5 small end and axial loads
 "Toriconical": "Toricónico",
