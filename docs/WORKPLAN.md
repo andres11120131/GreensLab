@@ -72,6 +72,12 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.24.3 (2026-12-12; Carlos: flat heads in the STEP were 2 in away from the shell, and the bottom plate cut the legs)
+- Flat and conical heads have no straight flange, so the shell now runs the full T/T in the CAD model (SF() = 0 for them). The same applies to the shell weight, the seam length and the drawing's flange marks.
+- The flat plate's OD is now the shell OD (hGeo flat with Lc > D). Before, it was Ri + t, so a thick plate stuck out past the shell and into the legs.
+- Legs sit on the larger of the shell OD and the head OD.
+- __gl.cad() returns the CAD parts (debug).
+
 ## v0.24.2 (2026-12-12; Carlos saw the level faces overlap in the 3D Levels mode)
 - Levels mode: bands are open tubes with one disc per level (LALL, NLL, LAH, LAHH), so two faces never share a plane; band materials do not write depth, so the coloured triangles where transparent faces met are gone.
 
