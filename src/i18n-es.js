@@ -2863,7 +2863,7 @@ export const ES = {
 "ASME VIII# UG# with the external pressure (UG#(a)).": "ASME VIII# UG# con la presión externa (UG#(a)).",
 "MAWP ≥ design pressure: NOT met.": "MAWP ≥ presión de diseño: NO se cumple.",
 "Cone half-apex angle α": "Semiángulo del vértice del cono α",
-"Conical heads: UG#(g) up to #°; above that Appendix ##(g)": "Cabezales cónicos: UG#(g) hasta #°; por encima, Apéndice ##(g)",
+"Conical heads: UG#(f) up to #°; above that Appendix ##(g), or a toriconical head (UG#(g))": "Cabezales cónicos: UG#(f) hasta #°; por encima, Apéndice ##(g) o un cabezal toricónico (UG#(g))",
 "Cone as a cylinder (UG#(f)) A · B": "Cono como cilindro (UG#(f)) A · B",
 "Flat heads (UG# with the external pressure)": "Cabezales planos (UG# con la presión externa)",
 "Conical heads: the cone-to-shell junction (Appendix ##) is not computed here. Check its reinforcement by hand or with FEA.": "Cabezales cónicos: la unión cono-casco (Apéndice ##) no se calcula aquí. Verifique su refuerzo a mano o con FEA.",
@@ -3355,6 +3355,7 @@ export const ES_RX = [
   ...[/^embedment to develop /, /^bolts with ductile embedment/, /^Not computed: L\/D /, /^simply supported beam/].map(re => [re, (m) => PH.reduce((a, [f, t]) => a.split(f).join(t), m.input)]),
   [/^(.+?)\. (.+ T\/T), (vertical|horizontal), (\d+:\d+) semi-elliptical heads, (\S+) \((R-?\d+)\) service\. Design to ASME BPVC Section VIII, Division (\d+)\.$/, (m, tr) => `${tr(m[1])}. ${m[2]}, ${m[3]}, cabezales semielípticos ${m[4]}, servicio ${m[5]} (${m[6]}). Diseño según ASME BPVC Sección VIII, División ${m[7]}.`],
   [/^(.+?)\. (.+ T\/T), (vertical|horizontal)\. ASME VIII-(\d)\.$/, (m, tr) => `${tr(m[1])}. ${m[2]}, ${m[3]}. ASME VIII-${m[4]}.`],
+  [/^(\[check\] )?Head-to-shell joint: the head is (.+?) in thicker than the shell, so UW-9\(c\) needs a 3:1 taper (.+?) long on the head, but the straight flange is (.+?)\. Use a straight flange of at least (.+?) so the taper stays out of the knuckle \(UG-32\(m\)\)\.$/, (m) => `${m[1]||''}Unión cabezal-cuerpo: el cabezal es ${m[2]} in más grueso que el cuerpo, así que UW-9(c) pide un chaflán 3:1 de ${m[3]} en el cabezal, pero la ceja recta mide ${m[4]}. Use una ceja recta de al menos ${m[5]} para que el chaflán no entre en la rodilla (UG-32(m)).`],
   [/^(\[check\] )?Head straight flange (.+?): minimum head thickness after forming \((.+?)\) is below the shell requirement \((.+?)\); the straight flange must meet the cylinder rule \((UG-?\d+)\)\.$/, (m) => `${m[1]||''}Ceja recta del cabezal ${m[2]}: el espesor mínimo del cabezal después del formado (${m[3]}) es menor que el requerido para el casco (${m[4]}); la ceja recta debe cumplir la regla del cilindro (${m[5]}).`],
   // v0.14: long dynamic rows of the supports, lugs and vortex checks (phrase substitution keeps the numbers as they are)
   ...[

@@ -1,6 +1,6 @@
 {
   "name": "greens-lab",
-  "version": "0.25.5",
+  "version": "0.25.6",
   "description": "Green's Lab — NH3 vessel design (recirculators and HP receivers)",
   "scripts": {
     "dev": "vite",
