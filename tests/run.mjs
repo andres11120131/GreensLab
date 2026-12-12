@@ -79,6 +79,24 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
   near(`${hd} head t`, r.tH, f(P, Dc, SE, o)); truth(`${hd} head plate ≥ t + CA, or flagged at the plate list limit`, r.tHf + 1e-9 >= r.tH + CA || r.W.some(w => w.sev === 'r' && /plate list limit/.test(w.t)));
   truth(`${hd} head limits listed`, Array.isArray(r.hk.lim) && r.hk.lim.length > 0); truth(`${hd} GA, report and BOM build${err ? ': ' + err.slice(0, 200) : ''}`, !err);
 }
+// transients, hand checks: the energy balance closes over the stepped path (properties re-read here from the table in src/main.js),
+// the relief temperature is the saturation temperature at the set pressure, the surge returns to NLL, a pump stop cannot raise the
+// level by more than the coil holdup, and the pump-down time is (charge − NLL inventory) / flow
+{ const SRC = fs.readFileSync(path.resolve('src/main.js'), 'utf8'), TB = n => JSON.parse(SRC.match(new RegExp('const ' + n + '=(\\[\\[.*?\\]\\]);'))[1]);
+  const satOf = a => F => { const rw = (x, y, t) => { const L = k => x[k] + (y[k] - x[k]) * t; return { P: L(1), rl: L(2), rv: L(3), hl: L(4), hv: L(5) } }; if (F <= a[0][0]) return rw(a[0], a[0], 0); if (F >= a[a.length - 1][0]) return rw(a[a.length - 1], a[a.length - 1], 0); const i = Math.floor((F - a[0][0]) / 5); return rw(a[i], a[i + 1], (F - a[i][0]) / 5) };
+  for (const pre of ['0', '5', '12', '13']) {
+    await p.$eval('#preset', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })) }, pre); await p.waitForTimeout(150);
+    const { r, S } = await p.evaluate(() => ({ r: JSON.parse(JSON.stringify(__gl.R(), (k, v) => typeof v === 'function' ? undefined : v)), S: JSON.parse(JSON.stringify(__gl.S())) }));
+    const t = r.tr, ss = t.ss, sat = satOf(TB(S.ref === 'co2' ? 'CO2' : 'NH3')), J = 144 / 778.169, v = r.vol / t.M;
+    const u = T => { const q = sat(T), ul = q.hl - q.P * J / q.rl, uv = q.hv - q.P * J / q.rv, x = (v - 1 / q.rl) / (1 / q.rv - 1 / q.rl); return ul + x * (uv - ul) };
+    if (ss.pts.length > 1) { let Q = 0; for (let i = 1; i < ss.pts.length; i++) { const a = ss.pts[i - 1], c = ss.pts[i]; Q += (c.t - a.t) * (t.UA * (S.Tamb - (a.T + c.T) / 2) - t.Qsb) }
+      const e0 = ss.pts[0], e1 = ss.pts[ss.pts.length - 1]; near(`preset ${pre} standstill energy balance`, Q, t.M * (u(e1.T) - u(e0.T)) + r.dry * 0.11 * (e1.T - e0.T), 0.01) }
+    if (ss.Trel != null) near(`preset ${pre} relief temperature = Tsat at the set pressure`, sat(ss.Trel).P - 14.696, S.P, 1e-4);
+    truth(`preset ${pre} standstill ends below the set pressure`, ss.sEnd.P <= S.P + 0.5);
+    if (t.sg) { const L = r.L, VN = t.sg.VN; near(`preset ${pre} start-up returns to NLL`, t.sg.startup.pts.at(-1).h, L.NLL, 0.03); near(`preset ${pre} defrost returns to NLL`, t.sg.defrost.pts.at(-1).h, L.NLL, 0.03);
+      truth(`preset ${pre} pump stop rise ≤ coil holdup`, t.sg.stop.vMax <= VN + r.vSurge + 1e-6); truth(`preset ${pre} start-up dip ≤ coil holdup`, t.sg.startup.vMin >= VN - r.vSurge - 1e-6) }
+    if (t.pd) near(`preset ${pre} pump-down time`, t.pd.tEnd, (S.chg - Math.min(r.charge, S.chg)) / ((r.mTot ?? r.mSys) * S.pdR / 100), 1e-6);
+  } }
 truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
 if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
 // optimizer on preset 0: the best feasible budget is never above the current design, feasible trials have no failing check, and

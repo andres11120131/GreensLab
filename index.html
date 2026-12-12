@@ -11,7 +11,7 @@
    PICTURE: live elevation of the recirculator with levels, nozzles and pump.
    COLOUR/TYPE: frost cyan on charcoal (cold side of the plant), mill green for the brand, amber/coral for checks; Barlow Semi Condensed + Inter.
    LAYOUT: brand bar, step rail, inputs left, drawing right, KPI strip under the drawing. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#0d1315);--panel:light-dark(#ffffff,#141c1f);--panel2:light-dark(#eaf0ef,#1a2428);--ink:light-dark(#13201f,#e4eeec);--mute:light-dark(#566866,#8ea29f);--line:light-dark(#d3dddb,#25343a);--acc:light-dark(#0f5a36,#7fcf9f);--mill:light-dark(#1f6b45,#62b897);--brand:light-dark(#0d4a2a,#9fd6b3);--warn:light-dark(#a35f00,#f2b544);--bad:light-dark(#c2381f,#ff6f59);--liq:light-dark(#c6e8ee,#1b4750);--steel:light-dark(#edf2f2,#223035);--hd:'Barlow Semi Condensed',system-ui,sans-serif}
+:root{color-scheme:light dark;--s1:light-dark(#2a62c4,#6b96e6);--s2:light-dark(#c06a12,#cc7d34);--s3:light-dark(#8a4bc8,#a97ae0);--bg:light-dark(#f2f5f4,#0d1315);--panel:light-dark(#ffffff,#141c1f);--panel2:light-dark(#eaf0ef,#1a2428);--ink:light-dark(#13201f,#e4eeec);--mute:light-dark(#566866,#8ea29f);--line:light-dark(#d3dddb,#25343a);--acc:light-dark(#0f5a36,#7fcf9f);--mill:light-dark(#1f6b45,#62b897);--brand:light-dark(#0d4a2a,#9fd6b3);--warn:light-dark(#a35f00,#f2b544);--bad:light-dark(#c2381f,#ff6f59);--liq:light-dark(#c6e8ee,#1b4750);--steel:light-dark(#edf2f2,#223035);--hd:'Barlow Semi Condensed',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -206,7 +206,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .viewer>*{flex-shrink:0}@media(max-width:1000px){.viewer .propv{display:none}.rview header h2{font-size:20px}}@media(min-width:1001px){.mobonly{display:none}}.propv{margin-top:14px}.propv>.card{margin:0}.riskv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px}.riskv:empty{display:none}
 .rvh{display:flex;gap:10px;align-items:baseline;padding:2px 0 4px}.rvh span{color:var(--mute);font-size:12px;flex:1}.lnk{all:unset;cursor:pointer;color:var(--acc);font-size:13px;font-weight:600}.lnk:focus-visible{outline:2px solid var(--acc)}
 .risk.cmp button{padding:5px 2px;font-size:13px}
-.ptab tr.xt td{background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--mute)}.ptab tr.key td{font-weight:600}.ptab .xtf{display:block;color:var(--warn);font-size:11.5px;font-weight:600}
+.tch{width:100%;max-width:640px;height:auto;display:block;margin:4px 0}.tch .hit:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}.tleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:2px 0 4px}.tleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.ptab tr.xt td{background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--mute)}.ptab tr.key td{font-weight:600}.ptab .xtf{display:block;color:var(--warn);font-size:11.5px;font-weight:600}
 .rview{padding:2vh 1.5vw}.rview>div{width:min(1700px,100%);height:96vh;display:flex;flex-direction:column}
 .rvg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;min-height:0;flex:1}
 .rvg nav{overflow-y:auto;border-right:1px solid var(--line);padding-right:10px;display:flex;flex-direction:column;gap:2px}
