@@ -87,4 +87,4 @@ Estos Términos se rigen por las leyes de [PAÍS]. Para cualquier controversia, 
 
 ## 15. Contacto
 
-Para dudas sobre estos Términos, escriba a [CORREO DE CONTACTO].
+Para dudas sobre estos Términos, escriba a Apps.service.us@gmail.com.

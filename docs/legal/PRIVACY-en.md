@@ -7,7 +7,7 @@ This Policy explains what information Green's Lab (the "App") handles, where it 
 ## 1. Summary
 
 - The App works offline. It has no user accounts, no servers of its own, no advertising, no analytics and no telemetry.
-- Everything you enter is kept only on your device. The Owner does not receive, see or store your data.
+- Everything you enter is kept only on your device. The Owner does not receive, see or store your data, except the feedback you choose to email.
 - Files you export (PDF, DXF, STEP, STL, 3MF, CSV, JSON) go only where you choose to save or send them.
 
 ## 2. Information the App keeps on your device
@@ -43,6 +43,10 @@ The App does not use the camera, microphone, location, contacts or advertising i
 
 If you download the App from GitHub, Google Play or another store or site, that provider may collect information under its own privacy policy (for example account data, download data or operating-system crash reports). The Owner does not control or receive that information, other than any aggregate statistics those platforms give developers.
 
+## 6a. Feedback you choose to send
+
+If you use "Send feedback", the App only opens your email app with a prefilled message (your text and, if you leave it ticked, technical data: version, platform, language, units and vessel type). Nothing is sent until you review it and press Send in your email app. The Owner receives that email and any files or screenshots you choose to attach; they are used only to answer you and improve the App, and kept only as long as needed for that. You can ask for them to be deleted by writing to the contact in section 13.
+
 ## 7. Third-party data you enter
 
 If you enter personal data of other people (for example a client contact or the drawing checker's name), you decide what to enter and what to use it for, and you are responsible for having a lawful basis to do so under applicable law. The Owner has no access to that data.
@@ -74,4 +78,4 @@ If a future version changes how information is handled (for example by adding cl
 
 ## 13. Contact
 
-For questions about this Policy, write to [CONTACT EMAIL].
+For questions about this Policy, write to Apps.service.us@gmail.com.
