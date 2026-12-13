@@ -2,6 +2,10 @@
 // Keys are the English text with numbers replaced by '#'. Code references (ASME, UG-xx, IIAR, NPS/DN) stay as they are.
 // Built from every string rendered in the app and its PDFs (all presets, steps, views, US and SI); add new strings here.
 export const ES = {
+"Neck schedule": "Cédula del cuello",
+"chosen": "elegida",
+"Auto: lightest of Sch #/#/# that meets UG#, then a pad if UG# needs one": "Auto: la más ligera entre Sch #/#/# que cumple UG#, y placa si UG# la requiere",
+"A neck schedule (Sch #, # or XXS) can be chosen for each nozzle in the Nozzle orientation card; UG#, UG#, velocity, flange bore, weight, BOM, price and drawing then use it.": "En la tarjeta Orientación de boquillas se puede elegir la cédula del cuello de cada boquilla (Sch #, # o XXS); UG#, UG#, la velocidad, el barreno de la brida, el peso, la lista de materiales, el precio y el plano usan entonces esa cédula.",
 "History": "Historial",
 "Undo": "Deshacer",
 "Redo": "Rehacer",
@@ -3301,6 +3305,11 @@ const HSES = n => n === 'HEMI' ? 'hemisféricos' : n === 'FLAT' ? 'planos' : n.s
 const DH = s => String(s).replace(/\bdays\b/g, 'días').replace(/\bnever\b/g, 'nunca');
 const TPRE = s => s === 'At standstill' ? 'En paro' : 'En paro después del pump-down';
 export const ES_RX = [
+  // texts with a chosen XXS neck: translate as if the schedule were a number, then put XXS back
+  [/Sch XXS/, (m, tr) => { const k = m.input.replace(/Sch XXS/g, 'Sch 9999'), v = tr(k, true); return v !== k ? v.replace(/Sch 9999/g, 'Sch XXS') : null }],
+  [/^((?:\[check\] |\[!\] )?\S+) needs a (.+?) reinforcing pad \(UG-37\)\.(?: (?:(No heavier neck schedule avoids it\.)|Without a pad: Sch (\S+) neck(?:, velocity (.+?)(?:, above the (.+?) limit| of (.+?)))?\.))?$/, (m) => `${m[1]} necesita placa de refuerzo de ${m[2].replace(' OD', ' de diámetro')} (UG-37).${m[3] ? ' Ninguna cédula más pesada del cuello la evita.' : m[4] ? ` Sin placa: cuello Sch ${m[4]}${m[5] ? `, velocidad ${m[5]}${m[6] ? `, excede el límite de ${m[6]}` : ` de ${m[7]}`}` : ''}.` : ''}`],
+  [/^((?:\[check\] |\[!\] )?\S+): Sch (\S+) neck chosen, velocity (.+?) is above the (.+?) limit\.$/, (m) => `${m[1]}: cuello Sch ${m[2]} elegido; la velocidad de ${m[3]} excede el límite de ${m[4]}.`],
+  [/^((?:\[check\] |\[!\] )?\S+): Sch (\S+) neck wall (.+?) is over (.+?), beyond the UG-20\(f\) exemption; check UCS-66 for the neck and the WN flange\.$/, (m) => `${m[1]}: la pared del cuello Sch ${m[2]} de ${m[3]} supera ${m[4]}, fuera de la exención de UG-20(f); revisar UCS-66 para el cuello y la brida WN.`],
   [/^(Undone|Redone): (.+)$/, (m) => `${m[1] === 'Undone' ? 'Deshecho' : 'Rehecho'}: ${m[2].replace(/^(\d+) inputs changed$/, '$1 datos cambiados')}`],
   [/^(.+?) a year × (.+?) years$/, (m) => `${m[1]} por año × ${m[2]} años`],
   [/^(.+?) hot-gas cycles a day × 365 × (.+?) years$/, (m) => `${m[1]} ciclos de gas caliente por día × 365 × ${m[2]} años`],
