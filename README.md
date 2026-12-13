@@ -2,6 +2,8 @@
 
 ![Green's Lab](src/assets/logo-green.png)
 
+**Laboratorio digital** · Digital laboratory
+
 NH₃ vessel design for industrial refrigeration, named for George Green, the Nottingham miller-mathematician.
 
 Green's Lab sizes seven ammonia vessel types:
@@ -94,6 +96,7 @@ public/icon.svg           app icon source
 src-tauri/                Windows desktop shell (Tauri 2)
 android/                  Android shell (Capacitor 6)
 .github/workflows/        CI builds for the Windows installer and APK
+docs/arquitectura/        architecture and design-flow diagrams (Archify, Spanish)
 ```
 
 ## Next steps

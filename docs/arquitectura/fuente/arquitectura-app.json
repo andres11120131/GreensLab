@@ -1,0 +1,423 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Green's Lab · Arquitectura de la app",
+  "locale": "es",
+  "output": "docs/arquitectura/arquitectura-app.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/andres11120131/greenslab",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "30831428d0febc8d9732789bfdc7c564eb13161c"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Interfaz"
+    },
+    "backend": {
+     "label": "Cálculo y exportación"
+    },
+    "database": {
+     "label": "Almacenamiento local"
+    },
+    "cloud": {
+     "label": "Plataforma de destino"
+    },
+    "security": {
+     "label": "PDF/A y firma"
+    },
+    "external": {
+     "label": "Usuario"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "user",
+   "type": "external",
+   "label": "Ingeniero",
+   "sublabel": "datos del proyecto",
+   "pos": [
+    40,
+    40
+   ],
+   "size": [
+    130,
+    64
+   ]
+  },
+  {
+   "id": "ui",
+   "type": "frontend",
+   "label": "Interfaz",
+   "sublabel": "pasos · SVG · 3D Three.js",
+   "tag": "index.html + main.js",
+   "pos": [
+    300,
+    40
+   ],
+   "size": [
+    180,
+    72
+   ],
+   "sources": [
+    {
+     "path": "index.html",
+     "line": 82,
+     "end_line": 264,
+     "label": "pantalla"
+    },
+    {
+     "path": "src/main.js",
+     "line": 2225,
+     "end_line": 2225,
+     "label": "all(): recalcula y redibuja"
+    },
+    {
+     "path": "src/main.js",
+     "line": 1855,
+     "end_line": 1895,
+     "label": "modelo 3D"
+    }
+   ]
+  },
+  {
+   "id": "engine",
+   "type": "backend",
+   "label": "Motor de cálculo",
+   "sublabel": "calc(): 7 tipos de recipiente",
+   "tag": "proceso + ASME VIII-1",
+   "pos": [
+    610,
+    40
+   ],
+   "size": [
+    190,
+    72
+   ],
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 775,
+     "end_line": 803,
+     "label": "calc()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 804,
+     "end_line": 857,
+     "label": "calcLPR()"
+    }
+   ]
+  },
+  {
+   "id": "exporters",
+   "type": "backend",
+   "label": "Exportadores",
+   "sublabel": "reporte · plano GA · STEP",
+   "tag": "carga diferida",
+   "pos": [
+    930,
+    40
+   ],
+   "size": [
+    190,
+    72
+   ],
+   "sources": [
+    {
+     "path": "src/report.js",
+     "line": 10,
+     "end_line": 91,
+     "label": "memoria de cálculo"
+    },
+    {
+     "path": "src/drawing.js",
+     "line": 12,
+     "end_line": 218,
+     "label": "plano GA PDF/DXF"
+    },
+    {
+     "path": "src/occ.js",
+     "line": 40,
+     "end_line": 105,
+     "label": "STEP con OpenCascade"
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "type": "database",
+   "label": "localStorage",
+   "sublabel": "diseños, proyectos, empresa",
+   "pos": [
+    300,
+    230
+   ],
+   "size": [
+    180,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 71,
+     "end_line": 79,
+     "label": "lectura y guardado"
+    }
+   ]
+  },
+  {
+   "id": "modules",
+   "type": "backend",
+   "label": "Módulos de código",
+   "sublabel": "materiales II-D · cabezales · transitorios",
+   "pos": [
+    585,
+    230
+   ],
+   "size": [
+    240,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src/materials.js",
+     "line": 21,
+     "end_line": 87,
+     "label": "esfuerzos II-D 2025"
+    },
+    {
+     "path": "src/heads.js",
+     "line": 11,
+     "end_line": 190,
+     "label": "UG-32, Ap. 1-5, Ap. 14"
+    },
+    {
+     "path": "src/transients.js",
+     "line": 19,
+     "end_line": 117,
+     "label": "paro, oleaje, pump-down"
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "type": "security",
+   "label": "saveFile()",
+   "sublabel": "PDF/A-2b + firma opcional",
+   "pos": [
+    930,
+    230
+   ],
+   "size": [
+    190,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 2030,
+     "end_line": 2034,
+     "label": "guardar según plataforma"
+    },
+    {
+     "path": "src/pdfa.js",
+     "line": 37,
+     "end_line": 78,
+     "label": "PDF/A"
+    },
+    {
+     "path": "src/sign.js",
+     "line": 17,
+     "end_line": 36,
+     "label": "firma CMS"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "type": "cloud",
+   "label": "Windows",
+   "sublabel": "Tauri · Guardar como",
+   "pos": [
+    700,
+    420
+   ],
+   "size": [
+    170,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src-tauri/src/lib.rs",
+     "line": 5,
+     "end_line": 39,
+     "label": "comando save_pdf"
+    }
+   ]
+  },
+  {
+   "id": "android",
+   "type": "cloud",
+   "label": "Android",
+   "sublabel": "Capacitor · Compartir",
+   "pos": [
+    940,
+    420
+   ],
+   "size": [
+    170,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 2032,
+     "end_line": 2033,
+     "label": "Filesystem + Share"
+    },
+    {
+     "path": "capacitor.config.json",
+     "line": 1,
+     "end_line": 1
+    }
+   ]
+  },
+  {
+   "id": "web",
+   "type": "cloud",
+   "label": "Navegador",
+   "sublabel": "descarga directa",
+   "pos": [
+    1180,
+    420
+   ],
+   "size": [
+    150,
+    64
+   ],
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 2034,
+     "end_line": 2034,
+     "label": "Blob + descarga"
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Todo corre en el dispositivo, sin servidor",
+   "wraps": [
+    "ui",
+    "engine",
+    "exporters",
+    "store",
+    "modules",
+    "save"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "user-ui",
+   "from": "user",
+   "to": "ui",
+   "label": "edita datos",
+   "variant": "emphasis"
+  },
+  {
+   "id": "ui-engine",
+   "from": "ui",
+   "to": "engine",
+   "label": "all() → calc()",
+   "variant": "emphasis"
+  },
+  {
+   "id": "engine-exp",
+   "from": "engine",
+   "to": "exporters",
+   "label": "resultado R",
+   "variant": "emphasis"
+  },
+  {
+   "id": "ui-store",
+   "from": "ui",
+   "to": "store",
+   "label": "guarda y abre",
+   "variant": "dashed"
+  },
+  {
+   "id": "engine-mod",
+   "from": "engine",
+   "to": "modules",
+   "label": "tablas y fórmulas"
+  },
+  {
+   "id": "exp-save",
+   "from": "exporters",
+   "to": "save",
+   "label": "bytes del archivo",
+   "variant": "emphasis"
+  },
+  {
+   "id": "save-win",
+   "from": "save",
+   "to": "win",
+   "label": "invoke"
+  },
+  {
+   "id": "save-android",
+   "from": "save",
+   "to": "android",
+   "label": "Share"
+  },
+  {
+   "id": "save-web",
+   "from": "save",
+   "to": "web",
+   "label": "descarga"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Una sola base de código",
+   "items": [
+    "Vite + JavaScript; la misma app web va dentro de Tauri (Windows) y Capacitor (Android)",
+    "Funciona sin conexión; los diseños quedan en el equipo"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Salidas",
+   "items": [
+    "Memoria de cálculo, hoja de datos, propuesta, placa y plano GA en PDF/A-2b",
+    "DXF, STEP sólido y de superficie media, STL, 3MF y cargas para FEA/CFD"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Idioma y unidades",
+   "items": [
+    "Inglés o español (i18n.js traduce la pantalla y los PDF)",
+    "Unidades US o SI; las fórmulas corren en unidades US"
+   ]
+  },
+  {
+   "dot": "violet",
+   "title": "Publicación",
+   "items": [
+    "GitHub Actions: pruebas golden, veraPDF, instalador .msi/.exe y APK",
+    "Subir la versión en package.json publica la release"
+   ]
+  }
+ ]
+}
