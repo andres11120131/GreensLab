@@ -45,7 +45,7 @@ Si usted descarga la Aplicación desde GitHub, Google Play u otra tienda o sitio
 
 ## 6 bis. Comentarios que usted decide enviar
 
-Si usa la opción "Enviar comentarios", la Aplicación solo abre su aplicación de correo con un mensaje prellenado (por ejemplo, la versión, la plataforma, el idioma y su texto). Nada se envía hasta que usted lo revisa y pulsa Enviar en su correo. El Titular recibe ese correo y, si usted los adjunta, los archivos o capturas que decida incluir; los usa solo para responderle y mejorar la Aplicación, y los conserva el tiempo necesario para ello. Puede pedir que se borren escribiendo al contacto del punto 13.
+Si usa la opción "Enviar comentarios", la Aplicación solo abre su aplicación de correo con un mensaje prellenado (su texto y, si lo deja marcado, datos técnicos: versión, plataforma, idioma, unidades y tipo de recipiente). Nada se envía hasta que usted lo revisa y pulsa Enviar en su correo. El Titular recibe ese correo y, si usted los adjunta, los archivos o capturas que decida incluir; los usa solo para responderle y mejorar la Aplicación, y los conserva el tiempo necesario para ello. Puede pedir que se borren escribiendo al contacto del punto 13.
 
 ## 7. Datos de terceros que usted captura
 

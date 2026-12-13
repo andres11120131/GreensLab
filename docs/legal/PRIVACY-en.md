@@ -45,7 +45,7 @@ If you download the App from GitHub, Google Play or another store or site, that 
 
 ## 6a. Feedback you choose to send
 
-If you use "Send feedback", the App only opens your email app with a prefilled message (for example the version, platform, language and your text). Nothing is sent until you review it and press Send in your email app. The Owner receives that email and any files or screenshots you choose to attach; they are used only to answer you and improve the App, and kept only as long as needed for that. You can ask for them to be deleted by writing to the contact in section 13.
+If you use "Send feedback", the App only opens your email app with a prefilled message (your text and, if you leave it ticked, technical data: version, platform, language, units and vessel type). Nothing is sent until you review it and press Send in your email app. The Owner receives that email and any files or screenshots you choose to attach; they are used only to answer you and improve the App, and kept only as long as needed for that. You can ask for them to be deleted by writing to the contact in section 13.
 
 ## 7. Third-party data you enter
 
