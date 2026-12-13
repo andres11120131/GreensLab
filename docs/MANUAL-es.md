@@ -36,6 +36,7 @@ Carga de refrigeración, temperatura de succión, tasa de recirculación y tempe
 ### 3.3 Boquillas
 - Tamaño por límites de velocidad y cédula del cuello según UG-45.
 - Refuerzo por UG-37, con placas de refuerzo cuando hacen falta.
+- **Cédula del cuello por boquilla:** en la tarjeta de orientación cada boquilla tiene "Cédula del cuello": Auto (la más ligera de Sch 40/80/160 que cumple UG-45 y placa si UG-37 la pide) o Sch 80, 160 o XXS. Con otra cédula se recalculan UG-45, UG-37 (o la exención de UG-36(c)(3)), la velocidad, el barreno de la brida WN, el peso, la lista de materiales, el precio y el plano; el tamaño NPS no cambia. Si la velocidad pasa del límite queda un aviso. Cuando una boquilla en Auto necesita placa, el aviso dice qué cédula la evitaría y con qué velocidad. XXS solo existe hasta NPS 12 y en NPS 8 a 12 es más delgada que Sch 160.
 - **Orientación y ubicación:** la tabla de orientación permite fijar el ángulo, la distancia al eje, la elevación o el paso al casco de cada boquilla. El programa acomoda las demás a 45° para que las bridas no choquen (holgura del dato "Holgura entre bridas, placas y orejas").
 - **Aberturas cercanas (UG-42 / UG-36(c)(3)):** se revisa cada par de boquillas en el mismo casco o cabezal. Si los límites de refuerzo se traslapan, se verifica la separación de 1⅓ × el diámetro promedio y el área combinada; las aberturas sin refuerzo deben estar más separadas que la suma de sus diámetros.
 - Cargas de tubería por boquilla (P, Mc, ML, cortantes, torsión) para el paso de Cargas locales.

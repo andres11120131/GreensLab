@@ -191,6 +191,16 @@ for (const [hd, f] of [['hemi', (P, Dc, SE, o) => P * (Dc / 2) / (2 * SE - 0.2 *
   const v = await p.evaluate(() => __gl.v24());
   truth('variants: comparison lists results and the changed input', v.rows > 25 && v.diff.includes('Dsel')); truth('design JSON round trip keeps inputs and variants', v.round); truth('design JSON import rejects a foreign file', v.reject);
   truth('optimizer target: every feasible trial meets it', v.cons); truth('optimizer matrix built', v.mx); truth('optimizer continuous refinement within its range and no worse', v.cr) }
+// neck schedule per nozzle (preset 11, CPR 54", N1 NPS 2½" on a 9/16" shell): Auto Sch 80 needs a pad and suggests Sch 160;
+// Sch 160 (d = 2.125 + 2 CA ≤ 2⅜") is exempt by UG-36(c)(3); XXS (0.552" wall, B36.10M) is over the 40 ft/s limit
+{ await p.$eval('#preset', e => { e.value = '11'; e.dispatchEvent(new Event('change', { bubbles: true })) }); await p.waitForTimeout(150);
+  const run = (v) => p.evaluate(v => { __gl.S().nzSch = v ? { N1: v } : {}; __gl.calc(); const r = __gl.R(), z = r.nz.find(q => q.t === 'N1'), x = r.rf.find(q => q.t === 'N1');
+    return { p: z.p, vel: z.vel, pad: !!x.pad, ex: !!x.exempt, np: x.noPad || null, dry: r.dry, W: r.W.map(w => w.t) } }, v);
+  const a = await run(''), c = await run('160'), xx = await run('XXS'); await run('');
+  truth('Auto N1 Sch 80 with pad', a.p[3] === '80' && a.pad); truth('Auto pad warning suggests Sch 160', a.np && a.np.sch === '160' && a.W.some(t => /^N1 needs a .* pad \(UG-37\)\. Without a pad: Sch 160 neck/.test(t)));
+  truth('Sch 160 N1 exempt, no pad', c.p[3] === '160' && c.ex && !c.pad); near('Sch 160 N1 bore', c.p[2], 2.875 - 2 * 0.375);
+  near('XXS N1 bore', xx.p[2], 2.875 - 2 * 0.552); truth('XXS velocity warning', xx.vel > 40 && xx.W.some(t => /^N1: Sch XXS neck chosen, velocity/.test(t)));
+  near('XXS extra neck weight', xx.dry - a.dry, 10.69 * ((2.875 - 0.552) * 0.552 - (2.875 - 0.276) * 0.276) * 8 / 12) }
 truth('no page errors', errs.length === 0); if (errs.length) console.log(errs);
 if (UPDATE) { fs.writeFileSync(GOLD, JSON.stringify(gold, null, 1)); console.log(`golden values written for ${nPre} presets`) }
 // optimizer on preset 0: the best feasible budget is never above the current design, feasible trials have no failing check, and

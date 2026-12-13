@@ -72,6 +72,13 @@ Carlos asked for both options on 2026-12-11.
 - Head + shell (`upCalc()`): head pair sized for the vertical lift only; a second pair on the upper shell for upending, two parallel plates either side of the line that faces up while the vessel lies (2 × clamp(0.25 Ro, 4", 12") apart), clear of shell nozzles. Cases: start (top reaction / 2 per lug, out of the shell), 45° and vertical (impact × empty weight / 2, along the plates). WRC 107 on the shell ("Upending lugs"), BOM, report Table 6.3 (tailing lug moves to 6.4), card, 3D, STEP. The tailing lug goes under the upending pair. Head + shell implies upending even when "Upending from horizontal" is No.
 - Checklist items are truncated after translation, so long warnings are translated in the datasheet and report. Transfer-vessel report strings that were still in English (description, tables) translated.
 
+## v0.30.0 (2026-12-13): neck schedule per nozzle
+Carlos approved choosing the neck schedule per nozzle (case: preset 11, CPR 54", N1 2½" needed a 5" × 5/16" pad).
+- Nozzle orientation card: "Neck schedule" per nozzle, Auto / 80 / 160 / XXS, stored in `S.nzSch[tag]`. Auto is the old behaviour. `SCH` now has XXS (B36.10M, up to NPS 12; thinner than Sch 160 at NPS 8-12).
+- `reinfCalc()`: Auto picks NPS and schedule as before; a chosen schedule replaces the wall on that NPS (the size is not bumped for velocity; a warning is raised above the limit). UG-45, UG-37 / UG-36(c)(3), velocity, WN bore, BOM, GA, datasheet, U-1A, report and STEP follow `z.p`. Extra neck steel added to dry/op/hydro weight and to the quote (2 × plate $/lb). Neck wall > 1" with SA-106 B (MDMT ≥ −20 °F) warns that UG-20(f) does not apply (UCS-66). WRC 107 uses the neck OD, so it does not change.
+- Pad warning is now one line per nozzle with the pad size and, for Auto nozzles, the lightest heavier schedule that meets UG-37 (or the exemption) alone, with its velocity. Preset 11 N1: Sch 160 makes the finished opening 2.25" ≤ 2⅜" (UG-36(c)(3)), 30.5 ft/s; XXS 44.0 ft/s > 40.
+- Not done: forged long weld neck (LWN).
+
 ## v0.28.4 (2026-12-12)
 Neck-to-pad fillet symbol shows the size as (tc): tc in UW-16 is the throat, and AWS A2.4 writes an effective throat in parentheses (a bare number would be the leg).
 
