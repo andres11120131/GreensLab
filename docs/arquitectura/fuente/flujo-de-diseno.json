@@ -1,0 +1,309 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Green's Lab · Flujo de diseño de un recipiente",
+  "locale": "es",
+  "output": "docs/arquitectura/flujo-de-diseno.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/andres11120131/greenslab",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "30831428d0febc8d9732789bfdc7c564eb13161c"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Salida para el cliente"
+    },
+    "backend": {
+     "label": "Dimensionamiento"
+    },
+    "security": {
+     "label": "Verificación de código"
+    },
+    "database": {
+     "label": "Archivos exportados"
+    },
+    "external": {
+     "label": "Entrada del usuario"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "ing",
+   "label": "Ingeniero"
+  },
+  {
+   "id": "dis",
+   "label": "Diseño y verificación"
+  },
+  {
+   "id": "ent",
+   "label": "Entregables"
+  }
+ ],
+ "mainPath": [
+  "user",
+  "proc",
+  "noz",
+  "mech",
+  "sup",
+  "quote",
+  "report",
+  "files"
+ ],
+ "nodes": [
+  {
+   "id": "user",
+   "lane": "ing",
+   "col": 0,
+   "type": "external",
+   "label": "Datos de planta",
+   "sublabel": "carga, T, refrigerante",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 31,
+     "end_line": 32,
+     "label": "pasos del flujo"
+    }
+   ]
+  },
+  {
+   "id": "proc",
+   "lane": "dis",
+   "col": 1,
+   "type": "backend",
+   "label": "Proceso y niveles",
+   "sublabel": "diámetro, LALL…LAHH",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 804,
+     "end_line": 857,
+     "label": "calcLPR()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 775,
+     "end_line": 803,
+     "label": "calc()"
+    }
+   ]
+  },
+  {
+   "id": "noz",
+   "lane": "dis",
+   "col": 2,
+   "type": "backend",
+   "label": "Boquillas y bomba",
+   "sublabel": "UG-45, UG-37, NPSH",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 565,
+     "end_line": 586,
+     "label": "refuerzo UG-37"
+    },
+    {
+     "path": "src/main.js",
+     "line": 115,
+     "end_line": 115,
+     "label": "pumpCalc()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 32,
+     "end_line": 32,
+     "label": "paso solo para LPR"
+    }
+   ],
+   "tag": "bomba: solo LPR"
+  },
+  {
+   "id": "mech",
+   "lane": "dis",
+   "col": 3,
+   "type": "security",
+   "label": "Mecánico y transitorios",
+   "sublabel": "MAWP, vacío, paro, fatiga",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 137,
+     "end_line": 148,
+     "label": "mechCalc()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 749,
+     "end_line": 774,
+     "label": "transCalc()"
+    },
+    {
+     "path": "src/fatigue.js",
+     "line": 33,
+     "end_line": 45,
+     "label": "fatiga VIII-2 5.5.3"
+    }
+   ]
+  },
+  {
+   "id": "sup",
+   "lane": "dis",
+   "col": 4,
+   "type": "security",
+   "label": "Soportes y cargas locales",
+   "sublabel": "ASCE 7-22, WRC 107",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 473,
+     "end_line": 515,
+     "label": "supCalc()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 711,
+     "end_line": 729,
+     "label": "localCalc()"
+    }
+   ]
+  },
+  {
+   "id": "quote",
+   "lane": "ent",
+   "col": 4,
+   "type": "frontend",
+   "label": "Cotización y propuesta",
+   "sublabel": "peso, BOM, precio",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 858,
+     "end_line": 871,
+     "label": "qcalc()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 1488,
+     "end_line": 1531,
+     "label": "exportProposal()"
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "lane": "ent",
+   "col": 5,
+   "type": "frontend",
+   "label": "Reporte",
+   "sublabel": "ranking de riesgos",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 1299,
+     "end_line": 1321,
+     "label": "riskList()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 1064,
+     "end_line": 1080,
+     "label": "exportReport()"
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "lane": "ing",
+   "col": 5,
+   "type": "database",
+   "label": "Archivos",
+   "sublabel": "PDF/A, DXF, STEP, STL",
+   "sources": [
+    {
+     "path": "src/main.js",
+     "line": 1197,
+     "end_line": 1211,
+     "label": "exportCAD()"
+    },
+    {
+     "path": "src/main.js",
+     "line": 2030,
+     "end_line": 2034,
+     "label": "saveFile()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "user",
+   "to": "proc",
+   "label": "captura",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "proc",
+   "to": "noz",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "noz",
+   "to": "mech",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4",
+   "from": "mech",
+   "to": "sup",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5",
+   "from": "sup",
+   "to": "quote",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e6",
+   "from": "quote",
+   "to": "report",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e7",
+   "from": "report",
+   "to": "files",
+   "label": "exportar",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Cálculo en vivo",
+   "items": [
+    "Cada cambio vuelve a correr todo el diseño (all() → calc())",
+    "Cada paso muestra ✓ o el número de avisos pendientes",
+    "Pasos en la app: Proceso, Recipiente y niveles, Boquillas, Bomba, Mecánico, Transitorios, Soportes, Cargas locales, Cotización, Propuesta, Reporte"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Siete tipos de recipiente",
+   "items": [
+    "Recirculador, recibidor HP, interenfriador, termosifón, olla de aceite, transferencia y recibidor a presión controlada",
+    "El paso Bomba aparece solo en el recirculador"
+   ]
+  }
+ ]
+}
