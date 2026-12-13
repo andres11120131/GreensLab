@@ -36,10 +36,25 @@ async fn save_pdf(app: tauri::AppHandle, name: String, data: Vec<u8>) -> Result<
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Opens a mailto: link (feedback form) in the default mail app. Only mailto: URLs are accepted.
+#[tauri::command]
+fn open_mail(url: String) -> Result<(), String> {
+  if !url.starts_with("mailto:") || url.len() > 8000 {
+    return Err("only mailto: links".into());
+  }
+  #[cfg(target_os = "windows")]
+  let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+  #[cfg(target_os = "macos")]
+  let r = std::process::Command::new("open").arg(&url).spawn();
+  #[cfg(all(unix, not(target_os = "macos")))]
+  let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+  r.map(|_| ()).map_err(|e| e.to_string())
+}
+
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
-    .invoke_handler(tauri::generate_handler![save_pdf])
+    .invoke_handler(tauri::generate_handler![save_pdf, open_mail])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

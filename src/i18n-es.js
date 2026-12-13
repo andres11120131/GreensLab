@@ -2565,6 +2565,7 @@ export const ES = {
 "Blank = GA-": "En blanco = GA-",
 "Nom. thk": "Esp. nom.",
 "User manual": "Manual de usuario",
+"Send feedback": "Enviar comentarios",
 "Mid-surface model (STEP)": "Modelo de superficie media (STEP)",
 "Digital signature": "Firma digital",
 "Sign the PDFs you export (report, GA drawing, U#A data, datasheet, proposal) with your certificate (.p# or .pfx). The certificate stays on this device and is forgotten when the app closes.": "Firme los PDF que exporte (reporte, plano, datos U#A, hoja de datos, propuesta) con su certificado (.p# o .pfx). El certificado se queda en este dispositivo y se olvida al cerrar la aplicación.",
