@@ -1,0 +1,2 @@
+# keep LF in the Markdown bundled into the app (Windows runners check out CRLF)
+*.md text eol=lf

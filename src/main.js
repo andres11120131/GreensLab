@@ -1207,7 +1207,7 @@ async function exportU1A(){const b=$('#u1a');if(b)b.disabled=true;try{const r=R,
 // user manual (docs/MANUAL-es.md), rendered from Markdown: headings, lists, quotes, bold, code, paragraphs
 function mdHTML(md){const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\*(.+?)\*/g,'<i>$1</i>');let h='',list=null,para=[];
  const flush=()=>{if(para.length){h+=`<p>${inl(para.join(' '))}</p>`;para=[]}if(list){h+=`</${list}>`;list=null}};
- for(const ln of md.split('\n')){let m;if(!ln.trim()){flush();continue}
+ for(const ln of md.split(/\r?\n/)){let m;if(!ln.trim()){flush();continue}
   if((m=ln.match(/^(#{1,3}) (.*)$/))){flush();h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;continue}
   if((m=ln.match(/^> (.*)$/))){flush();h+=`<blockquote>${inl(m[1])}</blockquote>`;continue}
   if((m=ln.match(/^\s*(-|\d+\.) (.*)$/))){if(para.length){h+=`<p>${inl(para.join(' '))}</p>`;para=[]}const t=m[1]==='-'?'ul':'ol';if(list!==t){if(list)h+=`</${list}>`;h+=`<${t}>`;list=t}h+=`<li>${inl(m[2])}</li>`;continue}
