@@ -7,7 +7,7 @@ Esta Política explica qué información maneja Green's Lab (la "Aplicación"), 
 ## 1. Resumen
 
 - La Aplicación funciona sin conexión. No tiene cuentas de usuario, servidores propios, publicidad, analítica ni telemetría.
-- Todo lo que usted captura se guarda solo en su dispositivo. El Titular no recibe, no ve y no almacena sus datos.
+- Todo lo que usted captura se guarda solo en su dispositivo. El Titular no recibe, no ve y no almacena sus datos, salvo los comentarios que usted decida enviarle por correo.
 - Los archivos que usted exporta (PDF, DXF, STEP, STL, 3MF, CSV, JSON) van solo a donde usted decida guardarlos o enviarlos.
 
 ## 2. Información que la Aplicación guarda en su dispositivo
@@ -43,6 +43,10 @@ La Aplicación no usa la cámara, el micrófono, la ubicación, los contactos ni
 
 Si usted descarga la Aplicación desde GitHub, Google Play u otra tienda o sitio, ese proveedor puede recopilar información según sus propias políticas de privacidad (por ejemplo, datos de su cuenta, de la descarga o informes de fallos del sistema operativo). El Titular no controla ni recibe esa información, salvo las estadísticas agregadas que esas plataformas pudieran ofrecer a los desarrolladores.
 
+## 6 bis. Comentarios que usted decide enviar
+
+Si usa la opción "Enviar comentarios", la Aplicación solo abre su aplicación de correo con un mensaje prellenado (por ejemplo, la versión, la plataforma, el idioma y su texto). Nada se envía hasta que usted lo revisa y pulsa Enviar en su correo. El Titular recibe ese correo y, si usted los adjunta, los archivos o capturas que decida incluir; los usa solo para responderle y mejorar la Aplicación, y los conserva el tiempo necesario para ello. Puede pedir que se borren escribiendo al contacto del punto 13.
+
 ## 7. Datos de terceros que usted captura
 
 Si usted captura datos personales de otras personas (por ejemplo, el nombre de un contacto del cliente o de quien revisa un plano), usted decide qué capturar y para qué usarlo, y es responsable de contar con la base legal para hacerlo conforme a la ley aplicable. El Titular no tiene acceso a esos datos.
@@ -74,4 +78,4 @@ Si una versión futura cambia la forma de manejar la información (por ejemplo, 
 
 ## 13. Contacto
 
-Para dudas sobre esta Política, escriba a [CORREO DE CONTACTO].
+Para dudas sobre esta Política, escriba a Apps.service.us@gmail.com.

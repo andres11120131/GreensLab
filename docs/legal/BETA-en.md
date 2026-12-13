@@ -33,7 +33,7 @@ The beta is provided "as is", with no warranty of any kind and with the limitati
 
 ## 5. Feedback
 
-You are asked to report errors, doubtful results and suggestions, preferably with the version number, the design's JSON file and a screenshot. You are not obliged to do so.
+You are asked to report errors, doubtful results and suggestions, preferably with the version number, the design's JSON file and a screenshot. You can use the App's "Send feedback" option, which opens your email app with a prefilled message, or write to Apps.service.us@gmail.com. You are not obliged to do so.
 
 By sending feedback you allow the Owner to use it freely, without payment or attribution, to improve or market the App. Do not send third parties' confidential information (for example your clients') in feedback without removing what identifies them.
 
@@ -55,4 +55,4 @@ Taking part in the beta is free. Neither party is bound to buy, sell or license 
 
 ## 9. Governing law and contact
 
-This Agreement is governed by the same law and jurisdiction as the Terms of Use. For questions or to report defects, write to [CONTACT EMAIL].
+This Agreement is governed by the same law and jurisdiction as the Terms of Use. For questions or to report defects, write to Apps.service.us@gmail.com.

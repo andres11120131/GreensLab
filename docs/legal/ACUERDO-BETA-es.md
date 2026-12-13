@@ -33,7 +33,7 @@ La beta se entrega "tal cual", sin garantía de ningún tipo y con las limitacio
 
 ## 5. Retroalimentación
 
-Se le pide reportar errores, resultados dudosos y sugerencias, de preferencia con el número de versión, el archivo JSON del diseño y una captura. Usted no está obligado a hacerlo.
+Se le pide reportar errores, resultados dudosos y sugerencias, de preferencia con el número de versión, el archivo JSON del diseño y una captura. Puede usar la opción "Enviar comentarios" de la Aplicación, que abre su correo con un mensaje prellenado, o escribir a Apps.service.us@gmail.com. Usted no está obligado a hacerlo.
 
 Al enviar retroalimentación, autoriza al Titular a usarla libremente, sin pago ni atribución, para mejorar o comercializar la Aplicación. No envíe información confidencial de terceros (por ejemplo, de sus clientes) en la retroalimentación sin quitar los datos que los identifiquen.
 
@@ -55,4 +55,4 @@ La participación en la beta es gratuita. Ninguna de las partes se obliga a comp
 
 ## 9. Ley aplicable y contacto
 
-Este Acuerdo se rige por la misma ley y jurisdicción que los Términos y Condiciones de Uso. Para dudas o para reportar fallas, escriba a [CORREO DE CONTACTO].
+Este Acuerdo se rige por la misma ley y jurisdicción que los Términos y Condiciones de Uso. Para dudas o para reportar fallas, escriba a Apps.service.us@gmail.com.

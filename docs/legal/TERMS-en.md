@@ -87,4 +87,4 @@ These Terms are governed by the laws of [COUNTRY]. For any dispute the parties s
 
 ## 15. Contact
 
-For questions about these Terms, write to [CONTACT EMAIL].
+For questions about these Terms, write to Apps.service.us@gmail.com.
