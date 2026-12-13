@@ -70,6 +70,7 @@ Terms of use and privacy policy, in Spanish (prevailing) and English, are in `do
 
 - [Términos y Condiciones de Uso](docs/legal/TERMINOS-es.md) · [Terms of Use](docs/legal/TERMS-en.md)
 - [Política de Privacidad](docs/legal/PRIVACIDAD-es.md) · [Privacy Policy](docs/legal/PRIVACY-en.md)
+- [Acuerdo de Beta Cerrada](docs/legal/ACUERDO-BETA-es.md) · [Closed Beta Agreement](docs/legal/BETA-en.md): shown at launch until accepted (`greenmill.beta` = agreement date `BETA_V` in `src/main.js`; change the date to ask again)
 
 ## Getting the apps
 
